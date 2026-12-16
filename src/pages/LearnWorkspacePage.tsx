@@ -110,6 +110,16 @@ const ProbabilityBayesLab = lazy(() =>
     default: m.ProbabilityBayesLab,
   })),
 );
+const LinearAlgebraLab = lazy(() =>
+  import("../labs/linear-algebra/LinearAlgebraLab.tsx").then((m) => ({
+    default: m.LinearAlgebraLab,
+  })),
+);
+const GeneticsLab = lazy(() =>
+  import("../labs/genetics/GeneticsLab.tsx").then((m) => ({
+    default: m.GeneticsLab,
+  })),
+);
 
 function buildElementsBeforeBeat(beats: Beat[], targetIndex: number): CanvasElement[] {
   let acc: CanvasElement[] = [];
@@ -1199,6 +1209,10 @@ export function LearnWorkspacePage({
         return <RayOpticsLab {...common} predictionUnlocked={predictionUnlocked} />;
       case "probability-bayes":
         return <ProbabilityBayesLab {...common} predictionUnlocked={predictionUnlocked} />;
+      case "linear-algebra":
+        return <LinearAlgebraLab {...common} predictionUnlocked={predictionUnlocked} />;
+      case "genetics":
+        return <GeneticsLab {...common} predictionUnlocked={predictionUnlocked} />;
       case "general-ink":
       default:
         return <GeneralInkLab {...common} />;

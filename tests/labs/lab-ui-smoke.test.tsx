@@ -6,6 +6,8 @@ import { PredictionGate } from "../../src/components/PredictionGate.tsx";
 import { ChemistryBenchLab } from "../../src/labs/chemistry-bench/ChemistryBenchLab.tsx";
 import { RayOpticsLab } from "../../src/labs/ray-optics/RayOpticsLab.tsx";
 import { ProbabilityBayesLab } from "../../src/labs/probability-bayes/ProbabilityBayesLab.tsx";
+import { LinearAlgebraLab } from "../../src/labs/linear-algebra/LinearAlgebraLab.tsx";
+import { GeneticsLab } from "../../src/labs/genetics/GeneticsLab.tsx";
 
 function topicById(id: string): Topic {
   const topic = SEED_TOPICS.find((item) => item.id === id);
@@ -167,6 +169,106 @@ describe("new lab UI server-render smoke + accessibility contract", () => {
       <ProbabilityBayesLab topic={topicById("math.prob.bayes_rare")} predictionUnlocked={false} />,
     );
     expect(disabledCount(locked)).toBeGreaterThan(disabledCount(bayes));
+  });
+
+  it("renders Linear Algebra Transform Lab with matrix controls, diagram description, table, and locked state", () => {
+    const transform = renderToStaticMarkup(
+      <LinearAlgebraLab topic={topicById("math.linalg.shear")} predictionUnlocked />,
+    );
+    expect(transform).toContain('aria-live="polite"');
+    expect(transform).toContain("<table");
+    expect(transform).toContain("<caption");
+    expect(transform).toContain('type="range"');
+    expect(transform).toContain('type="number"');
+    expect(transform).toContain('type="checkbox"');
+    expect(transform).toContain("Matrix M");
+    expect(transform).toContain("Show real eigenvector directions");
+    expect(transform).toContain("Reset transform");
+    expect(transform).toContain("Transformed unit square and basis vectors");
+    expect(transform).toContain("<title");
+    expect(transform).toContain("<desc");
+    expect(transform).toContain("Scope note:");
+    expect(transform).toContain("det(M)");
+    expect(transform).toContain("Unit-square area scale");
+
+    const compose = renderToStaticMarkup(
+      <LinearAlgebraLab
+        topic={withConfig(topicById("math.linalg.shear"), { mode: "compose", order: "NM" })}
+        predictionUnlocked
+      />,
+    );
+    expect(compose).toContain("Matrix N (second transform)");
+    expect(compose).toContain("Composition order");
+    expect(compose).toContain("Composition matrices for order NM");
+    expect(compose).toContain("N·M (M first, then N)");
+
+    const complexEigen = renderToStaticMarkup(
+      <LinearAlgebraLab topic={topicById("math.linalg.eigenvalues")} predictionUnlocked />,
+    );
+    expect(complexEigen).toContain("complex eigenvalues (no real eigenvectors)");
+
+    const locked = renderToStaticMarkup(
+      <LinearAlgebraLab topic={topicById("math.linalg.shear")} predictionUnlocked={false} />,
+    );
+    expect(disabledCount(locked)).toBeGreaterThan(disabledCount(transform));
+  });
+
+  it("renders Genetics & Pedigree Lab Punnett, simulation, pedigree, empty, and locked states", () => {
+    const punnett = renderToStaticMarkup(
+      <GeneticsLab
+        topic={withConfig(topicById("bio.genetics.punnett_monohybrid"), {
+          parent1: "Aa",
+          parent2: "Aa",
+        })}
+        predictionUnlocked
+      />,
+    );
+    expect(punnett).toContain('aria-live="polite"');
+    expect(punnett).toContain("<table");
+    expect(punnett).toContain("<caption");
+    expect(punnett).toContain('type="range"');
+    expect(punnett).toContain('type="number"');
+    expect(punnett).toContain("Parent 1 genotype");
+    expect(punnett).toContain("Parent 2 genotype");
+    expect(punnett).toContain("Inheritance model");
+    expect(punnett).toContain("Offspring count");
+    expect(punnett).toContain("Seed");
+    expect(punnett).toContain("Punnett square diagram");
+    expect(punnett).toContain("Simulated offspring outcomes");
+    expect(punnett).toContain("3:1");
+    expect(punnett).toContain("0.667");
+    expect(punnett).toContain("<title");
+    expect(punnett).toContain("<desc");
+    expect(punnett).toContain("Scope note:");
+
+    const empty = renderToStaticMarkup(
+      <GeneticsLab
+        topic={withConfig(topicById("bio.genetics.punnett_monohybrid"), { offspringCount: 0 })}
+        predictionUnlocked
+      />,
+    );
+    expect(empty).toContain("No offspring simulated yet.");
+
+    const pedigree = renderToStaticMarkup(
+      <GeneticsLab
+        topic={withConfig(topicById("bio.genetics.pedigree_recessive"), {
+          mode: "pedigree",
+          inheritanceMode: "autosomal_recessive",
+        })}
+        predictionUnlocked
+      />,
+    );
+    expect(pedigree).toContain("Pedigree evidence");
+    expect(pedigree).toContain("Inheritance hypothesis");
+    expect(pedigree).toContain("two unaffected parents");
+    expect(pedigree).toContain("affected child");
+    expect(pedigree).toContain("Pedigree individuals and evidence");
+    expect(pedigree).toContain("Generation I");
+
+    const locked = renderToStaticMarkup(
+      <GeneticsLab topic={topicById("bio.genetics.punnett_monohybrid")} predictionUnlocked={false} />,
+    );
+    expect(disabledCount(locked)).toBeGreaterThan(disabledCount(punnett));
   });
 
   it("renders the shared PredictionGate unanswered, correct, and incorrect states accessibly", () => {

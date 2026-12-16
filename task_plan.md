@@ -4,7 +4,7 @@
 Research primary sources and InkLab's specs/codebase, then produce a grounded, prioritized plan to expand the deterministic lab portfolio without breaking security, mastery, or curriculum contracts. User approved the plan ("ok proceed it with the best decision"), so M0–M4 were implemented and verified.
 
 ## Current Phase
-Complete — Wave 1 (M0–M4) implemented, tested, built, and documented. Wave 2 remains gated.
+Complete — Wave 1 (M0–M4) and Wave 2 (Linear Algebra + Genetics) implemented, tested, built, and documented. SQL remains deferred; no new runtime dependencies.
 
 ## Phases
 ### Phase 1 — Inspect InkLab specs and lab platform
@@ -35,6 +35,14 @@ Complete — Wave 1 (M0–M4) implemented, tested, built, and documented. Wave 2
 - Finalized seed DAG at 22 topics / 15 edges / 0 cycles, covering all 10 specialized labs (general-ink fallback only).
 - Verification: `npx tsc --noEmit` clean; `npx vitest run` = **30 files / 233 tests passed** (including UI SSR/accessibility smoke tests); `npm run build` produced 11 separate lab chunks with entry JS at 1,578.70 KB raw (baseline 2,287.2 KB).
 
+### Phase 6 — Execute Wave 2 (Linear Algebra Transform Lab + Genetics & Pedigree Lab)
+**Status:** complete (user: "continue implementation")
+- Implemented `src/labs/linear-algebra/linear-algebra-logic.ts` + `LinearAlgebraLab.tsx`: 2×2 transform entries, determinant/trace/abs-det area, basis independence, real/complex eigenvalues and eigendirections, MN/NM composition products, clamped restore snapshots, accessible SVG plane/table UI with numeric controls and locked gating.
+- Implemented `src/labs/genetics/genetics-logic.ts` + `GeneticsLab.tsx`: AA/Aa/aa monohybrid Punnett squares, 3:1 phenotype ratios, unaffected-sibling carrier probability (2/3 for Aa×Aa recessive), deterministic seeded mulberry32 offspring simulation, autosomal recessive/dominant models, pedigree hypothesis identification with evidence table, clamped restore snapshots, accessible SVG/table UI with locked gating.
+- Integrated both labs into `LAB_IDS`, manifests/prompts/command guides/JSON payload schemas, `LearnWorkspacePage` lazy imports + switch cases, Marble mappings (`linear-algebra`, `genetics`), and `firestore.rules` allowlist.
+- Added 4 seed topics (`math.linalg.shear`, `math.linalg.eigenvalues`, `bio.genetics.punnett_monohybrid`, `bio.genetics.pedigree_recessive`) with prediction + conceptual checks; DAG now 26 topics / 19 edges / 0 cycles, covering all 12 specialized labs.
+- Verification: `npm run typecheck` clean; `npm test` = **32 files / 256 tests passed**; `npm run build` success with 13 separate lab chunks; entry JS 1,596.95 KB raw (gzip 434.97 KB), LinearAlgebraLab 18.35 KB and GeneticsLab 28.38 KB raw.
+
 ## Decisions Made
 | Decision | Rationale |
 |---|---|
@@ -43,7 +51,7 @@ Complete — Wave 1 (M0–M4) implemented, tested, built, and documented. Wave 2
 | Recommend hybrid: platform-lite + 3-lab Wave 1 (chemistry-bench, ray-optics, probability-bayes) + seed-topic backfill | Highest-value non-overlapping domains, zero new runtime dependencies, fixes existing parser/bundle/discoverability gaps |
 | Drop standalone digital-logic lab | Duplicates existing electronics-circuit logic gates/half-adder/truth table; extend that lab later |
 | Defer sql.js SQL lab, algorithms lab, 3D/molecular simulation, LLM grader of record, server simulation | New WASM/worker/offline-cache burden or conflicts with deterministic browser-only trust boundary |
-| Wave 2 gated: linear-algebra, genetics | Strong fit but start after Wave 1 review |
+| Wave 2 scope: linear-algebra, genetics | Completed after user requested continued implementation; strong fit, no new deps, honest autosomal-recessive/dominant scope |
 | Backfill one seed topic for each of 4 specialized labs with none (electronics, stats, music, economics) | They exist in code but are hidden from default Knowledge Tree |
 | No new runtime dependencies for Wave 1 | Existing React/SVG/TS stack is sufficient |
 | Recommend `git init` before implementation | Workspace currently has no git repository, so slices cannot be committed or rolled back |
@@ -61,6 +69,9 @@ Complete — Wave 1 (M0–M4) implemented, tested, built, and documented. Wave 2
 | Manifest test assumed commandGuide contained condition verbs | 1 | Corrected assertion to match intended contract: generate prompt embeds `generatePrompt` + verbs/ids, explain prompt embeds `commandGuide`, JSON schema enum equals `LAB_IDS` |
 | Optics restore test expected negative focal length to override explicit `lensType: "convex"` | 1 | Aligned test with sanitizer: explicit lens type wins and signed focal length is normalized to match it |
 | New seed conditions needed reachability proof | 1 | Added `tests/labs/seed-satisfiability.test.ts` proving all 11 new/backfilled topics start unmet and reach their target condition |
+| Wave 2 eigenvalue seed target started from rotation and needed m01/m10 zeroed to reach det 1 | 1 | Updated seed-satisfiability target to diagonal stretch `m00=2, m01=0, m10=0, m11=0.5` |
+| Wave 2 UI smoke test expected 3:1 ratio on seed topic's initial AA×AA state | 1 | Rendered the punnett UI test with target config `Aa × Aa` while keeping initial state unmet |
+| Genetics local helper briefly had unreachable duplicate genotype branches | 1 | Replaced with single canonical two-allele parser used by state, conditions, and commands |
 
 ## Next Step
-Wave 1 is ready for release review; Wave 2 (Linear Algebra Transform Lab, Genetics & Pedigree Lab) remains gated on usage/content review.
+Wave 2 is implemented and verified (32 files / 256 tests; typecheck clean; build succeeds with 13 lazy lab chunks). SQL remains deferred; no new runtime dependencies.

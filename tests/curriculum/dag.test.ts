@@ -13,9 +13,9 @@ import { SEED_DEPENDENCIES, SEED_TOPICS } from "../../src/curriculum/seed/topics
 import { validateConditionForLab } from "../../src/labs/condition-catalog.ts";
 
 describe("Curriculum Knowledge Tree DAG", () => {
-  it("validates seed DAG has 22 topics and 0 cycles", () => {
-    expect(SEED_TOPICS.length).toBe(22);
-    expect(SEED_DEPENDENCIES.length).toBe(15);
+  it("validates seed DAG has 26 topics and 0 cycles", () => {
+    expect(SEED_TOPICS.length).toBe(26);
+    expect(SEED_DEPENDENCIES.length).toBe(19);
     const result = validateDagNoCycles(SEED_TOPICS, SEED_DEPENDENCIES);
     expect(result.valid).toBe(true);
     expect(result.cyclePath).toBeUndefined();
@@ -40,7 +40,7 @@ describe("Curriculum Knowledge Tree DAG", () => {
     }
 
     const specializedLabs = LAB_IDS.filter((labId) => labId !== "general-ink");
-    expect(specializedLabs.length).toBe(10);
+    expect(specializedLabs.length).toBe(12);
     for (const labId of specializedLabs) {
       const count = SEED_TOPICS.filter((topic) => topic.labId === labId).length;
       expect(count, `${labId} has a seed topic`).toBeGreaterThanOrEqual(1);
@@ -59,6 +59,10 @@ describe("Curriculum Knowledge Tree DAG", () => {
       "stats.normal.empirical_tail",
       "music.intervals.perfect_fifth",
       "econ.markets.supply_demand",
+      "math.linalg.shear",
+      "math.linalg.eigenvalues",
+      "bio.genetics.punnett_monohybrid",
+      "bio.genetics.pedigree_recessive",
     ];
     for (const id of newTopicIds) {
       const topic = SEED_TOPICS.find((item) => item.id === id);

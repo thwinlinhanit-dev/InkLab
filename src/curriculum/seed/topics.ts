@@ -1187,6 +1187,303 @@ const RAW_TOPICS: Topic[] = [
         "At every price buyers want more; the new intersection with the upward-sloping supply curve lies at both higher price and higher quantity.",
     },
   },
+  {
+    id: "math.linalg.shear",
+    slug: "matrix-shear-transform",
+    title: "Matrices as Motions: Shear Transform",
+    subject: "math",
+    type: "representational",
+    ageRange: [15, 99],
+    description:
+      "Build the shear matrix that fixes (1,0) and lifts (0,1) to (1,1), keeping the unit square's area equal to 1.",
+    labId: "linear-algebra",
+    initialLabConfig: {
+      mode: "transform",
+      m00: 1,
+      m01: 0,
+      m10: 0,
+      m11: 1,
+      n00: 0,
+      n01: -1,
+      n10: 1,
+      n11: 0,
+      order: "MN",
+    },
+    evidence: [
+      "In Transform mode, edit M so its first column is (1,0) and its second column is (1,1).",
+      "Verify determinant 1 and unit-square area scale 1 while e2' moves to (1,1).",
+    ],
+    misconceptions: [
+      "Putting the image of (0,1) in the first column instead of the second column.",
+      "Thinking a shear must change the area of the unit square.",
+    ],
+    assessmentPrompt:
+      "Edit matrix M in Transform mode so the shear fixes (1,0), sends (0,1) to (1,1), and keeps determinant 1.",
+    assessmentCondition:
+      "mode_is:transform&&m00_near:1,0.05&&m01_near:1,0.05&&m10_near:0,0.05&&m11_near:1,0.05&&determinant_near:1,0.05",
+    sampleQuestion:
+      "Why does the shear matrix [[1,1],[0,1]] keep area unchanged even though it tilts the unit square?",
+    quickChecks: [
+      {
+        id: "shear_m01",
+        prompt: "Set m01 to 1 while keeping m00=1, m10=0, m11=1.",
+        expectedCondition: "m01_near:1,0.05",
+        hint: "The second column is the image of (0,1); its x-coordinate is m01.",
+      },
+      {
+        id: "shear_determinant",
+        prompt: "Confirm the shear preserves signed area with determinant 1.",
+        expectedCondition: "determinant_near:1,0.05",
+        hint: "det(M) = m00·m11 − m01·m10 = 1·1 − 1·0 = 1.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "The shear matrix M = [[1,1],[0,1]] moves the unit square into a parallelogram. What is the area of the transformed square?",
+      options: ["1 (area unchanged)", "0 (collapsed)", "2", "0.5"],
+      correctIndex: 0,
+      explanation:
+        "det(M) = 1·1 − 1·0 = 1, so the area scale is |det| = 1; shearing tilts the square without changing its area.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "What do the columns of a 2×2 matrix tell you geometrically?",
+      options: [
+        "The images of the basis vectors (1,0) and (0,1) under the transformation.",
+        "The coordinates of the eigenvectors only.",
+        "The area and perimeter of the unit square.",
+        "The rotation angle and trace of the matrix.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "A linear map is determined by where it sends the basis vectors: column 1 is M·(1,0) and column 2 is M·(0,1).",
+    },
+  },
+  {
+    id: "math.linalg.eigenvalues",
+    slug: "real-eigenvalues-stretch",
+    title: "Eigenvectors & Real Eigenvalues",
+    subject: "math",
+    type: "conceptual",
+    ageRange: [15, 99],
+    description:
+      "Compare a 90° rotation with no real eigenvectors to a diagonal stretch whose eigenvalues and eigenvector directions are real.",
+    labId: "linear-algebra",
+    initialLabConfig: {
+      mode: "transform",
+      m00: 0,
+      m01: -1,
+      m10: 1,
+      m11: 0,
+      n00: 0,
+      n01: -1,
+      n10: 1,
+      n11: 0,
+      order: "MN",
+    },
+    evidence: [
+      "Observe that M = [[0,-1],[1,0]] rotates the plane and has no real eigenvalue directions.",
+      "Set M = [[2,0],[0,0.5]] to reveal real eigenvalues 2 and 0.5 with trace 2.5 and determinant 1.",
+    ],
+    misconceptions: [
+      "Assuming every 2×2 real matrix has real eigenvalues.",
+      "Thinking eigenvalues are the diagonal entries even for non-diagonal matrices.",
+    ],
+    assessmentPrompt:
+      "In Transform mode, set a diagonal stretch with trace 2.5 and determinant 1 (for example [[2,0],[0,0.5]]) so the eigenvalues are real.",
+    assessmentCondition:
+      "mode_is:transform&&trace_near:2.5,0.05&&determinant_near:1,0.05&&eigenvalue_real",
+    sampleQuestion: "Why does a 90° rotation have no real eigenvectors while a diagonal stretch does?",
+    quickChecks: [
+      {
+        id: "eigen_diagonal",
+        prompt: "Set m00 near 2 and m11 near 0.5 (a diagonal stretch).",
+        expectedCondition: "m00_near:2,0.05&&m11_near:0.5,0.05",
+        hint: "Change the diagonal entries m00 and m11 of M.",
+      },
+      {
+        id: "eigen_real_target",
+        prompt: "Reach trace 2.5, determinant 1, and real eigenvalues.",
+        expectedCondition:
+          "trace_near:2.5,0.05&&determinant_near:1,0.05&&eigenvalue_real",
+        hint: "Try M = [[2,0],[0,0.5]]; its discriminant is 2.5² − 4·1 = 2.25 > 0.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "For the 90° rotation matrix M = [[0,-1],[1,0]], what are its eigenvalues?",
+      options: [
+        "±i (complex, not real)",
+        "1 and 0",
+        "2 and 0.5",
+        "−1 and −1",
+      ],
+      correctIndex: 0,
+      explanation:
+        "trace = 0 and det = 1, so the characteristic equation is λ² + 1 = 0 with roots ±i.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "When does a 2×2 real matrix have two real eigenvalues (counting a repeated root)?",
+      options: [
+        "When its discriminant trace² − 4·det is greater than or equal to 0.",
+        "Only when the matrix is diagonal.",
+        "Only when its determinant is negative.",
+        "Whenever the trace is zero.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "The eigenvalues solve λ² − trace·λ + det = 0, so they are real exactly when the discriminant trace² − 4·det ≥ 0.",
+    },
+  },
+  {
+    id: "bio.genetics.punnett_monohybrid",
+    slug: "punnett-monohybrid-cross",
+    title: "Monohybrid Punnett Square (Aa × Aa)",
+    subject: "science",
+    type: "procedural",
+    ageRange: [12, 99],
+    description:
+      "Cross two heterozygous parents Aa × Aa, read the 3:1 dominant-to-recessive phenotype ratio, and find the 2/3 carrier probability among unaffected siblings.",
+    labId: "genetics",
+    initialLabConfig: {
+      mode: "punnett",
+      parent1: "AA",
+      parent2: "AA",
+      inheritanceMode: "autosomal_recessive",
+      offspringCount: 100,
+      seed: 42,
+    },
+    evidence: [
+      "Set both parent genotypes to Aa and confirm the Punnett square has four equally likely outcomes: AA, Aa, Aa, aa.",
+      "Verify the dominant-to-recessive phenotype ratio near 3:1 and the carrier probability near 0.667 among unaffected offspring.",
+    ],
+    misconceptions: [
+      "Thinking each offspring has a 50% chance of being affected from two carrier parents (it is 1/4).",
+      "Listing the carrier probability among unaffected siblings as 1/2 instead of 2/3.",
+    ],
+    assessmentPrompt:
+      "In Punnett mode, cross Aa × Aa under autosomal recessive inheritance and verify the 3:1 phenotype ratio and 2/3 carrier probability among unaffected siblings.",
+    assessmentCondition:
+      "mode_is:punnett&&parent1_is:Aa&&parent2_is:Aa&&punnett_complete&&phenotype_ratio_near:3,0.1&&carrier_probability_near:0.667,0.01",
+    sampleQuestion:
+      "If two carrier parents (Aa × Aa) have an unaffected child, why is the chance that child is a carrier 2/3?",
+    quickChecks: [
+      {
+        id: "parents_both_heterozygous",
+        prompt: "Set both Parent 1 and Parent 2 genotypes to Aa.",
+        expectedCondition: "mode_is:punnett&&parent1_is:Aa&&parent2_is:Aa",
+        hint: "Choose Aa in both parent genotype controls.",
+      },
+      {
+        id: "phenotype_ratio_3",
+        prompt: "Confirm the dominant-to-recessive phenotype ratio is near 3:1.",
+        expectedCondition: "punnett_complete&&phenotype_ratio_near:3,0.1",
+        hint: "Count dominant phenotypes (AA and Aa) versus recessive (aa) among the four cells: 3 versus 1.",
+      },
+      {
+        id: "carrier_probability_two_thirds",
+        prompt: "Check the carrier probability among unaffected siblings is near 0.667.",
+        expectedCondition: "carrier_probability_near:0.667,0.01",
+        hint: "Among the three unaffected outcomes (AA, Aa, Aa), two are carriers: 2/3.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "In a complete-dominance monohybrid cross Aa × Aa, what fraction of offspring are expected to show the dominant phenotype?",
+      options: ["3/4", "1/4", "1/2", "All offspring (4/4)"],
+      correctIndex: 0,
+      explanation:
+        "The four equally likely genotypes are AA, Aa, Aa, aa; three of the four show the dominant phenotype, giving 3:1.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question:
+        "An unaffected sibling comes from an Aa × Aa autosomal recessive cross. What is the probability that this sibling is a carrier (Aa)?",
+      options: [
+        "2/3, because only AA, Aa, and Aa remain possible among unaffected offspring.",
+        "1/4, because only one of the four Punnett cells is Aa.",
+        "1/2, because each parent has one dominant and one recessive allele.",
+        "1, because every unaffected child must be a carrier.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Conditioning on being unaffected eliminates aa, leaving AA, Aa, Aa; two of those three equally likely outcomes are carriers, so 2/3 ≈ 0.667.",
+    },
+  },
+  {
+    id: "bio.genetics.pedigree_recessive",
+    slug: "autosomal-recessive-pedigree",
+    title: "Reading a Pedigree: Autosomal Recessive Inheritance",
+    subject: "science",
+    type: "conceptual",
+    ageRange: [13, 99],
+    description:
+      "Use a family tree where two unaffected parents have an affected child to identify autosomal recessive inheritance and explain why autosomal dominant does not fit.",
+    labId: "genetics",
+    initialLabConfig: {
+      mode: "pedigree",
+      parent1: "Aa",
+      parent2: "Aa",
+      inheritanceMode: "autosomal_dominant",
+      offspringCount: 100,
+      seed: 42,
+    },
+    evidence: [
+      "Observe that unaffected parents I-1 and I-2 have an affected daughter II-1.",
+      "Select the inheritance hypothesis that allows two unaffected carrier parents to have an affected child.",
+    ],
+    misconceptions: [
+      "Thinking unaffected parents cannot have an affected child under any Mendelian pattern.",
+      "Forgetting that autosomal dominant traits require an affected parent for an affected child (under complete dominance).",
+    ],
+    assessmentPrompt:
+      "In Pedigree mode, identify the inheritance pattern that explains two unaffected parents having an affected child.",
+    assessmentCondition: "mode_is:pedigree&&inheritance_mode_is:autosomal_recessive",
+    sampleQuestion:
+      "Why does an affected child born to two unaffected parents point to autosomal recessive inheritance?",
+    quickChecks: [
+      {
+        id: "pedigree_mode_selected",
+        prompt: "Switch the lab to Pedigree identification mode.",
+        expectedCondition: "mode_is:pedigree",
+        hint: "Use the Lab mode control and choose Pedigree identification.",
+      },
+      {
+        id: "pedigree_recessive_hypothesis",
+        prompt: "Select the inheritance hypothesis consistent with unaffected parents and an affected child.",
+        expectedCondition: "mode_is:pedigree&&inheritance_mode_is:autosomal_recessive",
+        hint: "Recessive carriers can be unaffected yet pass the recessive allele to an affected child.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "Two unaffected parents have an affected child. Which inheritance pattern best explains this observation?",
+      options: [
+        "Autosomal recessive",
+        "Autosomal dominant",
+        "A trait that must appear in every generation",
+        "A trait caused only by the father's Y chromosome",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Two heterozygous carrier parents (Aa × Aa) are unaffected but can each pass a recessive allele, producing an affected aa child with probability 1/4.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question:
+        "Why does an affected child born to two unaffected parents rule out autosomal dominant inheritance under complete dominance?",
+      options: [
+        "An affected child would need a dominant allele from at least one affected parent, but both parents are unaffected (aa).",
+        "Autosomal dominant traits can never appear in females.",
+        "Dominant traits always skip a generation.",
+        "Unaffected parents cannot carry any alleles for a dominant trait.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Under complete dominance, affected individuals have at least one dominant allele and an affected parent; two unaffected aa parents can only pass recessive alleles, so dominant inheritance is inconsistent with the pedigree.",
+    },
+  },
 ];
 
 const RAW_EDGES: DependencyEdge[] = [
@@ -1279,6 +1576,30 @@ const RAW_EDGES: DependencyEdge[] = [
     prerequisiteId: "math.prob.bayes_rare",
     strength: "soft",
     reason: "Simulation compares observed frequencies against the Bayes posterior learned in the rare-disease case.",
+  },
+  {
+    topicId: "math.linalg.shear",
+    prerequisiteId: "math.trig.unit_circle",
+    strength: "soft",
+    reason: "Interpreting columns as moved coordinate vectors builds on reading points in the coordinate plane.",
+  },
+  {
+    topicId: "math.linalg.eigenvalues",
+    prerequisiteId: "math.linalg.shear",
+    strength: "soft",
+    reason: "Eigenvector directions extend the idea of directions that a linear transformation leaves fixed or stretches.",
+  },
+  {
+    topicId: "bio.genetics.punnett_monohybrid",
+    prerequisiteId: "math.prob.simulation_convergence",
+    strength: "soft",
+    reason: "Punnett ratios and deterministic offspring simulation apply probability reasoning about equally likely outcomes.",
+  },
+  {
+    topicId: "bio.genetics.pedigree_recessive",
+    prerequisiteId: "bio.genetics.punnett_monohybrid",
+    strength: "hard",
+    reason: "Pedigree analysis applies monohybrid genotype and phenotype probabilities to a family tree.",
   },
 ];
 

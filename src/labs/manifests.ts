@@ -82,6 +82,19 @@ const PROBABILITY_GENERATE_PROMPT = `(subject: "math"):
    - Probabilities are in [0,1]; samples is an integer in [0,10000]; simulation is deterministic for a fixed seed and sample count.
    - Condition verbs: "mode_is:bayes", "prior_near:0.01,0.005", "sensitivity_near:0.99,0.01", "false_positive_near:0.05,0.01", "posterior_near:0.167,0.01", "posterior_gte:0.5", "posterior_lte:0.2", "positive_rate_near:0.0594,0.005", "samples_gte:500", "samples_lte:1000", "observed_positive_rate_near:0.059,0.015", "observed_posterior_near:0.167,0.05".`;
 
+const LINEAR_ALGEBRA_GENERATE_PROMPT = `(subject: "math"):
+   - initialLabConfig: { "mode": "transform"|"compose", m00?, m01?, m10?, m11?, n00?, n01?, n10?, n11?, order?: "MN"|"NM" }
+   - Matrix M = [[m00,m01],[m10,m11]] acts on the plane; column 1 is the image of (1,0) and column 2 is the image of (0,1). Entries are clamped to [-4,4].
+   - Model scope: 2x2 real matrices on R^2. det, trace, unit-square area, basis independence, and eigenvalue reality refer to M. Eigenvalues are real iff trace^2 - 4*det >= 0. Composition order MN means M*N (apply N first, then M); NM means N*M (apply M first, then N).
+   - Note: state the target matrix entries or properties in the assessment prompt so the learner edits M or the composition order.
+   - Condition verbs: "mode_is:transform", "m00_near:1,0.05", "m01_near:1,0.05", "m10_near:0,0.05", "m11_near:1,0.05", "determinant_near:1,0.05", "trace_near:2,0.05", "unit_square_area_near:1,0.05", "basis_independent", "eigenvalue_real", "composition_order_is:MN".`;
+
+const GENETICS_GENERATE_PROMPT = `(subject: "science"):
+   - initialLabConfig: { "mode": "punnett"|"pedigree", "parent1": "AA"|"Aa"|"aa", "parent2": "AA"|"Aa"|"aa", "inheritanceMode": "autosomal_recessive"|"autosomal_dominant", offspringCount?, seed? }
+   - Model scope: single-gene autosomal Mendelian traits with complete dominance only (autosomal recessive and autosomal dominant). Genotypes are AA, Aa, aa; offspring are four equally likely Punnett outcomes. Simulated offspring use a seeded deterministic PRNG (count 0-1000, seed 0-2147483647).
+   - Note: carrier_probability is the probability an unaffected sibling is a carrier (Aa) under autosomal recessive inheritance (for Aa x Aa it is 2/3 = 0.667). Pedigree mode asks the learner to select an inheritance hypothesis consistent with the family tree (two unaffected parents with an affected child fits autosomal recessive).
+   - Condition verbs: "mode_is:punnett", "parent1_is:Aa", "parent2_is:Aa", "punnett_complete", "phenotype_ratio_near:3,0.1", "carrier_probability_near:0.667,0.01", "inheritance_mode_is:autosomal_recessive", "affected_count_gte:1".`;
+
 export const LAB_MANIFESTS: readonly LabManifest[] = [
   {
     id: "python-trace",
@@ -709,6 +722,143 @@ export const LAB_MANIFESTS: readonly LabManifest[] = [
     ],
     generatePrompt: PROBABILITY_GENERATE_PROMPT,
     commandGuide: `probability-bayes: "set_mode" {mode}, "set_prior" {prior}, "set_sensitivity" {sensitivity}, "set_false_positive" {falsePositive}, "set_samples" {samples}, "set_seed" {seed}, "run_simulation" {samples?}, "reset_simulation" {}.`,
+  },
+  {
+    id: "linear-algebra",
+    name: "Linear Algebra Transform Lab",
+    shortLabel: "Transform Lab",
+    tagline: "See a matrix as a motion of the plane with determinant, area, eigenvectors, and composition order.",
+    primarySubject: "math",
+    modes: ["transform", "compose"],
+    supportedActions: [
+      "set_mode",
+      "set_m00",
+      "set_m01",
+      "set_m10",
+      "set_m11",
+      "set_n00",
+      "set_n01",
+      "set_n10",
+      "set_n11",
+      "set_order",
+      "restore_snapshot",
+    ],
+    conditionVerbs: [
+      ...withArg(
+        "mode_is",
+        "m00_near",
+        "m01_near",
+        "m10_near",
+        "m11_near",
+        "determinant_near",
+        "trace_near",
+        "unit_square_area_near",
+        "composition_order_is",
+      ),
+      ...noArg("basis_independent", "eigenvalue_real"),
+    ],
+    defaultConfig: {
+      mode: "transform",
+      m00: 1,
+      m01: 0,
+      m10: 0,
+      m11: 1,
+      n00: 0,
+      n01: -1,
+      n10: 1,
+      n11: 0,
+      order: "MN",
+    },
+    defaultAssessmentCondition:
+      "mode_is:transform&&m00_near:1,0.05&&m01_near:1,0.05&&m10_near:0,0.05&&m11_near:1,0.05&&determinant_near:1,0.05",
+    defaultQuickChecks: [
+      {
+        id: "marble_linalg_shear",
+        prompt: "Build a shear that fixes (1,0) and sends (0,1) to (1,1), preserving area 1.",
+        expectedCondition:
+          "mode_is:transform&&m00_near:1,0.05&&m01_near:1,0.05&&m10_near:0,0.05&&m11_near:1,0.05&&determinant_near:1,0.05",
+        hint: "Put the image of (1,0) in column 1 and the image of (0,1) in column 2: M = [[1,1],[0,1]].",
+      },
+      {
+        id: "marble_linalg_eigen",
+        prompt: "Make a diagonal stretch with trace 2.5, determinant 1, and real eigenvalues.",
+        expectedCondition:
+          "mode_is:transform&&trace_near:2.5,0.05&&determinant_near:1,0.05&&eigenvalue_real",
+        hint: "Try M = [[2,0],[0,0.5]]: trace 2.5, det 1, discriminant 2.25 > 0.",
+      },
+      {
+        id: "marble_linalg_compose",
+        prompt: "Switch to compose mode and choose order MN (apply N first, then M).",
+        expectedCondition: "mode_is:compose&&composition_order_is:MN",
+        hint: "Compose mode shows M·N for MN and N·M for NM; matrix multiplication is order-sensitive.",
+      },
+    ],
+    generatePrompt: LINEAR_ALGEBRA_GENERATE_PROMPT,
+    commandGuide: `linear-algebra: "set_mode" {mode}, "set_m00" {m00}, "set_m01" {m01}, "set_m10" {m10}, "set_m11" {m11}, "set_n00" {n00}, "set_n01" {n01}, "set_n10" {n10}, "set_n11" {n11}, "set_order" {order}.`,
+  },
+  {
+    id: "genetics",
+    name: "Genetics & Pedigree Lab",
+    shortLabel: "Genetics Lab",
+    tagline: "Predict monohybrid inheritance with a Punnett square, seeded offspring, and pedigree evidence.",
+    primarySubject: "science",
+    modes: ["punnett", "pedigree"],
+    supportedActions: [
+      "set_mode",
+      "set_parent1",
+      "set_parent2",
+      "set_inheritance_mode",
+      "set_offspring_count",
+      "set_seed",
+      "run_simulation",
+      "reset_simulation",
+      "restore_snapshot",
+    ],
+    conditionVerbs: [
+      ...withArg(
+        "mode_is",
+        "parent1_is",
+        "parent2_is",
+        "phenotype_ratio_near",
+        "carrier_probability_near",
+        "inheritance_mode_is",
+        "affected_count_gte",
+      ),
+      ...noArg("punnett_complete"),
+    ],
+    defaultConfig: {
+      mode: "punnett",
+      parent1: "AA",
+      parent2: "AA",
+      inheritanceMode: "autosomal_recessive",
+      offspringCount: 100,
+      seed: 42,
+    },
+    defaultAssessmentCondition:
+      "mode_is:punnett&&parent1_is:Aa&&parent2_is:Aa&&punnett_complete&&phenotype_ratio_near:3,0.1&&carrier_probability_near:0.667,0.01",
+    defaultQuickChecks: [
+      {
+        id: "marble_genetics_punnett",
+        prompt: "Cross Aa x Aa in Punnett mode and confirm the 3:1 phenotype ratio and 2/3 carrier probability among unaffected siblings.",
+        expectedCondition:
+          "mode_is:punnett&&parent1_is:Aa&&parent2_is:Aa&&punnett_complete&&phenotype_ratio_near:3,0.1&&carrier_probability_near:0.667,0.01",
+        hint: "Set both parents to Aa; the four outcomes are AA, Aa, Aa, aa (3 dominant : 1 recessive).",
+      },
+      {
+        id: "marble_genetics_pedigree",
+        prompt: "Switch to pedigree mode and identify the inheritance pattern that fits two unaffected parents with an affected child.",
+        expectedCondition: "mode_is:pedigree&&inheritance_mode_is:autosomal_recessive",
+        hint: "An affected child from unaffected parents requires both parents to be carriers of a recessive allele.",
+      },
+      {
+        id: "marble_genetics_simulate",
+        prompt: "Stay in Punnett mode and simulate at least one affected offspring with a seeded run.",
+        expectedCondition: "mode_is:punnett&&affected_count_gte:1",
+        hint: "Raise the offspring count and choose a cross that can produce affected children (aa for recessive).",
+      },
+    ],
+    generatePrompt: GENETICS_GENERATE_PROMPT,
+    commandGuide: `genetics: "set_mode" {mode}, "set_parent1" {parent}, "set_parent2" {parent}, "set_inheritance_mode" {mode}, "set_offspring_count" {count}, "set_seed" {seed}, "run_simulation" {count?}, "reset_simulation" {}.`,
   },
 ];
 

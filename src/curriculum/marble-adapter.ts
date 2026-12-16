@@ -109,6 +109,13 @@ export function mapMarbleSubjectToLab(
     if (/(probability|bayes|bayesian|conditional probability|false positive|base rate)/.test(haystack)) {
       return "probability-bayes";
     }
+    if (
+      /(linear algebra|matrix|matrices|eigenvalue|eigenvector|determinant|linear transform|basis vector)/.test(
+        haystack,
+      )
+    ) {
+      return "linear-algebra";
+    }
     return "visual-math";
   }
   if (/^(computing|computer science|computer|programming|coding|informatics|cs)\b/.test(subject)) {
@@ -122,8 +129,15 @@ export function mapMarbleSubjectToLab(
     }
     return "physics-motion";
   }
-  if (/^science\b/.test(subject) || /^general science\b/.test(subject)) {
+  if (/^science\b/.test(subject) || /^general science\b/.test(subject) || /^biology\b/.test(subject)) {
     const haystack = `${domain} ${title}`;
+    if (
+      /(genetics|heredity|inheritance|genotype|phenotype|punnett|pedigree|allele|mendel|dominant|recessive|carrier)/.test(
+        haystack,
+      )
+    ) {
+      return "genetics";
+    }
     if (/(chemistry|molarity|dilution|titration|\bph\b|acid|base|solution)/.test(haystack)) {
       return "chemistry-bench";
     }

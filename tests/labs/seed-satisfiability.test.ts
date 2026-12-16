@@ -7,6 +7,8 @@ import { createInitialElectronicsState, evaluateElectronicsCondition } from "../
 import { createInitialStatsState, evaluateStatsCondition } from "../../src/labs/stats-data/stats-logic.ts";
 import { createInitialMusicState, evaluateMusicCondition } from "../../src/labs/music-theory/music-logic.ts";
 import { createInitialEconomicsState, evaluateEconomicsCondition } from "../../src/labs/economics-sim/economics-logic.ts";
+import { createInitialLinearAlgebraState, evaluateLinearAlgebraCondition } from "../../src/labs/linear-algebra/linear-algebra-logic.ts";
+import { createInitialGeneticsState, evaluateGeneticsCondition } from "../../src/labs/genetics/genetics-logic.ts";
 
 function seedTopic(id: string) {
   const topic = SEED_TOPICS.find((item) => item.id === id);
@@ -59,6 +61,45 @@ describe("new and backfilled seed topics are reachable", () => {
     expect(evaluateProbabilityCondition(simulationInitial, simulation.assessmentCondition)).toBe(false);
     const simulationGoal = createInitialProbabilityState({ ...simulationInitial, samples: 500 });
     expect(evaluateProbabilityCondition(simulationGoal, simulation.assessmentCondition)).toBe(true);
+  });
+
+  it("Wave 2 linear algebra and genetics seed topics start unmet and become satisfied at their targets", () => {
+    const shear = seedTopic("math.linalg.shear");
+    const shearInitial = createInitialLinearAlgebraState(shear.initialLabConfig);
+    expect(evaluateLinearAlgebraCondition(shearInitial, shear.assessmentCondition)).toBe(false);
+    const shearGoal = createInitialLinearAlgebraState({ ...shearInitial, m01: 1 });
+    expect(evaluateLinearAlgebraCondition(shearGoal, shear.assessmentCondition)).toBe(true);
+
+    const eigen = seedTopic("math.linalg.eigenvalues");
+    const eigenInitial = createInitialLinearAlgebraState(eigen.initialLabConfig);
+    expect(evaluateLinearAlgebraCondition(eigenInitial, eigen.assessmentCondition)).toBe(false);
+    const eigenGoal = createInitialLinearAlgebraState({
+      ...eigenInitial,
+      m00: 2,
+      m01: 0,
+      m10: 0,
+      m11: 0.5,
+    });
+    expect(evaluateLinearAlgebraCondition(eigenGoal, eigen.assessmentCondition)).toBe(true);
+
+    const punnett = seedTopic("bio.genetics.punnett_monohybrid");
+    const punnettInitial = createInitialGeneticsState(punnett.initialLabConfig);
+    expect(evaluateGeneticsCondition(punnettInitial, punnett.assessmentCondition)).toBe(false);
+    const punnettGoal = createInitialGeneticsState({
+      ...punnettInitial,
+      parent1: "Aa",
+      parent2: "Aa",
+    });
+    expect(evaluateGeneticsCondition(punnettGoal, punnett.assessmentCondition)).toBe(true);
+
+    const pedigree = seedTopic("bio.genetics.pedigree_recessive");
+    const pedigreeInitial = createInitialGeneticsState(pedigree.initialLabConfig);
+    expect(evaluateGeneticsCondition(pedigreeInitial, pedigree.assessmentCondition)).toBe(false);
+    const pedigreeGoal = createInitialGeneticsState({
+      ...pedigreeInitial,
+      inheritanceMode: "autosomal_recessive",
+    });
+    expect(evaluateGeneticsCondition(pedigreeGoal, pedigree.assessmentCondition)).toBe(true);
   });
 
   it("backfilled existing-lab topics start unmet and become satisfied at their target states", () => {

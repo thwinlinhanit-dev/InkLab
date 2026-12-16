@@ -243,6 +243,10 @@ describe("Deterministic generated-topic checks", () => {
       "stats.normal.empirical_tail",
       "music.intervals.perfect_fifth",
       "econ.markets.supply_demand",
+      "math.linalg.shear",
+      "math.linalg.eigenvalues",
+      "bio.genetics.punnett_monohybrid",
+      "bio.genetics.pedigree_recessive",
     ];
     for (const id of ids) {
       const topic = SEED_TOPICS.find((item) => item.id === id);

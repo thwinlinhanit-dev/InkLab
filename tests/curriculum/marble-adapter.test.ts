@@ -20,6 +20,12 @@ describe("Marble subject mapping", () => {
     expect(mapMarbleSubjectToLab("Math")).toBe("visual-math");
     expect(mapMarbleSubjectToLab("Mathematics", "Probability", "Bayes' theorem")).toBe("probability-bayes");
     expect(mapMarbleSubjectToLab("Math", "Statistics", "Conditional probability")).toBe("probability-bayes");
+    expect(mapMarbleSubjectToLab("Mathematics", "Linear Algebra", "Eigenvectors and determinants")).toBe(
+      "linear-algebra",
+    );
+    expect(mapMarbleSubjectToLab("Math", "Matrices", "Matrix transformation composition")).toBe(
+      "linear-algebra",
+    );
     expect(mapMarbleSubjectToLab("Computing")).toBe("python-trace");
     expect(mapMarbleSubjectToLab("Computer Science")).toBe("python-trace");
     expect(mapMarbleSubjectToLab("Physics")).toBe("physics-motion");
@@ -31,6 +37,8 @@ describe("Marble subject mapping", () => {
     expect(mapMarbleSubjectToLab("Science", "Chemistry", "Molarity and dilution")).toBe("chemistry-bench");
     expect(mapMarbleSubjectToLab("Science", "Acids and Bases", "pH scale")).toBe("chemistry-bench");
     expect(mapMarbleSubjectToLab("Science", "Biology", "Cells")).toBe("general-ink");
+    expect(mapMarbleSubjectToLab("Science", "Genetics", "Punnett square and pedigree")).toBe("genetics");
+    expect(mapMarbleSubjectToLab("Biology", "Heredity", "Monohybrid cross")).toBe("genetics");
     expect(mapMarbleSubjectToLab("History", "World War II", "Causes")).toBe("general-ink");
     expect(mapMarbleSubjectToLab("Music", "Theory", "Intervals")).toBe("general-ink");
     expect(mapMarbleSubjectToLab("")).toBe("general-ink");

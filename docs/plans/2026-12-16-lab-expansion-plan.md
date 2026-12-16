@@ -1,8 +1,8 @@
 # InkLab Lab Expansion Plan
 
 **Date:** 16 December 2026  
-**Status:** Implemented — approved and Wave 1 (M0–M4) landed + verified 16 December 2026 (see §13)  
-**Scope:** Expand InkLab from 8 to 11 deterministic labs, harden the lab platform so future labs are cheaper and safer, and make existing labs discoverable in the default curriculum.  
+**Status:** Implemented — approved; Wave 1 (M0–M4) landed + verified 16 December 2026 (§13), then Wave 2 (M5: Linear Algebra + Genetics) landed + verified 16 December 2026 (§14)  
+**Scope:** Expand InkLab from 8 to 13 deterministic labs, harden the lab platform so future labs are cheaper and safer, and make existing labs discoverable in the default curriculum.  
 **Inputs:** `roadmap_spec.md`, `security_spec.md`, the current codebase, the research report at `docs/research/2026-12-16-lab-expansion-research.md`, and primary-source verification performed 16 December 2026. Research citations are in §12.  
 **Verification baseline (run 16 Dec 2026):** `npx tsc --noEmit` clean; `npx vitest run` = 22 files / 184 tests passed; built main JS chunk = 2,287.2 KB raw. Workspace is not a git repository.
 
@@ -396,3 +396,33 @@ The user approved the recommended decisions ("ok proceed it with the best decisi
 ### Notes / deviations
 - Interactive labs were verified via deterministic logic tests, server-render UI/accessibility smoke tests, source review, typecheck, tests, and production build; live browser keyboard/screen-reader acceptance remains a release-checklist step for a browser session.
 - `.npm-cache/` was accidentally tracked in the baseline commit; it is now ignored in `.gitignore`.
+
+---
+
+## 14. Wave 2 implementation outcome (16 December 2026)
+
+The user requested continuation ("continue implementation"), so the gated Wave 2 candidates from §5.4 and §5.6 of the research report were implemented using the same contracts and patterns as Wave 1.
+
+### Delivered
+- **Linear Algebra Transform Lab (`linear-algebra`):**
+  - Pure logic in `src/labs/linear-algebra/linear-algebra-logic.ts`: clamped 2×2 M/N matrix entries, determinant, trace, unit-square area (`|det|`), basis independence, discriminant-based real eigenvalue detection and eigendirection helper, MN/NM composition products, `restore_snapshot` sanitization via `createInitialLinearAlgebraState`.
+  - Condition verbs: `mode_is` (transform/compose), `m00_near`–`m11_near`, `determinant_near`, `trace_near`, `unit_square_area_near`, `basis_independent`, `eigenvalue_real`, `composition_order_is` (compose-mode scoped).
+  - Accessible `LinearAlgebraLab.tsx`: SVG plane with transformed unit square/basis vectors/eigenvector lines and text description, matrix/property tables, numeric range + exact numeric inputs, composition controls, reduced-motion classes, `aria-live` result, locked gating.
+- **Genetics & Pedigree Lab (`genetics`):**
+  - Pure logic in `src/labs/genetics/genetics-logic.ts`: AA/Aa/aa monohybrid Punnett squares, 3:1 dominant:recessive phenotype ratio, unaffected-sibling carrier probability (2/3 for Aa × Aa recessive), deterministic seeded mulberry32 offspring simulation, autosomal recessive/dominant complete-dominance models, pedigree hypothesis identification, clamped restore snapshots.
+  - Condition verbs: `mode_is` (punnett/pedigree), `parent1_is`, `parent2_is`, `punnett_complete`, `phenotype_ratio_near`, `carrier_probability_near`, `inheritance_mode_is`, `affected_count_gte` (punnett-mode scoped).
+  - Accessible `GeneticsLab.tsx`: Punnett square SVG + genotype/probability table, seeded offspring bar + counts table, pedigree SVG + individual evidence table, numeric sliders/steppers, `aria-live` result, locked gating, and an explicit scope note limiting to single-gene autosomal complete-dominance traits (sex-linked traits deferred).
+- **Integration:** both IDs added to `LAB_IDS` (13 labs), manifests/prompts/command guides/JSON payload schemas, lazy `LearnWorkspacePage` switch cases, Marble subject mappings (`linear-algebra`, `genetics`), and `firestore.rules` allowlist.
+- **Seed curriculum:** added `math.linalg.shear`, `math.linalg.eigenvalues`, `bio.genetics.punnett_monohybrid`, `bio.genetics.pedigree_recessive` with prediction + multiple-choice conceptual checks and 4 dependency edges. Seed DAG is now **26 topics / 19 edges / 0 cycles**, covering all 12 specialized labs (`general-ink` remains fallback); every assessment/quick-check validates and new targets are proven reachable.
+
+### Verification results
+- `npm run typecheck` — clean.
+- `npm test` — **32 test files / 256 tests passed** (new `linear-algebra-logic.test.ts`, `genetics-logic.test.ts`; updated seed satisfiability, DAG, Marble mapping, prompt-eval static cases, and UI render/accessibility smoke tests).
+- `npm run build` — succeeds with separate lazy chunks for all 13 labs:
+  - Entry JS **1,596.95 KB raw** (gzip 434.98 KB), baseline 2,287.2 KB raw.
+  - LinearAlgebraLab 18.35 KB raw; GeneticsLab 28.38 KB raw.
+- No new runtime dependencies added (`package.json` unchanged); SQL remains deferred.
+
+### Notes / deviations
+- Genetics model deliberately supports only autosomal recessive and autosomal dominant complete-dominance traits; sex-linked traits were not added to avoid genotype-convention ambiguity and are documented out of scope in UI/prompts.
+- Pedigree mode presents a fixed autosomal-recessive-evidence family tree (two unaffected parents with an affected child) for hypothesis selection; condition checks compare the selected hypothesis.
