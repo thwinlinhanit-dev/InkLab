@@ -1,8 +1,8 @@
 # InkLab Lab Expansion Plan
 
 **Date:** 16 December 2026  
-**Status:** Implemented — approved; Wave 1 (M0–M4) landed + verified 16 December 2026 (§13), Wave 2 (M5: Linear Algebra + Genetics) landed + verified 16 December 2026 (§14), seed content expansion (62 topics) verified 16 December 2026 (§15)  
-**Scope:** Expand InkLab from 8 to 13 deterministic labs, harden the lab platform so future labs are cheaper and safer, and make existing labs discoverable in the default curriculum.  
+**Status:** Implemented — approved; Wave 1 (M0–M4) landed + verified 16 December 2026 (§13), Wave 2 (M5: Linear Algebra + Genetics) landed + verified 16 December 2026 (§14), seed content expansion (62 topics) verified 16 December 2026 (§15), full portfolio (Digital Logic, Algorithms, SQL Query — 16 labs / 79 topics) verified 16 December 2026 (§16)  
+**Scope:** Expand InkLab from 8 to 16 deterministic labs (originally planned as 13; Digital Logic, Algorithms, and SQL Query were added under the "i want all topics" request), harden the lab platform so future labs are cheaper and safer, and make existing labs discoverable in the default curriculum.  
 **Inputs:** `roadmap_spec.md`, `security_spec.md`, the current codebase, the research report at `docs/research/2026-12-16-lab-expansion-research.md`, and primary-source verification performed 16 December 2026. Research citations are in §12.  
 **Verification baseline (run 16 Dec 2026):** `npx tsc --noEmit` clean; `npx vitest run` = 22 files / 184 tests passed; built main JS chunk = 2,287.2 KB raw. Workspace is not a git repository.
 

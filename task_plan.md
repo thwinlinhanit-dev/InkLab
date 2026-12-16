@@ -87,4 +87,4 @@ Complete — Full 16-lab / 79-topic portfolio landed: Wave 1 (M0–M4), Wave 2 (
 | Genetics local helper briefly had unreachable duplicate genotype branches | 1 | Replaced with single canonical two-allele parser used by state, conditions, and commands |
 
 ## Next Step
-Wave 2 is implemented and verified (32 files / 256 tests; typecheck clean; build succeeds with 13 lazy lab chunks). SQL remains deferred; no new runtime dependencies.
+Full 16-lab / 79-topic portfolio is implemented and verified (35 files / 291 tests; typecheck clean; build succeeds with 16 lazy lab chunks + SQL worker/WASM assets; `sql.js` is the only new runtime dependency). No app features remain unimplemented from `roadmap_spec.md`; the remaining backlog is product/engineering follow-ups: live-credential verification (Gemini/Firebase/Polar/Stripe), classroom/teacher layer, new content domains (weak-acid equilibrium, optics mirrors, orbital mechanics, SPICE), and quality/tooling (CI, bundle budget, real-device a11y pass).

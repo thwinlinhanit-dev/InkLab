@@ -259,7 +259,7 @@ To progress cleanly without getting bogged down:
    - Seed content expansion (2026-12-16): 36 additional seed topics (3 per specialized lab) — 13 labs total, 62 seed topics / 55 edges, zero new runtime dependencies.
    - Full portfolio expansion (2026-12-16): Digital Logic (`digital-logic`), Algorithms (`algorithms`), and SQL Query (`sql-query`) labs — 16 labs total. SQL runs `sql.js` (MIT) lazily in a Web Worker with a fixed in-memory database and query caps. 15 additional seed topics incl. 2 for `general-ink` — 79 seed topics / 67 edges.
    - Polar/Stripe billing (§5.5)
-   - Remaining roadmap items: Lab 6/7, calculus/collision expansions, new ink primitives/image annotation, sub-beat alignment/live voice, offline service worker/shortcuts, share links, AI prompt eval (§1–§5).
+   - Remaining roadmap items: none from §1–§5 (all landed); follow-ups are new content domains, classroom layer, live-credential verification, and tooling (see `task_plan.md` / `docs/research/2026-12-16-lab-expansion-research.md`).
 
 ### 6.1 Implementation & Verification Notes (Landed)
 

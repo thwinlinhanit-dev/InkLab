@@ -69,3 +69,15 @@ The approved plan was executed end-to-end. Baseline findings above are supersede
 - Added 36 new seed topics (3 per specialized lab across all 12 labs) with prediction + conceptual checks, quick checks, and 36 edges; seed DAG is **62 topics / 55 edges / 0 cycles**, all 12 specialized labs have at least 4 topics, `general-ink` remains fallback.
 - New reachability proof covers 33 config-target topics plus 3 deterministic Python fallback trace topics; prompt-eval now evaluates all 51 seed topics carrying prediction/conceptual checks.
 - Verification: `npm run typecheck` clean; `npm test` = **32 files / 258 tests passed**; `npm run build` succeeds; entry JS 1,688.59 KB raw (458.49 KB gzip).
+
+### Full portfolio outcome (2026-12-16, user: "i want all topics")
+- Added the 3 previously deferred labs: **Digital Logic** (`digital-logic`), **Algorithms** (`algorithms`), and **SQL Query** (`sql-query`); portfolio is now **16 labs**.
+- `sql.js` ^1.17.0 (MIT) is the only new runtime dependency, loaded lazily in a dedicated Web Worker with a fixed in-memory schema, one `SELECT`/`WITH` statement cap, 2000-char/500-row/20-column limits, 3 s watchdog, forbidden-keyword rejection, and structured errors; `sql-logic.ts` is pure and never executes SQL.
+- Added 15 seed topics (4 logic, 4 algorithms, 4 SQL, 2 general-ink, 3 stats backfill — 3 extra beyond the 3-per-lab minimum) and 12 edges; seed DAG is **79 topics / 67 edges / 0 cycles**. Every specialized lab has ≥ 3 seed topics and `general-ink` has 2.
+- Integration updated `LAB_IDS`, manifests/prompts/JSON payload schemas, lazy routing, Marble mappings, `firestore.rules` allowlist, and docs.
+- Verification: `npm run typecheck` clean; `npm test` = **35 files / 291 tests passed** (new logic + SQL + UI smoke + reachability tests); `npm run build` succeeds with 16 lazy lab chunks plus separate `sql-worker` and `sql-wasm` assets; entry JS 1,731.26 KB raw (470.58 KB gzip).
+
+### Remaining backlog after full portfolio (not startable offline)
+- **Live-credential verification:** `GEMINI_API_KEY` real explain/generate/grade/STT/live-voice flows, Firebase Auth + Firestore rules/sync in emulator/deployed project, Polar/Stripe checkout + webhooks, opt-in `RUN_LIVE_PROMPT_EVALS=1 npm run eval:prompts`. All covered by mocked contract tests but not exercised end-to-end here.
+- **Product/content follow-ups:** classroom/teacher layer (assignment links, read-only progress, printable lab cards), additional domains explicitly deferred in research (weak-acid equilibrium/buffers, optics mirrors, SPICE, orbital mechanics, PID/control systems, molecular 3D), calculus/collision depth, and real-device accessibility/manual keyboard passes per new lab.
+- **Engineering/tooling:** CI workflow, bundle-budget enforcement, chunk-size warning cleanup (`VisualMathLab` + entry chunk), and production deployment/observability.
