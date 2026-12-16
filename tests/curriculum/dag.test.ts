@@ -13,9 +13,9 @@ import { SEED_DEPENDENCIES, SEED_TOPICS } from "../../src/curriculum/seed/topics
 import { validateConditionForLab } from "../../src/labs/condition-catalog.ts";
 
 describe("Curriculum Knowledge Tree DAG", () => {
-  it("validates seed DAG has 26 topics and 0 cycles", () => {
-    expect(SEED_TOPICS.length).toBe(26);
-    expect(SEED_DEPENDENCIES.length).toBe(19);
+  it("validates seed DAG has 62 topics and 0 cycles", () => {
+    expect(SEED_TOPICS.length).toBe(62);
+    expect(SEED_DEPENDENCIES.length).toBe(55);
     const result = validateDagNoCycles(SEED_TOPICS, SEED_DEPENDENCIES);
     expect(result.valid).toBe(true);
     expect(result.cyclePath).toBeUndefined();
@@ -43,7 +43,7 @@ describe("Curriculum Knowledge Tree DAG", () => {
     expect(specializedLabs.length).toBe(12);
     for (const labId of specializedLabs) {
       const count = SEED_TOPICS.filter((topic) => topic.labId === labId).length;
-      expect(count, `${labId} has a seed topic`).toBeGreaterThanOrEqual(1);
+      expect(count, `${labId} has at least 4 seed topics`).toBeGreaterThanOrEqual(4);
     }
     expect(SEED_TOPICS.filter((topic) => topic.labId === "general-ink")).toHaveLength(0);
 
@@ -63,6 +63,42 @@ describe("Curriculum Knowledge Tree DAG", () => {
       "math.linalg.eigenvalues",
       "bio.genetics.punnett_monohybrid",
       "bio.genetics.pedigree_recessive",
+      "py.lists.copy_method",
+      "py.loops.range_sum",
+      "py.functions.call_frame",
+      "math.calc.riemann_sum",
+      "math.calc.tangent_slope",
+      "math.circle.radius_scaling",
+      "sci.phys.elastic_collision",
+      "sci.phys.inelastic_collision",
+      "sci.phys.oblique_collision_2d",
+      "elec.dc.parallel_current",
+      "elec.dc.closed_switch",
+      "elec.logic.half_adder",
+      "stats.normal.empirical_rule_68",
+      "stats.normal.shifted_normal",
+      "stats.regression.least_squares",
+      "music.triads.major_triad",
+      "music.triads.minor_triad",
+      "music.progressions.i_iv_v_i",
+      "econ.markets.demand_increase",
+      "econ.markets.supply_increase",
+      "econ.games.prisoners_dilemma",
+      "chem.acids.strong_base_ph",
+      "chem.solutions.dilution_factor_20",
+      "chem.titration.equivalence_point",
+      "phys.optics.concave_virtual",
+      "phys.optics.magnified_real_image",
+      "phys.optics.object_at_focus",
+      "math.prob.base_rate_neglect",
+      "math.prob.high_specificity",
+      "math.prob.simulation_posterior",
+      "math.linalg.rotation_90",
+      "math.linalg.projection_rank1",
+      "math.linalg.composition_order",
+      "bio.genetics.testcross_heterozygote",
+      "bio.genetics.autosomal_dominant_cross",
+      "bio.genetics.simulated_offspring",
     ];
     for (const id of newTopicIds) {
       const topic = SEED_TOPICS.find((item) => item.id === id);

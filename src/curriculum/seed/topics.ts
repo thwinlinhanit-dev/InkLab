@@ -1484,6 +1484,2401 @@ const RAW_TOPICS: Topic[] = [
         "Under complete dominance, affected individuals have at least one dominant allele and an affected parent; two unaffected aa parents can only pass recessive alleles, so dominant inheritance is inconsistent with the pedigree.",
     },
   },
+  {
+    id: "py.lists.copy_method",
+    slug: "python-list-copy-method",
+    title: "List.copy(): A Fresh Outer List",
+    subject: "python",
+    type: "procedural",
+    ageRange: [11, 99],
+    description:
+      "Call .copy() on a list, append to the copy, and see that the original and the copy live at distinct heap addresses.",
+    labId: "python-trace",
+    initialLabConfig: {
+      code: "a = [4, 5]\nb = a.copy()\nb.append(6)\nprint(a, b)",
+    },
+    evidence: [
+      "Run b = a.copy(), then b.append(6) so a stays [4, 5] while b becomes [4, 5, 6].",
+      "Confirm a and b point to distinct heap objects and both print correctly.",
+    ],
+    misconceptions: [
+      "Thinking .copy() creates an alias like b = a does.",
+      "Expecting appending to b to change a as well.",
+    ],
+    assessmentPrompt:
+      "Run the trace so b = a.copy() is followed by b.append(6); confirm a is still [4, 5], b is [4, 5, 6], and they have distinct heap IDs.",
+    assessmentCondition:
+      "distinct_heap:a,b&&var_equals:a=[4,5]&&var_equals:b=[4,5,6]&&stdout_contains:[4, 5] [4, 5, 6]",
+    sampleQuestion: "How is b = a.copy() different from b = a?",
+    quickChecks: [
+      {
+        id: "copy_distinct_heap",
+        prompt: "Run b = a.copy() so a and b point to different heap objects.",
+        expectedCondition: "distinct_heap:a,b",
+        hint: "Replace b = a with b = a.copy().",
+      },
+      {
+        id: "copy_append_isolated",
+        prompt: "Append 6 to b and confirm a is [4, 5] while b is [4, 5, 6].",
+        expectedCondition: "var_equals:a=[4,5]&&var_equals:b=[4,5,6]",
+        hint: "Add the line b.append(6) before print(a, b).",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "After a = [4, 5]; b = a.copy(); b.append(6), what are a and b?",
+      options: [
+        "a = [4, 5] and b = [4, 5, 6]",
+        "a = [4, 5, 6] and b = [4, 5, 6]",
+        "a = [4, 5] and b = [4, 5]",
+        "a = [6] and b = [4, 5, 6]",
+      ],
+      correctIndex: 0,
+      explanation:
+        ".copy() returns a new list containing the same elements, so appending to b leaves a unchanged.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "What does list.copy() return?",
+      options: [
+        "A new list object with the same elements as the original.",
+        "The exact same list object (an alias).",
+        "A reversed version of the list.",
+        "A tuple containing the list's elements.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "copy() creates a new outer list with the same element references, so mutating the copy does not affect the original.",
+    },
+  },
+  {
+    id: "py.loops.range_sum",
+    slug: "python-range-accumulator",
+    title: "Looping with range(): Sum Accumulator",
+    subject: "python",
+    type: "procedural",
+    ageRange: [11, 99],
+    description:
+      "Use range(1, 5) to add 1 + 2 + 3 + 4 into total and observe the accumulator reach 10.",
+    labId: "python-trace",
+    initialLabConfig: {
+      code: "total = 0\nfor n in [1, 2, 3, 4]:\n    total = total + n\nprint(total)",
+    },
+    evidence: [
+      "Rewrite the loop to iterate over range(1, 5) and add each n to total.",
+      "Confirm total ends at 10 and the program prints 10.",
+    ],
+    misconceptions: [
+      "Thinking range(1, 5) includes 5.",
+      "Forgetting to initialize the accumulator before the loop.",
+    ],
+    assessmentPrompt:
+      "Use a for loop over range(1, 5) to accumulate total; verify total equals 10 and 10 is printed.",
+    assessmentCondition: "var_equals:total=10&&stdout_contains:10",
+    sampleQuestion: "Why does range(1, 5) loop exactly four times?",
+    quickChecks: [
+      {
+        id: "range_total_10",
+        prompt: "Make total reach 10 by summing 1 through 4.",
+        expectedCondition: "var_equals:total=10",
+        hint: "Use range(1, 5), which yields 1, 2, 3, and 4.",
+      },
+      {
+        id: "range_print_10",
+        prompt: "Print the final total so stdout shows 10.",
+        expectedCondition: "stdout_contains:10",
+        hint: "Keep print(total) as the last statement.",
+      },
+    ],
+    predictionCheck: {
+      question: "What does this code print?\ntotal = 0\nfor n in range(1, 5):\n    total = total + n\nprint(total)",
+      options: ["10", "15", "4", "5"],
+      correctIndex: 0,
+      explanation:
+        "range(1, 5) yields 1, 2, 3, 4; their sum is 1 + 2 + 3 + 4 = 10.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Which values does range(1, 5) produce in a Python for loop?",
+      options: [
+        "1, 2, 3, 4",
+        "1, 2, 3, 4, 5",
+        "0, 1, 2, 3, 4",
+        "5 only",
+      ],
+      correctIndex: 0,
+      explanation:
+        "range(start, stop) starts at start and stops before stop, so range(1, 5) produces 1, 2, 3, 4.",
+    },
+  },
+  {
+    id: "py.functions.call_frame",
+    slug: "python-function-call-frame",
+    title: "Function Calls & the Call Stack",
+    subject: "python",
+    type: "representational",
+    ageRange: [12, 99],
+    description:
+      "Step into a call to double(5) and watch the call stack grow as x is bound inside the function frame before the return value flows back.",
+    labId: "python-trace",
+    initialLabConfig: {
+      code: "def double(x):\n    return x * 2\n\nresult = double(5)\nprint(result)",
+    },
+    evidence: [
+      "Step through result = double(5) until the call stack includes both <module> and double.",
+      "Verify that inside the frame the parameter x is bound to 5.",
+    ],
+    misconceptions: [
+      "Thinking x is a global variable that persists after the call.",
+      "Believing the function body executes on the def line rather than when called.",
+    ],
+    assessmentPrompt:
+      "Step through double(5) and pause while a frame for double is active with parameter x equal to 5.",
+    assessmentCondition: "frame_depth_gte:2&&var_equals:x=5",
+    sampleQuestion: "Why does x hold 5 only while double is executing?",
+    quickChecks: [
+      {
+        id: "call_frame_depth",
+        prompt: "Step into double(5) so the call stack has at least two frames.",
+        expectedCondition: "frame_depth_gte:2",
+        hint: "Advance the trace until the line result = double(5) calls the function.",
+      },
+      {
+        id: "call_frame_x_5",
+        prompt: "Confirm the parameter x is bound to 5 inside the call.",
+        expectedCondition: "var_equals:x=5",
+        hint: "The argument 5 is bound to parameter x when double is called.",
+      },
+    ],
+    predictionCheck: {
+      question: "In the code def double(x): return x * 2, then result = double(5), what is result?",
+      options: ["10", "5", "25", "7"],
+      correctIndex: 0,
+      explanation:
+        "Calling double(5) binds parameter x to 5 inside the function's frame and returns 5 * 2 = 10.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "What happens when double(5) is called in Python?",
+      options: [
+        "A new frame is pushed with parameter x bound to 5; when it returns, the frame is discarded and 10 is assigned to result.",
+        "The def line runs again and rebinds the global name x.",
+        "Python executes the function body only once, at the moment it is defined.",
+        "The value 5 is passed by reference and permanently stored in the global scope.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Each call creates a frame binding parameters to arguments; return sends the result back and the frame is destroyed.",
+    },
+  },
+  {
+    id: "math.calc.riemann_sum",
+    slug: "riemann-approximates-integral",
+    title: "Riemann Sums Converge to the Integral",
+    subject: "math",
+    type: "procedural",
+    ageRange: [16, 99],
+    description:
+      "Under the curve y = x² over [0, 2], increase the number of right-endpoint rectangles and watch the Riemann error fall below 0.5.",
+    labId: "visual-math",
+    initialLabConfig: {
+      mode: "calculus",
+      curveA: 1,
+      rectangles: 4,
+      pointX: 1,
+      slices: 8,
+      radius: 3,
+    },
+    evidence: [
+      "In calculus mode with y = x² on [0, 2], raise the rectangle count to 32.",
+      "Verify the Riemann error relative to the exact integral 8/3 is at most 0.5.",
+    ],
+    misconceptions: [
+      "Thinking a single large rectangle is close enough to the integral.",
+      "Believing the error grows as the number of rectangles increases.",
+    ],
+    assessmentPrompt:
+      "In calculus mode with y = x² over [0, 2], use at least 24 right-endpoint rectangles and confirm the integral error is at most 0.5.",
+    assessmentCondition:
+      "mode_is:calculus&&rectangles_gte:24&&integral_error_lte:0.5",
+    sampleQuestion: "Why do more Riemann rectangles make the estimate more accurate?",
+    quickChecks: [
+      {
+        id: "calc_mode_24",
+        prompt: "Switch to Calculus mode and raise the rectangle count to 24 or more.",
+        expectedCondition: "mode_is:calculus&&rectangles_gte:24",
+        hint: "Drag the rectangle slider to 24+ with curve a = 1.",
+      },
+      {
+        id: "calc_error_small",
+        prompt: "Confirm the Riemann error is at most 0.5 against the exact integral 8/3.",
+        expectedCondition: "integral_error_lte:0.5",
+        hint: "The right-endpoint sum overestimates; more rectangles shrink the gap.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "For y = x² on [0, 2], the exact area is 8/3 ≈ 2.667. What happens to the right-endpoint Riemann sum as the rectangle count grows?",
+      options: [
+        "It approaches 2.667 from above.",
+        "It approaches 2.667 from below.",
+        "It stays constant at 4 regardless of rectangle count.",
+        "It grows without bound.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "x² is increasing on [0, 2], so right endpoints overestimate; as Δx → 0 the sum converges to ∫₀² x² dx = 8/3.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Why does increasing the number of rectangles improve a Riemann sum estimate?",
+      options: [
+        "With more, narrower rectangles, the endpoint value represents the function better over each subinterval, so the total error shrinks.",
+        "More rectangles make the function's exact integral larger.",
+        "The sum telescopes and ignores the curve.",
+        "Rectangle count does not matter once there are at least two.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "The error is bounded by the variation of f over each subinterval times Δx; as Δx→0, those strips shrink to zero.",
+    },
+  },
+  {
+    id: "math.calc.tangent_slope",
+    slug: "tangent-slope-derivative",
+    title: "Tangent Slope at a Point",
+    subject: "math",
+    type: "conceptual",
+    ageRange: [16, 99],
+    description:
+      "Set y = 2x², move the point to x = 1, and read the tangent slope 2ax = 4 as the derivative at that point.",
+    labId: "visual-math",
+    initialLabConfig: {
+      mode: "calculus",
+      curveA: 1.5,
+      pointX: 0.5,
+      rectangles: 8,
+      slices: 8,
+      radius: 3,
+    },
+    evidence: [
+      "Change the curve to y = 2x² (curveA = 2) and place the point near x = 1.",
+      "Verify the tangent slope is at least 3, matching 2·2·1 = 4.",
+    ],
+    misconceptions: [
+      "Confusing the y-value 2x² with the slope 2ax.",
+      "Thinking the derivative is the same at every point of a parabola.",
+    ],
+    assessmentPrompt:
+      "In calculus mode, set curve a to at least 1 (for example 2), move the point near x = 1, and confirm the tangent slope is at least 3.",
+    assessmentCondition:
+      "mode_is:calculus&&point_near:1,0.1&&tangent_slope_gte:3&&curve_a_gte:1",
+    sampleQuestion: "Why does the tangent slope of y = ax² equal 2ax at the point x?",
+    quickChecks: [
+      {
+        id: "tangent_point_one",
+        prompt: "Move the point to x ≈ 1 in calculus mode.",
+        expectedCondition: "mode_is:calculus&&point_near:1,0.1",
+        hint: "Drag the point slider toward 1.",
+      },
+      {
+        id: "tangent_slope_at_least_3",
+        prompt: "Raise curve a so the tangent slope at x ≈ 1 is at least 3.",
+        expectedCondition: "tangent_slope_gte:3",
+        hint: "Slope = 2·a·x; with a = 2 and x = 1 the slope is 4.",
+      },
+    ],
+    predictionCheck: {
+      question: "For y = 2x², what is the slope of the tangent line at x = 1?",
+      options: ["4", "2", "8", "1"],
+      correctIndex: 0,
+      explanation:
+        "The derivative of ax² is 2ax, so at a = 2 and x = 1 the slope is 2·2·1 = 4.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "What does the derivative of y = ax² at x tell you geometrically?",
+      options: [
+        "The slope of the tangent line to the curve at that point.",
+        "The y-coordinate of the curve at that point.",
+        "The area under the curve up to that point.",
+        "The value of x where the curve crosses the x-axis.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "The derivative measures the instantaneous rate of change, which equals the tangent line's slope at the point.",
+    },
+  },
+  {
+    id: "math.circle.radius_scaling",
+    slug: "circle-radius-area-scaling",
+    title: "Area Scales with the Square of Radius",
+    subject: "math",
+    type: "conceptual",
+    ageRange: [11, 99],
+    description:
+      "Grow the circle radius from 1.5 to 4 with 24+ slices and compare the approximated area with πr².",
+    labId: "visual-math",
+    initialLabConfig: {
+      mode: "circle-slice",
+      radius: 1.5,
+      slices: 12,
+    },
+    evidence: [
+      "In circle-slice mode, set radius to at least 4 and slices to at least 24.",
+      "Verify the slice approximation tightens around πr² = 16π ≈ 50.27.",
+    ],
+    misconceptions: [
+      "Thinking doubling the radius only doubles the area.",
+      "Believing the slice approximation is an exact polygon area for small slice counts.",
+    ],
+    assessmentPrompt:
+      "In circle-slice mode, set the radius to at least 4 and slices to at least 24.",
+    assessmentCondition: "mode_is:circle-slice&&radius_gte:4&&slices_gte:24",
+    sampleQuestion: "Why does doubling a circle's radius quadruple its area?",
+    quickChecks: [
+      {
+        id: "circle_radius_4",
+        prompt: "Set the circle radius to at least 4.",
+        expectedCondition: "mode_is:circle-slice&&radius_gte:4",
+        hint: "Drag the radius slider to 4 or higher.",
+      },
+      {
+        id: "circle_slices_24",
+        prompt: "Increase the number of slices to at least 24 so the polygon approximates the circle closely.",
+        expectedCondition: "slices_gte:24",
+        hint: "Drag the slice slider to 24 or more.",
+      },
+    ],
+    predictionCheck: {
+      question: "A circle's radius doubles from 2 cm to 4 cm. What happens to its area?",
+      options: [
+        "It becomes 4 times as large.",
+        "It becomes 2 times as large.",
+        "It stays the same.",
+        "It becomes 8 times as large.",
+      ],
+      correctIndex: 0,
+      explanation: "Area = πr² scales with r²; multiplying r by 2 multiplies area by 2² = 4.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Why does a circle's area scale with the square of its radius?",
+      options: [
+        "Area fills a two-dimensional region whose size depends on two length directions, each scaling with r.",
+        "Because circumference scales linearly with r.",
+        "Because π is the square of the diameter.",
+        "Because the number of slices grows with the radius.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Any 2D shape scaled by a factor k has its area multiplied by k²; for a circle that yields π(kr)² = k²·πr².",
+    },
+  },
+  {
+    id: "sci.phys.elastic_collision",
+    slug: "elastic-collision-conservation",
+    title: "Elastic Collisions: Energy and Momentum Conserved",
+    subject: "science",
+    type: "procedural",
+    ageRange: [14, 99],
+    description:
+      "Set restitution to 1 in the collision bench and observe that both momentum and kinetic energy are conserved for m1 = 2 kg, u1 = 4 m/s and m2 = 3 kg, u2 = −1 m/s.",
+    labId: "physics-motion",
+    initialLabConfig: {
+      mode: "collisions",
+      m1: 2,
+      m2: 3,
+      u1: 4,
+      u2: -1,
+      restitution: 0.5,
+      collisionDim: "1d",
+    },
+    evidence: [
+      "Switch the physics lab to Collisions mode and set restitution e = 1.",
+      "Verify the collision is elastic and that kinetic energy and momentum are conserved within tolerance.",
+    ],
+    misconceptions: [
+      "Thinking kinetic energy is always conserved in collisions.",
+      "Believing momentum can disappear when the collision is inelastic.",
+    ],
+    assessmentPrompt:
+      "In Collisions mode with m1 = 2 kg, m2 = 3 kg, u1 = 4 m/s, u2 = −1 m/s, set restitution to 1 and confirm an elastic collision with conserved energy and momentum.",
+    assessmentCondition:
+      "mode_is:collisions&&elastic_collision&&kinetic_energy_conserved&&momentum_conserved",
+    sampleQuestion: "What distinguishes an elastic collision from an inelastic one?",
+    quickChecks: [
+      {
+        id: "collision_mode_elastic",
+        prompt: "Open Collisions mode and set restitution to 1.",
+        expectedCondition: "mode_is:collisions&&elastic_collision",
+        hint: "Set restitution e to 1.0 (perfectly elastic).",
+      },
+      {
+        id: "collision_conserved",
+        prompt: "Confirm kinetic energy is conserved (loss ≤ 0.01 J).",
+        expectedCondition: "kinetic_energy_conserved&&momentum_conserved",
+        hint: "With e = 1 the solver keeps ½mv² total unchanged.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "For a perfectly elastic 1D collision with m1 = 2 kg, u1 = 4 m/s and m2 = 3 kg, u2 = −1 m/s, what is the final velocity of m1?",
+      options: ["−2 m/s", "4.0 m/s", "0.0 m/s", "1.8 m/s"],
+      correctIndex: 0,
+      explanation:
+        "v1 = ((m1 − m2)u1 + 2m2u2)/(m1 + m2) = ((2 − 3)(4) + 2(3)(−1))/5 = (−4 − 6)/5 = −2 m/s.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "In a perfectly elastic collision, which quantities are conserved?",
+      options: [
+        "Both momentum and kinetic energy.",
+        "Momentum only; kinetic energy is always lost.",
+        "Kinetic energy only; momentum can change.",
+        "Neither; both depend on restitution.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "An elastic collision (e = 1) has no kinetic-energy loss, and momentum is conserved in every isolated collision.",
+    },
+  },
+  {
+    id: "sci.phys.inelastic_collision",
+    slug: "perfectly-inelastic-collision",
+    title: "Perfectly Inelastic Collisions: Maximum Kinetic Loss",
+    subject: "science",
+    type: "procedural",
+    ageRange: [14, 99],
+    description:
+      "Set restitution to 0 so a 2 kg body moving at 6 m/s sticks to a stationary 3 kg body; momentum still balances while kinetic energy drops.",
+    labId: "physics-motion",
+    initialLabConfig: {
+      mode: "collisions",
+      m1: 2,
+      m2: 3,
+      u1: 6,
+      u2: 0,
+      restitution: 1,
+      collisionDim: "1d",
+    },
+    evidence: [
+      "In Collisions mode with u1 = 6 m/s, u2 = 0, set restitution e = 0.",
+      "Verify the collision is inelastic, momentum is conserved, and at least 10 J of kinetic energy is lost.",
+    ],
+    misconceptions: [
+      "Thinking the bodies stick together only if their masses are equal.",
+      "Believing momentum is lost when kinetic energy is lost.",
+    ],
+    assessmentPrompt:
+      "In Collisions mode with m1 = 2 kg, m2 = 3 kg, u1 = 6 m/s, u2 = 0, set restitution 0 and confirm an inelastic collision losing at least 10 J while conserving momentum.",
+    assessmentCondition:
+      "mode_is:collisions&&inelastic_collision&&kinetic_loss_gte:10&&momentum_conserved",
+    sampleQuestion: "Where does the lost kinetic energy go in a perfectly inelastic collision?",
+    quickChecks: [
+      {
+        id: "inelastic_e_zero",
+        prompt: "Set restitution to 0 in Collisions mode.",
+        expectedCondition: "inelastic_collision",
+        hint: "Lower the restitution e slider to 0.",
+      },
+      {
+        id: "inelastic_loss",
+        prompt: "Confirm at least 10 J of kinetic energy is lost while momentum stays conserved.",
+        expectedCondition: "kinetic_loss_gte:10&&momentum_conserved",
+        hint: "Before: ½·2·36 = 36 J; after sticking, ½·5·(2.4)² = 14.4 J; 21.6 J is lost.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "A 2 kg cart at 6 m/s hits a stationary 3 kg cart and they stick together. What is their common velocity?",
+      options: ["2.4 m/s", "6.0 m/s", "3.0 m/s", "0 m/s"],
+      correctIndex: 0,
+      explanation:
+        "Momentum conservation: 2·6 + 3·0 = 5·v → v = 12/5 = 2.4 m/s.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "In a perfectly inelastic collision, which statement is true?",
+      options: [
+        "Momentum is conserved, but kinetic energy is lost as deformation, heat, or sound.",
+        "Both momentum and kinetic energy are conserved.",
+        "Kinetic energy is conserved, but momentum is lost.",
+        "The final velocity is always zero.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Momentum conservation holds in isolated collisions; a perfectly inelastic (e = 0) collision maximizes kinetic-energy loss.",
+    },
+  },
+  {
+    id: "sci.phys.oblique_collision_2d",
+    slug: "oblique-2d-collision",
+    title: "Oblique 2D Collisions: Normal & Tangential Components",
+    subject: "science",
+    type: "conceptual",
+    ageRange: [15, 99],
+    description:
+      "Switch the collision bench to 2D, rotate the collision normal to 30°, and see that the normal impulse changes both velocity components while momentum stays conserved.",
+    labId: "physics-motion",
+    initialLabConfig: {
+      mode: "collisions",
+      m1: 2,
+      m2: 4,
+      u1: 5,
+      u2: 0,
+      restitution: 1,
+      collisionDim: "1d",
+      collisionAngleDeg: 0,
+    },
+    evidence: [
+      "In Collisions mode, switch the collision dimension to 2D and set the collision angle near 30°.",
+      "Verify total mass ≥ 6 kg, momentum conserved, and the second body leaves with speed at least 0.5 m/s.",
+    ],
+    misconceptions: [
+      "Thinking a 2D collision needs a different momentum law than 1D.",
+      "Assuming the tangential velocity component changes during the impulse.",
+    ],
+    assessmentPrompt:
+      "In Collisions mode, choose the 2D collision dimension and keep total mass ≥ 6 kg so momentum is conserved and body 2's final speed is at least 0.5 m/s.",
+    assessmentCondition:
+      "mode_is:collisions&&collision_dim_is:2d&&mass_total_gte:6&&momentum_conserved&&final_speed2_gte:0.5",
+    sampleQuestion: "Why does momentum conservation still hold as a vector equation in a 2D collision?",
+    quickChecks: [
+      {
+        id: "oblique_dim_2d",
+        prompt: "Switch the collision dimension from 1D to 2D.",
+        expectedCondition: "collision_dim_is:2d",
+        hint: "Select the 2D oblique collision option.",
+      },
+      {
+        id: "oblique_momentum",
+        prompt: "Confirm momentum is conserved and body 2 leaves with speed at least 0.5 m/s.",
+        expectedCondition: "momentum_conserved&&final_speed2_gte:0.5",
+        hint: "With m1 = 2 kg, m2 = 4 kg, u1 = 5 m/s, u2 = 0, body 2 is struck and moves after the impulse.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "In an elastic 2D collision, which component of each body's velocity can change during the impulse?",
+      options: [
+        "The normal component, while the tangential component is unchanged.",
+        "Only the tangential component, while the normal component is unchanged.",
+        "Neither component changes.",
+        "Both components always become zero.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "If the contact surfaces are frictionless, the impulse acts only along the collision normal; tangential velocity is untouched.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "How is total momentum conserved in an oblique 2D collision?",
+      options: [
+        "Vectorially: both the x- and y-components of total momentum are conserved separately.",
+        "Only the total speed is conserved.",
+        "Only the x-component is conserved; the y-component may vanish.",
+        "Momentum is not conserved once the collision is oblique.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Treating momentum as a vector, Σp_x and Σp_y before equal Σp_x and Σp_y after the collision.",
+    },
+  },
+  {
+    id: "elec.dc.parallel_current",
+    slug: "parallel-resistors-current",
+    title: "Parallel Resistors Lower Equivalent Resistance",
+    subject: "science",
+    type: "procedural",
+    ageRange: [13, 99],
+    description:
+      "Compare 20 Ω in series against 20 Ω ∥ 30 Ω on a 12 V source and watch equivalent resistance drop below 12.5 Ω while current rises above 0.95 A.",
+    labId: "electronics-circuit",
+    initialLabConfig: {
+      mode: "dc",
+      voltage: 12,
+      r1: 20,
+      r2: 30,
+      r3: 30,
+      topology: "series",
+      switchClosed: true,
+    },
+    evidence: [
+      "With V = 12 V, R1 = 20 Ω, R2 = 30 Ω, switch topology from series to parallel.",
+      "Verify equivalent resistance ≤ 12.5 Ω, current ≥ 0.95 A, and the LED stays on.",
+    ],
+    misconceptions: [
+      "Thinking adding a parallel branch increases total resistance.",
+      "Believing the current through parallel branches is the same as through the series path.",
+    ],
+    assessmentPrompt:
+      "Switch the 12 V, R1 = 20 Ω, R2 = 30 Ω circuit from series to parallel and verify equivalent resistance ≤ 12.5 Ω, current ≥ 0.95 A, and the LED is on.",
+    assessmentCondition:
+      "mode_is:dc&&topology_is:parallel&&resistance_lte:12.5&&current_gte:0.95&&led_on",
+    sampleQuestion: "Why does adding a parallel resistor increase the total current drawn from the battery?",
+    quickChecks: [
+      {
+        id: "parallel_topology",
+        prompt: "Switch the circuit topology from series to parallel.",
+        expectedCondition: "mode_is:dc&&topology_is:parallel",
+        hint: "Select Parallel in the topology control.",
+      },
+      {
+        id: "parallel_current_high",
+        prompt: "Confirm equivalent resistance ≤ 12.5 Ω and current ≥ 0.95 A with the LED on.",
+        expectedCondition: "resistance_lte:12.5&&current_gte:0.95&&led_on",
+        hint: "20 ∥ 30 = 600/50 = 12 Ω; I = 12/12 = 1.0 A.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "A 12 V source is connected to a 20 Ω resistor in parallel with a 30 Ω resistor. What is the equivalent resistance?",
+      options: ["12 Ω", "50 Ω", "10 Ω", "600 Ω"],
+      correctIndex: 0,
+      explanation:
+        "1/Req = 1/20 + 1/30 = 5/60 = 1/12, so Req = 12 Ω.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Compared with the same resistors in series, placing them in parallel at the same voltage gives:",
+      options: [
+        "A smaller equivalent resistance and a larger total current.",
+        "A larger equivalent resistance and a smaller total current.",
+        "The same equivalent resistance.",
+        "Zero current through all branches.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Parallel paths provide additional routes for current; their conductances add, so Req is less than the smallest branch resistance.",
+    },
+  },
+  {
+    id: "elec.dc.closed_switch",
+    slug: "closed-switch-completes-circuit",
+    title: "A Closed Switch Completes the Circuit",
+    subject: "science",
+    type: "procedural",
+    ageRange: [11, 99],
+    description:
+      "Open the switch and watch current and the LED go dead, then close it again with R1 = 10 Ω and R2 = 20 Ω on 9 V.",
+    labId: "electronics-circuit",
+    initialLabConfig: {
+      mode: "dc",
+      voltage: 9,
+      r1: 10,
+      r2: 20,
+      r3: 30,
+      topology: "series",
+      switchClosed: false,
+    },
+    evidence: [
+      "Close the switch in the series circuit with V = 9 V and R1 + R2 = 30 Ω.",
+      "Verify current is at least 0.2 A and the LED is on.",
+    ],
+    misconceptions: [
+      "Thinking a series circuit still carries current when the switch is open.",
+      "Believing the LED stays on in an open circuit because voltage is still present.",
+    ],
+    assessmentPrompt:
+      "Close the switch in DC mode with V = 9 V and R1 + R2 = 30 Ω; confirm the switch is closed, the LED is on, and current ≥ 0.2 A.",
+    assessmentCondition: "mode_is:dc&&switch_closed&&led_on&&current_gte:0.2",
+    sampleQuestion: "Why does opening a switch stop current everywhere in a series loop?",
+    quickChecks: [
+      {
+        id: "switch_close",
+        prompt: "Close the switch in the series circuit.",
+        expectedCondition: "mode_is:dc&&switch_closed",
+        hint: "Press the switch toggle to close the circuit.",
+      },
+      {
+        id: "switch_led_on",
+        prompt: "Confirm the LED turns on and current is at least 0.2 A.",
+        expectedCondition: "led_on&&current_gte:0.2",
+        hint: "With 9 V across 30 Ω, I = 9/30 = 0.30 A.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "A 9 V series circuit has R1 = 10 Ω and R2 = 20 Ω with a closed switch. What is the current through R2?",
+      options: ["0.30 A", "0.90 A", "0.45 A", "0 A"],
+      correctIndex: 0,
+      explanation:
+        "Series current is the same everywhere: I = V/(R1 + R2) = 9/30 = 0.30 A.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Why does opening the switch stop the LED in a single-loop series circuit?",
+      options: [
+        "An open switch breaks the conducting path, so no complete path exists for charge to flow.",
+        "The battery voltage drops to zero as soon as the switch opens.",
+        "The LED becomes a short circuit.",
+        "Resistors stop having resistance in an open circuit.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Current requires a closed conducting loop; the open switch introduces essentially infinite resistance in series.",
+    },
+  },
+  {
+    id: "elec.logic.half_adder",
+    slug: "logic-half-adder-carry",
+    title: "Half Adder: Sum and Carry from XOR and AND",
+    subject: "science",
+    type: "representational",
+    ageRange: [13, 99],
+    description:
+      "Configure the logic bench as a half adder, switch both inputs to 1, and see sum = 0 with carry = 1 as 1 + 1 becomes binary 10.",
+    labId: "electronics-circuit",
+    initialLabConfig: {
+      mode: "logic",
+      gate: "HALF_ADDER",
+      inputA: false,
+      inputB: false,
+    },
+    evidence: [
+      "Switch the electronics lab to Logic mode with the HALF_ADDER gate.",
+      "Set both inputs to 1 and verify sum = 0 while carry = 1.",
+    ],
+    misconceptions: [
+      "Expecting sum = 1 when both inputs are 1 (that ignores the carry).",
+      "Confusing the half adder's carry output with its sum output.",
+    ],
+    assessmentPrompt:
+      "In Logic mode with the half adder gate, set input A = 1 and input B = 1 and confirm sum = 0 and carry = 1.",
+    assessmentCondition:
+      "mode_is:logic&&gate_is:HALF_ADDER&&input_a_is:1&&input_b_is:1&&sum_is:0&&carry_is:1",
+    sampleQuestion: "Why is 1 + 1 equal to sum 0 with carry 1 in binary addition?",
+    quickChecks: [
+      {
+        id: "half_adder_gate",
+        prompt: "Switch the lab to Logic mode and select the HALF_ADDER gate.",
+        expectedCondition: "mode_is:logic&&gate_is:HALF_ADDER",
+        hint: "Choose Logic mode, then the Half Adder gate.",
+      },
+      {
+        id: "half_adder_both_one",
+        prompt: "Set both inputs to 1 and confirm sum = 0 and carry = 1.",
+        expectedCondition: "input_a_is:1&&input_b_is:1&&sum_is:0&&carry_is:1",
+        hint: "The half adder uses XOR for sum (1⊕1 = 0) and AND for carry (1·1 = 1).",
+      },
+    ],
+    predictionCheck: {
+      question: "For a half adder with inputs A = 1 and B = 1, what are sum and carry?",
+      options: ["sum = 0, carry = 1", "sum = 1, carry = 1", "sum = 0, carry = 0", "sum = 1, carry = 0"],
+      correctIndex: 0,
+      explanation:
+        "Sum = A XOR B = 0 and carry = A AND B = 1, representing binary 10 (decimal 2).",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Which logic gates form a half adder?",
+      options: [
+        "XOR computes the sum; AND computes the carry.",
+        "OR computes the sum; XOR computes the carry.",
+        "NAND computes the sum; OR computes the carry.",
+        "Only a single AND gate is needed for both outputs.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "A half adder adds two bits: sum = A ⊕ B (XOR) and carry = A·B (AND).",
+    },
+  },
+  {
+    id: "stats.normal.empirical_rule_68",
+    slug: "normal-empirical-rule-68",
+    title: "The 68–95–99.7 Empirical Rule",
+    subject: "math",
+    type: "conceptual",
+    ageRange: [13, 99],
+    description:
+      "Move z to 1 standard deviation on a standard normal curve and verify that about 68% of values fall between −1 and +1.",
+    labId: "stats-data",
+    initialLabConfig: {
+      mode: "normal",
+      mu: 0,
+      sigma: 1,
+      z: 0,
+    },
+    evidence: [
+      "In Normal mode with mu = 0 and sigma = 1, set z near 1.",
+      "Verify the central area between −z and +z is at least 0.68.",
+    ],
+    misconceptions: [
+      "Thinking 68% lies in the right tail beyond z = 1.",
+      "Believing ±1σ covers 95% of the distribution.",
+    ],
+    assessmentPrompt:
+      "In Normal mode, move z near 1 on the standard normal curve and confirm at least 0.68 of the distribution lies between −z and +z.",
+    assessmentCondition: "mode_is:normal&&z_near:1,0.05&&between_gte:0.68",
+    sampleQuestion: "Why does about 68% of a normal distribution lie within one standard deviation of the mean?",
+    quickChecks: [
+      {
+        id: "z_one",
+        prompt: "Move z to about 1 on the standard normal curve.",
+        expectedCondition: "mode_is:normal&&z_near:1,0.05",
+        hint: "Drag the z slider to 1.",
+      },
+      {
+        id: "between_68",
+        prompt: "Confirm the area between −z and +z is at least 0.68.",
+        expectedCondition: "between_gte:0.68",
+        hint: "The empirical rule says roughly 68% of values lie within ±1σ.",
+      },
+    ],
+    predictionCheck: {
+      question: "For a normal distribution, approximately what percentage of values lie within 1 standard deviation of the mean?",
+      options: ["About 68%", "About 95%", "About 50%", "About 99.7%"],
+      correctIndex: 0,
+      explanation: "The empirical rule places about 68% within ±1σ, 95% within ±2σ, and 99.7% within ±3σ.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "In the 68–95–99.7 rule, what does the ±2σ interval cover?",
+      options: [
+        "About 95% of the distribution's values.",
+        "About 68% of the distribution's values.",
+        "About 50% of the distribution's values.",
+        "About 99.7% of the distribution's values.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "For a normal distribution, the interval mean ± 2σ captures roughly 95% of probability.",
+    },
+  },
+  {
+    id: "stats.normal.shifted_normal",
+    slug: "normal-mu-sigma-z-score",
+    title: "Standardizing a Shifted Normal Distribution",
+    subject: "math",
+    type: "conceptual",
+    ageRange: [14, 99],
+    description:
+      "Set mu = 5 and sigma = 2, then move z to 2 (an observation 2 standard deviations above the mean) and watch the right tail fall below 5%.",
+    labId: "stats-data",
+    initialLabConfig: {
+      mode: "normal",
+      mu: 0,
+      sigma: 1,
+      z: 0,
+    },
+    evidence: [
+      "In Normal mode, set mu = 5 and sigma = 2.",
+      "Move z to at least 2 and verify the right-tail probability is at most 0.05.",
+    ],
+    misconceptions: [
+      "Thinking z measures raw distance from the mean rather than distance in standard deviations.",
+      "Believing changing sigma has no effect on a fixed raw score's tail probability.",
+    ],
+    assessmentPrompt:
+      "In Normal mode, set mu near 5 and sigma near 2, move z to at least 2, and confirm the right tail is at most 0.05.",
+    assessmentCondition:
+      "mode_is:normal&&mu_near:5,0.25&&sigma_near:2,0.1&&z_gte:2&&right_tail_lte:0.05",
+    sampleQuestion: "Why is an observation 4 units above the mean only z = 2 when σ = 2?",
+    quickChecks: [
+      {
+        id: "shifted_mu_sigma",
+        prompt: "Set mu to 5 and sigma to 2 in Normal mode.",
+        expectedCondition: "mode_is:normal&&mu_near:5,0.25&&sigma_near:2,0.1",
+        hint: "Use the mu and sigma controls in the normal view.",
+      },
+      {
+        id: "shifted_z_tail",
+        prompt: "Move z to at least 2 and confirm the right tail is at most 0.05.",
+        expectedCondition: "z_gte:2&&right_tail_lte:0.05",
+        hint: "At z = 2 only about 2.3% of normal values lie to the right.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "A normal distribution has mean 5 and standard deviation 2. What is the z-score of an observation at x = 9?",
+      options: ["2", "4", "1", "2.5"],
+      correctIndex: 0,
+      explanation: "z = (x − μ)/σ = (9 − 5)/2 = 4/2 = 2.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "What does a z-score of 2 mean for a normal distribution with mean μ and standard deviation σ?",
+      options: [
+        "The observation lies 2 standard deviations above the mean, and about 2.3% of values lie above it.",
+        "The observation is 2 units above the mean regardless of σ.",
+        "The observation lies in the bottom 2.5% of the distribution.",
+        "The distribution's standard deviation is 2.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "z = (x − μ)/σ measures distance in standard deviations; P(Z > 2) ≈ 0.0228 ≈ 2.3%.",
+    },
+  },
+  {
+    id: "stats.regression.least_squares",
+    slug: "least-squares-regression-line",
+    title: "Least-Squares Regression: Slope, Intercept, R²",
+    subject: "math",
+    type: "procedural",
+    ageRange: [15, 99],
+    description:
+      "Replace a noisy scatter with points on the line y = 2x + 1 and watch the least-squares fit reach slope 2, intercept 1, and R² ≥ 0.95.",
+    labId: "stats-data",
+    initialLabConfig: {
+      mode: "regression",
+      points: [
+        { x: 1, y: 8 },
+        { x: 2, y: 2 },
+        { x: 3, y: 9 },
+        { x: 4, y: 3 },
+      ],
+    },
+    evidence: [
+      "In Regression mode, arrange points along y = 2x + 1 (for example (1,3), (2,5), (3,7), (4,9)).",
+      "Verify the fitted slope is at least 1.5, intercept near 1, and R² ≥ 0.95.",
+    ],
+    misconceptions: [
+      "Thinking R² can exceed 1.",
+      "Believing a low R² means the slope is necessarily negative.",
+    ],
+    assessmentPrompt:
+      "In Regression mode, place at least 4 points along y = 2x + 1 and verify slope ≥ 1.5, intercept near 1, and R² ≥ 0.95.",
+    assessmentCondition:
+      "mode_is:regression&&point_count_gte:4&&r2_gte:0.95&&slope_gte:1.5&&intercept_near:1,0.2",
+    sampleQuestion: "What does R² tell you about how well a regression line fits the data?",
+    quickChecks: [
+      {
+        id: "regression_points_line",
+        prompt: "Place at least 4 points along y = 2x + 1.",
+        expectedCondition: "mode_is:regression&&point_count_gte:4",
+        hint: "Use the Strong positive preset or the point controls to add collinear points.",
+      },
+      {
+        id: "regression_fit",
+        prompt: "Confirm R² ≥ 0.95, slope ≥ 1.5, and intercept near 1.",
+        expectedCondition: "r2_gte:0.95&&slope_gte:1.5&&intercept_near:1,0.2",
+        hint: "Points exactly on a line give R² = 1 and the line's exact slope and intercept.",
+      },
+    ],
+    predictionCheck: {
+      question: "Points lie almost exactly on the line y = 2x + 1. What is the least-squares regression line's R²?",
+      options: ["Close to 1", "Close to 0", "Exactly −1", "About 0.5"],
+      correctIndex: 0,
+      explanation: "R² measures the fraction of y-variance explained by the line; a nearly perfect fit gives R² ≈ 1.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "In a least-squares regression, what does R² = 0.95 mean?",
+      options: [
+        "About 95% of the variance in y is explained by the linear relationship with x.",
+        "95% of the data points lie exactly on the regression line.",
+        "The slope of the line is 0.95.",
+        "There is a 95% chance the correlation is zero.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "R² = 1 − SSE/SST is the proportion of total y-variance accounted for by the fitted line.",
+    },
+  },
+  {
+    id: "music.triads.major_triad",
+    slug: "major-triad-ear-training",
+    title: "Major Triad: Root, Major 3rd, Perfect 5th",
+    subject: "general",
+    type: "procedural",
+    ageRange: [10, 99],
+    description:
+      "Play the C major triad so the lab shows root C and quality major while the notes C4, E4, and G4 are queued for playback.",
+    labId: "music-theory",
+    initialLabConfig: {
+      selectedNote: "C4",
+      selectedKey: "C",
+    },
+    evidence: [
+      "Select note C4 and play the C major triad (intervals 0, 4, 7 semitones).",
+      "Verify the triad root is C, the quality is major, and notes were sent to audio playback.",
+    ],
+    misconceptions: [
+      "Thinking a major triad uses a minor third (3 semitones).",
+      "Believing the fifth of a triad is 6 semitones above the root.",
+    ],
+    assessmentPrompt:
+      "Play a major triad with root C so the lab records root C, quality major, and queues its notes for playback.",
+    assessmentCondition: "triad_root_is:C&&triad_quality:major&&has_notes",
+    sampleQuestion: "Why does a major triad sound bright compared with a minor triad?",
+    quickChecks: [
+      {
+        id: "major_triad_c",
+        prompt: "Play the major triad rooted at C.",
+        expectedCondition: "triad_root_is:C&&triad_quality:major",
+        hint: "Choose root C and the Major quality, then press Play.",
+      },
+      {
+        id: "major_triad_audio",
+        prompt: "Confirm the triad notes were queued for playback.",
+        expectedCondition: "has_notes",
+        hint: "The triad only counts once Play sends its notes to the audio engine.",
+      },
+    ],
+    predictionCheck: {
+      question: "How many semitones above the root are the third and fifth of a major triad?",
+      options: ["4 and 7 semitones", "3 and 7 semitones", "4 and 6 semitones", "3 and 8 semitones"],
+      correctIndex: 0,
+      explanation: "A major triad stacks a major third (4 semitones) and a perfect fifth (7 semitones) above the root.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "What interval pattern defines a major triad?",
+      options: [
+        "Root, major 3rd (4 semitones), perfect 5th (7 semitones).",
+        "Root, minor 3rd (3 semitones), perfect 5th (7 semitones).",
+        "Root, perfect 4th (5 semitones), minor 7th (10 semitones).",
+        "Root, major 2nd (2 semitones), major 6th (9 semitones).",
+      ],
+      correctIndex: 0,
+      explanation:
+        "The major triad's intervals are [0, 4, 7] semitones; the minor triad lowers the third to 3 semitones.",
+    },
+  },
+  {
+    id: "music.triads.minor_triad",
+    slug: "minor-triad-ear-training",
+    title: "Minor Triad: Minor 3rd, Perfect 5th",
+    subject: "general",
+    type: "procedural",
+    ageRange: [10, 99],
+    description:
+      "Play the A minor triad with A4 selected and see how the minor third of 3 semitones gives the chord its darker color.",
+    labId: "music-theory",
+    initialLabConfig: {
+      selectedNote: "A4",
+      selectedKey: "C",
+    },
+    evidence: [
+      "Select note A4 and play the A minor triad (intervals 0, 3, 7 semitones).",
+      "Verify the triad root is A, the quality is minor, and notes were sent to audio playback.",
+    ],
+    misconceptions: [
+      "Thinking a minor triad has a flat fifth (6 semitones).",
+      "Believing minor and major triads differ in the fifth rather than the third.",
+    ],
+    assessmentPrompt:
+      "Play a minor triad with root A so the lab records root A, quality minor, and queues its notes for playback.",
+    assessmentCondition: "triad_root_is:A&&triad_quality:minor&&has_notes",
+    sampleQuestion: "Which note of a major triad is lowered to make it minor?",
+    quickChecks: [
+      {
+        id: "minor_triad_a",
+        prompt: "Play the minor triad rooted at A.",
+        expectedCondition: "triad_root_is:A&&triad_quality:minor",
+        hint: "Choose root A and the Minor quality, then press Play.",
+      },
+      {
+        id: "minor_triad_audio",
+        prompt: "Confirm the triad notes were queued for playback.",
+        expectedCondition: "has_notes",
+        hint: "The triad counts once Play sends notes like A4, C5, E5 to the audio engine.",
+      },
+    ],
+    predictionCheck: {
+      question: "What notes make up the A minor triad?",
+      options: ["A, C, E", "A, C♯, E", "A, D, E", "A, E, B"],
+      correctIndex: 0,
+      explanation: "A minor triad stacks a minor third (A→C, 3 semitones) and a perfect fifth (A→E, 7 semitones).",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "How does a minor triad differ from a major triad built on the same root?",
+      options: [
+        "Its third is lowered by one semitone (from 4 to 3 semitones above the root).",
+        "Its fifth is raised by one semitone.",
+        "Its root is lowered by one octave.",
+        "It contains only two notes.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Major is [0, 4, 7] semitones; minor is [0, 3, 7]. Only the third changes, lowering a major third to a minor third.",
+    },
+  },
+  {
+    id: "music.progressions.i_iv_v_i",
+    slug: "i-iv-v-i-progression-ear-training",
+    title: "I–IV–V–I Progression in C Major",
+    subject: "general",
+    type: "procedural",
+    ageRange: [11, 99],
+    description:
+      "Build and play the classic I–IV–V–I progression in C major and see 4 chords (degrees 1, 4, 5, 1) queued for playback.",
+    labId: "music-theory",
+    initialLabConfig: {
+      selectedNote: "C4",
+      selectedKey: "C",
+    },
+    evidence: [
+      "Select key C major, build the progression with degrees 1, 4, 5, 1, and press Play.",
+      "Verify the progression key is C, contains degree 5, has at least 4 chords, and notes were queued.",
+    ],
+    misconceptions: [
+      "Thinking the V chord in C major is built on F rather than G.",
+      "Believing the progression's tonic is degree 5.",
+    ],
+    assessmentPrompt:
+      "Play the progression degrees 1, 4, 5, 1 in C major and confirm key C, degree 5 present, at least 4 chords, and notes queued.",
+    assessmentCondition:
+      "progression_key_is:C&&progression_contains_degree:5&&progression_length_gte:4&&has_notes",
+    sampleQuestion: "Why do I, IV, and V chords feel like home, motion, and tension in C major?",
+    quickChecks: [
+      {
+        id: "progression_degrees",
+        prompt: "Add degrees 1, 4, 5, 1 in C major.",
+        expectedCondition: "progression_key_is:C&&progression_contains_degree:5&&progression_length_gte:4",
+        hint: "Select C major, choose the I, IV, V, I degrees, and press Play.",
+      },
+      {
+        id: "progression_audio",
+        prompt: "Confirm the progression notes were queued for playback.",
+        expectedCondition: "has_notes",
+        hint: "Pressing Play sends each chord's notes to the audio engine.",
+      },
+    ],
+    predictionCheck: {
+      question: "In C major, which chords are built on scale degrees I, IV, and V?",
+      options: [
+        "C major, F major, and G major",
+        "C major, G major, and F major",
+        "C major, D minor, and E minor",
+        "F major, G major, and A minor",
+      ],
+      correctIndex: 0,
+      explanation:
+        "C major's scale is C D E F G A B, so degree 1 = C, degree 4 = F, degree 5 = G; each is a major triad.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "In the progression I–IV–V–I in C major, what role does the V chord (G major) typically play?",
+      options: [
+        "It creates tension that resolves back to the tonic I chord (C major).",
+        "It is the tonic home chord.",
+        "It substitutes for the IV chord with no pull.",
+        "It lowers the key by a fifth permanently.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "The dominant V chord contains the leading tone B that tends strongly to resolve up to C, giving the I–IV–V–I cadence its sense of return.",
+    },
+  },
+  {
+    id: "econ.markets.demand_increase",
+    slug: "demand-shift-price-quantity",
+    title: "Demand Shift: Price and Quantity Rise Together",
+    subject: "general",
+    type: "conceptual",
+    ageRange: [14, 99],
+    description:
+      "Shift demand right by 10 units and see the equilibrium move from price 22, quantity 76 to price 24, quantity 82.",
+    labId: "economics-sim",
+    initialLabConfig: {
+      mode: "supply-demand",
+      demandShift: 0,
+      supplyShift: 0,
+    },
+    evidence: [
+      "In supply-and-demand mode, increase demand shift to 10 or more.",
+      "Verify equilibrium price is at least 23 and equilibrium quantity is at least 80.",
+    ],
+    misconceptions: [
+      "Thinking a demand increase lowers the equilibrium price.",
+      "Believing quantity falls when buyers want more at every price.",
+    ],
+    assessmentPrompt:
+      "In Supply & Demand mode, shift demand right by at least 10 units and confirm price ≥ 23 and quantity ≥ 80.",
+    assessmentCondition:
+      "mode_is:supply-demand&&demand_shift_gte:10&&price_gte:23&&quantity_gte:80",
+    sampleQuestion: "Why does a rightward demand shift raise both price and quantity?",
+    quickChecks: [
+      {
+        id: "demand_shift_10",
+        prompt: "Increase the demand shift to 10 or more.",
+        expectedCondition: "mode_is:supply-demand&&demand_shift_gte:10",
+        hint: "Drag the demand shift slider right.",
+      },
+      {
+        id: "demand_new_equilibrium",
+        prompt: "Confirm the new equilibrium has price ≥ 23 and quantity ≥ 80.",
+        expectedCondition: "price_gte:23&&quantity_gte:80",
+        hint: "Demand rises by 10; equilibrium moves up the supply curve by 10/5 = 2 in price and 6 in quantity.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "In this market, a rightward shift of demand by 10 units changes the equilibrium price from 22 to what value?",
+      options: ["24", "20", "22", "26"],
+      correctIndex: 0,
+      explanation:
+        "Equilibrium price = (a + shift − c)/(b + d) = (120 + 10 − 10)/5 = 24; the shift raises price by Δ/(b + d) = 10/5 = 2.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "When demand increases (shifts right) while supply stays fixed, what happens to equilibrium price and quantity?",
+      options: [
+        "Both price and quantity increase.",
+        "Price falls and quantity rises.",
+        "Price rises and quantity falls.",
+        "Both stay unchanged.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "The new demand curve intersects the unchanged supply curve higher up: the movement along supply raises both price and quantity.",
+    },
+  },
+  {
+    id: "econ.markets.supply_increase",
+    slug: "supply-shift-price-down-quantity-up",
+    title: "Supply Shift: Price Falls, Quantity Rises",
+    subject: "general",
+    type: "conceptual",
+    ageRange: [14, 99],
+    description:
+      "Shift supply right by 10 units and watch equilibrium price fall to 20 while quantity rises to 80.",
+    labId: "economics-sim",
+    initialLabConfig: {
+      mode: "supply-demand",
+      demandShift: 0,
+      supplyShift: 0,
+    },
+    evidence: [
+      "In supply-and-demand mode, increase supply shift to 10 or more.",
+      "Verify equilibrium price is at most 21 and equilibrium quantity is at least 78.",
+    ],
+    misconceptions: [
+      "Thinking more supply raises the equilibrium price.",
+      "Believing quantity decreases when supply increases.",
+    ],
+    assessmentPrompt:
+      "In Supply & Demand mode, shift supply right by at least 10 units and confirm price ≤ 21 and quantity ≥ 78.",
+    assessmentCondition:
+      "mode_is:supply-demand&&supply_shift_gte:10&&price_lte:21&&quantity_gte:78",
+    sampleQuestion: "Why does a rightward supply shift lower the equilibrium price?",
+    quickChecks: [
+      {
+        id: "supply_shift_10",
+        prompt: "Increase the supply shift to 10 or more.",
+        expectedCondition: "mode_is:supply-demand&&supply_shift_gte:10",
+        hint: "Drag the supply shift slider right.",
+      },
+      {
+        id: "supply_new_equilibrium",
+        prompt: "Confirm the new equilibrium has price ≤ 21 and quantity ≥ 78.",
+        expectedCondition: "price_lte:21&&quantity_gte:78",
+        hint: "Supply rises by 10; price drops by 10/5 = 2 and quantity rises by 6.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "In this market, a rightward shift of supply by 10 units changes the equilibrium quantity from 76 to what value?",
+      options: ["80", "72", "76", "82"],
+      correctIndex: 0,
+      explanation:
+        "Price = (120 − (10 + 10))/5 = 20; Qd = 120 − 2(20) = 80, up from 76.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "When supply increases (shifts right) while demand stays fixed, what happens to equilibrium price and quantity?",
+      options: [
+        "Price falls and quantity increases.",
+        "Price rises and quantity increases.",
+        "Price rises and quantity falls.",
+        "Both stay unchanged.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "At the old price there is now a surplus; the price must fall along the demand curve until quantity supplied equals quantity demanded, which is higher than before.",
+    },
+  },
+  {
+    id: "econ.games.prisoners_dilemma",
+    slug: "prisoners-dilemma-nash-equilibrium",
+    title: "Prisoner's Dilemma: Defect Is Dominant",
+    subject: "general",
+    type: "conceptual",
+    ageRange: [15, 99],
+    description:
+      "Load the classic Prisoner's Dilemma payoffs and solve for the unique Nash equilibrium at (Defect, Defect), where both players have a strictly dominant strategy.",
+    labId: "economics-sim",
+    initialLabConfig: {
+      mode: "game-theory",
+      rowSilentColSilent: 5,
+      rowSilentColConfess: 0,
+      rowConfessColSilent: 0,
+      rowConfessColConfess: -1,
+      colSilentColSilent: 5,
+      colSilentColConfess: 0,
+      colConfessColSilent: 0,
+      colConfessColConfess: -1,
+    },
+    evidence: [
+      "In game-theory mode, restore the default Prisoner's Dilemma matrix (3,−2,5,1).",
+      "Verify the unique Nash cell is (1,1) and Defect is strictly dominant for both players.",
+    ],
+    misconceptions: [
+      "Thinking (Cooperate, Cooperate) is a Nash equilibrium because it has the highest total payoff.",
+      "Believing a Nash equilibrium requires both players to have dominant strategies.",
+    ],
+    assessmentPrompt:
+      "In Game Theory mode with the default Prisoner's Dilemma payoffs, confirm the Nash cell (1,1) and that Defect is strictly dominant for both players.",
+    assessmentCondition:
+      "mode_is:game-theory&&nash_cell_is:1,1&&row_defect_strictly_dominant&&col_defect_strictly_dominant",
+    sampleQuestion: "Why is (Defect, Defect) the unique Nash equilibrium of the Prisoner's Dilemma even though both would prefer (Cooperate, Cooperate)?",
+    quickChecks: [
+      {
+        id: "pd_dominant",
+        prompt: "Restore the symmetric payoffs so Defect is strictly dominant for both players.",
+        expectedCondition: "row_defect_strictly_dominant&&col_defect_strictly_dominant",
+        hint: "Reset the payoff matrix to 3, −2, 5, 1 for both players.",
+      },
+      {
+        id: "pd_nash_cell",
+        prompt: "Confirm (Defect, Defect) at row 1, column 1 is the Nash equilibrium.",
+        expectedCondition: "nash_cell_is:1,1",
+        hint: "At (1,1) neither player can raise their payoff by switching alone: 5 > 3 and 1 > −2.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "In the classic Prisoner's Dilemma with payoffs (Cooperate, Cooperate) = (3,3), (Cooperate, Defect) = (−2,5), (Defect, Cooperate) = (5,−2), (Defect, Defect) = (1,1), what is the Nash equilibrium?",
+      options: [
+        "(Defect, Defect)",
+        "(Cooperate, Cooperate)",
+        "There are two Nash equilibria: (Cooperate, Cooperate) and (Defect, Defect).",
+        "There is no Nash equilibrium.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Defect gives 5 vs 3 if the opponent cooperates and 1 vs −2 if the opponent defects, so each defects; (Defect, Defect) is the unique equilibrium.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Why is (Defect, Defect) a Nash equilibrium in the Prisoner's Dilemma?",
+      options: [
+        "Given the other player defects, switching to Cooperate lowers your payoff from 1 to −2, so no player wants to deviate unilaterally.",
+        "Because it gives the highest combined payoff of any cell.",
+        "Because both players have no choice.",
+        "Because Cooperate is strictly dominant for both players.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "A profile is a Nash equilibrium if no player can gain by changing only their own action; at (Defect, Defect) each gets 1, while unilateral cooperation gives −2.",
+    },
+  },
+  {
+    id: "chem.acids.strong_base_ph",
+    slug: "strong-base-ph-calculator",
+    title: "Strong Base pH: From pOH to pH",
+    subject: "science",
+    type: "procedural",
+    ageRange: [14, 99],
+    description:
+      "Switch the pH bench to strong base, set concentration to 0.010 M, and check that pOH = 2 implies pH = 12.",
+    labId: "chemistry-bench",
+    initialLabConfig: {
+      mode: "ph",
+      solutionKind: "strong-base",
+      phMolarity: 0.1,
+    },
+    evidence: [
+      "In pH mode, choose the strong-base solution kind.",
+      "Lower the concentration to 0.010 M and verify pH is near 12.00.",
+    ],
+    misconceptions: [
+      "Computing pH = −log10([OH⁻]) = 2 for a strong base.",
+      "Forgetting that pH + pOH = 14 at 25 °C.",
+    ],
+    assessmentPrompt:
+      "In pH mode with a strong base at 0.010 M, confirm the pH is near 12.00.",
+    assessmentCondition: "mode_is:ph&&solution_kind_is:strong-base&&ph_near:12,0.05",
+    sampleQuestion: "Why is a 0.010 M strong base at pH 12 rather than pH 2?",
+    quickChecks: [
+      {
+        id: "base_kind",
+        prompt: "Switch the pH bench to the strong-base solution kind.",
+        expectedCondition: "mode_is:ph&&solution_kind_is:strong-base",
+        hint: "Select strong base in the solution kind control.",
+      },
+      {
+        id: "base_ph_12",
+        prompt: "Set the concentration to 0.010 M and confirm pH ≈ 12.00.",
+        expectedCondition: "ph_near:12,0.05",
+        hint: "pOH = −log10(0.01) = 2, so pH = 14 − 2 = 12.",
+      },
+    ],
+    predictionCheck: {
+      question: "What is the pH of a 0.010 M strong base solution at 25 °C?",
+      options: ["12", "2", "7", "14"],
+      correctIndex: 0,
+      explanation:
+        "pOH = −log10(0.01) = 2, and pH = 14 − pOH = 12.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "How do you compute the pH of a strong base from its hydroxide concentration?",
+      options: [
+        "pOH = −log10([OH⁻]), then pH = 14 − pOH.",
+        "pH = −log10([OH⁻]) directly.",
+        "pH = 14 + log10([OH⁻]).",
+        "pH equals the concentration divided by 14.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "A strong base fully dissociates, so [OH⁻] equals its concentration; pOH = −log10([OH⁻]) and pH + pOH = 14 at 25 °C.",
+    },
+  },
+  {
+    id: "chem.solutions.dilution_factor_20",
+    slug: "dilution-factor-20",
+    title: "Dilution Factor 20: 2 M Stock to 0.10 M",
+    subject: "science",
+    type: "procedural",
+    ageRange: [13, 99],
+    description:
+      "Dilute 25 mL of 2.00 M stock to 500 mL; the dilution factor is 20 and the final concentration is 0.10 M.",
+    labId: "chemistry-bench",
+    initialLabConfig: {
+      mode: "dilution",
+      stockMolarity: 2,
+      stockVolumeMl: 25,
+      finalVolumeMl: 100,
+    },
+    evidence: [
+      "In dilution mode, keep stock at 2.00 M and 25 mL and raise the final volume to 500 mL.",
+      "Verify the dilution factor is at least 20 and the final concentration is near 0.10 M.",
+    ],
+    misconceptions: [
+      "Thinking adding solvent increases the number of solute moles.",
+      "Dividing the final volume by the stock molarity instead of using C1V1 = C2V2.",
+    ],
+    assessmentPrompt:
+      "In dilution mode, dilute 25 mL of 2.00 M stock to 500 mL and verify a dilution factor of at least 20 and concentration near 0.10 M.",
+    assessmentCondition:
+      "mode_is:dilution&&dilution_factor_gte:20&&molarity_near:0.1,0.005",
+    sampleQuestion: "Why does solute concentration fall by exactly the dilution factor?",
+    quickChecks: [
+      {
+        id: "dilution_factor_20",
+        prompt: "Make the dilution factor at least 20 by raising final volume to 500 mL.",
+        expectedCondition: "mode_is:dilution&&dilution_factor_gte:20",
+        hint: "Factor = final volume / stock volume = 500/25 = 20.",
+      },
+      {
+        id: "dilution_final_01m",
+        prompt: "Confirm the final concentration is near 0.10 M.",
+        expectedCondition: "molarity_near:0.1,0.005",
+        hint: "C2 = C1V1/V2 = (2.00)(25)/500 = 0.10 M.",
+      },
+    ],
+    predictionCheck: {
+      question: "25 mL of 2.00 M solution is diluted to 500 mL. What is the final molarity?",
+      options: ["0.10 M", "0.50 M", "1.00 M", "0.25 M"],
+      correctIndex: 0,
+      explanation: "C2 = C1V1/V2 = 2.00 × 25 / 500 = 0.10 M; the dilution factor is 20.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "During dilution with solvent, which quantity stays constant?",
+      options: [
+        "The moles of solute (proportional to C × V).",
+        "The molarity of the solution.",
+        "The volume of the solution.",
+        "The dilution factor.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Adding solvent changes volume and concentration but not the amount of solute, giving C1V1 = C2V2.",
+    },
+  },
+  {
+    id: "chem.titration.equivalence_point",
+    slug: "titration-equivalence-point",
+    title: "Titration at Equivalence: pH 7",
+    subject: "science",
+    type: "procedural",
+    ageRange: [15, 99],
+    description:
+      "Titrate 25 mL of 0.100 M strong acid with 0.100 M strong base and add exactly 25 mL of titrant to reach equivalence and pH 7.",
+    labId: "chemistry-bench",
+    initialLabConfig: {
+      mode: "titration",
+      analyteMolarity: 0.1,
+      analyteVolumeMl: 25,
+      titrantMolarity: 0.1,
+      titrantVolumeMl: 0,
+    },
+    evidence: [
+      "In titration mode with 0.100 M analyte (25 mL) and 0.100 M titrant, add 25.0 mL of base.",
+      "Verify the equivalence point is reached and pH is near 7 within 0.1.",
+    ],
+    misconceptions: [
+      "Thinking equivalence means the solution is acidic because acid started the titration.",
+      "Adding half the equivalence volume (12.5 mL) to reach neutrality for a strong acid/strong base.",
+    ],
+    assessmentPrompt:
+      "In titration mode, add 25 mL of 0.100 M strong base to 25 mL of 0.100 M strong acid and verify equivalence with pH near 7.",
+    assessmentCondition:
+      "mode_is:titration&&titrant_volume_near:25,0.5&&equivalence_reached&&ph_near:7,0.1",
+    sampleQuestion: "Why is the pH exactly 7 at the equivalence point of a strong acid–strong base titration?",
+    quickChecks: [
+      {
+        id: "titration_25ml",
+        prompt: "Add about 25.0 mL of 0.100 M titrant.",
+        expectedCondition: "mode_is:titration&&titrant_volume_near:25,0.5",
+        hint: "Raise titrant volume to 25 mL: CaVa = CbVb → 0.1×25 = 0.1×25.",
+      },
+      {
+        id: "titration_equivalence",
+        prompt: "Confirm equivalence is reached and pH is near 7.",
+        expectedCondition: "equivalence_reached&&ph_near:7,0.1",
+        hint: "At equivalence the strong acid and base neutralize completely, leaving neutral water.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "25.0 mL of 0.100 M HCl is titrated with 0.100 M NaOH. What volume of NaOH reaches the equivalence point?",
+      options: ["25.0 mL", "12.5 mL", "50.0 mL", "100.0 mL"],
+      correctIndex: 0,
+      explanation: "CaVa = CbVb → Vb = (0.100 × 25.0)/0.100 = 25.0 mL.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "At the equivalence point of a strong acid titrated with a strong base, what is true?",
+      options: [
+        "Moles of H⁺ from the acid equal moles of OH⁻ added, and the resulting solution is neutral (pH ≈ 7 at 25 °C).",
+        "The solution is strongly acidic because acid was the analyte.",
+        "The pH equals the pKa of the acid.",
+        "The titrant volume is always 50.0 mL.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Equivalence means the stoichiometric amounts match; for a strong acid and strong base, the only salt formed does not hydrolyze, so pH = 7 at 25 °C.",
+    },
+  },
+  {
+    id: "phys.optics.concave_virtual",
+    slug: "concave-lens-virtual-image",
+    title: "Concave Lens: Virtual, Upright, Reduced",
+    subject: "science",
+    type: "conceptual",
+    ageRange: [14, 99],
+    description:
+      "Switch to a concave lens (f = −10 cm) with the object 10 cm away and see a virtual, upright image reduced to half the object's height.",
+    labId: "ray-optics",
+    initialLabConfig: {
+      lensType: "convex",
+      focalLengthCm: 10,
+      objectDistanceCm: 30,
+      screenDistanceCm: 15,
+    },
+    evidence: [
+      "In Ray Optics mode, choose a concave lens with |f| = 10 cm and set the object distance to 10 cm.",
+      "Verify the image is virtual (image_real_is:false), upright (image_inverted_is:false), and magnification is near +0.5.",
+    ],
+    misconceptions: [
+      "Thinking a concave lens always forms a real image.",
+      "Expecting a diverging lens to produce a magnified image.",
+    ],
+    assessmentPrompt:
+      "Use a concave lens (f = 10 cm) with object distance 10 cm and confirm a virtual, upright image with magnification near 0.5.",
+    assessmentCondition:
+      "lens_type_is:concave&&image_real_is:false&&image_inverted_is:false&&magnification_near:0.5,0.05",
+    sampleQuestion: "Why does a diverging lens always produce a virtual, upright, reduced image for a real object?",
+    quickChecks: [
+      {
+        id: "concave_lens_type",
+        prompt: "Switch the lens type to concave.",
+        expectedCondition: "lens_type_is:concave",
+        hint: "Choose Concave in the lens type control.",
+      },
+      {
+        id: "concave_virtual_half",
+        prompt: "Set object distance to 10 cm and verify a virtual, upright image with m ≈ 0.5.",
+        expectedCondition: "image_real_is:false&&image_inverted_is:false&&magnification_near:0.5,0.05",
+        hint: "For concave f = −10 cm, do = 10 cm: 1/di = 1/(−10) − 1/10 = −1/5 → di = −5 cm, m = −di/do = +0.5.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "A concave lens has focal length −10 cm. An object sits 10 cm in front of it. What kind of image forms?",
+      options: [
+        "Virtual, upright, reduced (m = +0.5)",
+        "Real, inverted, magnified (m = −2)",
+        "Real, inverted, reduced (m = −0.5)",
+        "No image forms at all",
+      ],
+      correctIndex: 0,
+      explanation:
+        "1/di = 1/f − 1/do = −1/10 − 1/10 = −1/5, so di = −5 cm and m = −di/do = +0.5: virtual, upright, half size.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "For a real object viewed through a concave (diverging) lens, the image is always:",
+      options: [
+        "Virtual, upright, and smaller than the object.",
+        "Real, inverted, and larger than the object.",
+        "Real, upright, and the same size as the object.",
+        "Virtual, inverted, and larger than the object.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "A diverging lens always yields di < 0 and 0 < m < 1 for a real object, so the image is virtual, upright, and reduced.",
+    },
+  },
+  {
+    id: "phys.optics.magnified_real_image",
+    slug: "convex-lens-magnified-real-image",
+    title: "Convex Lens: Magnified Real Image Between f and 2f",
+    subject: "science",
+    type: "procedural",
+    ageRange: [14, 99],
+    description:
+      "Place the object 15 cm from a 10 cm convex lens so the image lands at 30 cm, magnification −2, and the screen focuses the magnified real image.",
+    labId: "ray-optics",
+    initialLabConfig: {
+      lensType: "convex",
+      focalLengthCm: 10,
+      objectDistanceCm: 30,
+      screenDistanceCm: 15,
+    },
+    evidence: [
+      "In Ray Optics mode with convex f = 10 cm, set object distance 15 cm and screen distance 30 cm.",
+      "Verify the image is real, inverted, magnified with m ≈ −2, and the screen is focused.",
+    ],
+    misconceptions: [
+      "Thinking the image is magnified only when the object is beyond 2f.",
+      "Forgetting the minus sign on magnification for an inverted real image.",
+    ],
+    assessmentPrompt:
+      "With a convex lens f = 10 cm, place the object at 15 cm and screen at 30 cm; confirm a real, inverted, magnified image with m near −2 and the screen in focus.",
+    assessmentCondition:
+      "lens_type_is:convex&&image_real_is:true&&image_inverted_is:true&&image_magnified_is:true&&magnification_near:-2,0.1&&screen_focused",
+    sampleQuestion: "Why does a convex lens magnify a real image when the object sits between f and 2f?",
+    quickChecks: [
+      {
+        id: "convex_between_f_2f",
+        prompt: "Set object distance to 15 cm with convex f = 10 cm and screen distance 30 cm.",
+        expectedCondition: "lens_type_is:convex&&screen_focused",
+        hint: "1/di = 1/10 − 1/15 = 1/30 → di = 30 cm, so the screen goes at 30 cm.",
+      },
+      {
+        id: "convex_magnified_real",
+        prompt: "Confirm the image is real, inverted, magnified, and m ≈ −2.",
+        expectedCondition: "image_real_is:true&&image_inverted_is:true&&image_magnified_is:true&&magnification_near:-2,0.1",
+        hint: "m = −di/do = −30/15 = −2.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "A convex lens has f = 10 cm. An object sits 15 cm away. Where is the image and what is its magnification?",
+      options: [
+        "30 cm on the other side, m = −2 (real, inverted, magnified)",
+        "30 cm on the same side, m = +2 (virtual, upright, magnified)",
+        "15 cm on the other side, m = −1 (real, same size)",
+        "At infinity",
+      ],
+      correctIndex: 0,
+      explanation:
+        "1/di = 1/10 − 1/15 = 1/30 → di = +30 cm; m = −di/do = −30/15 = −2, real, inverted, magnified.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "For a converging lens, when is the real image magnified?",
+      options: [
+        "When the object lies between f and 2f in front of the lens.",
+        "When the object lies beyond 2f.",
+        "Only when the object is inside f.",
+        "Never; real images are always reduced.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "With f < do < 2f, the image distance di > 2f > do, so |m| = di/do > 1 (magnified, inverted, real); beyond 2f the real image is reduced.",
+    },
+  },
+  {
+    id: "phys.optics.object_at_focus",
+    slug: "convex-lens-object-at-focal-point",
+    title: "Object at the Focal Point: Image at Infinity",
+    subject: "science",
+    type: "conceptual",
+    ageRange: [14, 99],
+    description:
+      "Place the object exactly at the focal point of a convex lens (do = f) and see the outgoing rays leave parallel, with no finite real or virtual image.",
+    labId: "ray-optics",
+    initialLabConfig: {
+      lensType: "convex",
+      focalLengthCm: 10,
+      objectDistanceCm: 30,
+      screenDistanceCm: 15,
+    },
+    evidence: [
+      "In Ray Optics mode with convex f = 10 cm, move the object distance to 10 cm (exactly at f).",
+      "Verify the image is no longer real or inverted, and the screen cannot focus a finite image.",
+    ],
+    misconceptions: [
+      "Expecting a finite real image when the object is exactly at the focal point.",
+      "Thinking parallel outgoing rays form a focused screen image at any finite distance.",
+    ],
+    assessmentPrompt:
+      "With a convex lens f = 10 cm, place the object at 10 cm (do = f) and verify the rays leave parallel: the image is at infinity, not real and not inverted, and no screen focus is possible.",
+    assessmentCondition:
+      "lens_type_is:convex&&focal_length_near:10,0.5&&object_distance_near:10,0.5&&rays_visible_is:true",
+    sampleQuestion: "Why does an object placed exactly at the focal point produce parallel outgoing rays?",
+    quickChecks: [
+      {
+        id: "focus_object_10",
+        prompt: "Set object distance to 10 cm with convex f = 10 cm.",
+        expectedCondition: "lens_type_is:convex&&focal_length_near:10,0.5&&object_distance_near:10,0.5",
+        hint: "With f = 10 cm, move the object to do = 10 cm.",
+      },
+      {
+        id: "focus_no_real_image",
+        prompt: "Confirm the image is not real and not inverted (it is at infinity).",
+        expectedCondition: "image_real_is:false&&image_inverted_is:false",
+        hint: "At do = f the outgoing rays are parallel, so there is no finite image.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "Where does an object placed exactly at the focal point of a convex lens form its image?",
+      options: [
+        "At infinity: the refracted rays leave parallel and never focus at a finite point.",
+        "At 2f on the opposite side.",
+        "At the lens itself, upright and magnified.",
+        "At the focal point on the same side, virtual.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Thin-lens equation 1/f = 1/do + 1/di diverges as do → f: the refracted rays become parallel, forming no finite image (image at infinity).",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Why does a convex lens with the object exactly at its focal point form no finite image?",
+      options: [
+        "Rays from a point at the focal point emerge parallel after the lens, so they never converge at a finite distance.",
+        "The lens stops refracting rays at that distance.",
+        "The object becomes virtual and cancels the lens.",
+        "The magnification is exactly zero.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Every ray from a point in the focal plane is refracted parallel to the principal axis, so the image is formally at infinity (do = f ⇒ 1/di = 0).",
+    },
+  },
+  {
+    id: "math.prob.base_rate_neglect",
+    slug: "basis-rate-fallacy-posterior",
+    title: "Base-Rate Neglect: Rare Disease Posterior",
+    subject: "math",
+    type: "conceptual",
+    ageRange: [15, 99],
+    description:
+      "With prior 1%, sensitivity 95%, and false-positive 5%, see that a positive test implies only about 16% probability of disease — not 95%.",
+    labId: "probability-bayes",
+    initialLabConfig: {
+      mode: "bayes",
+      prior: 0.5,
+      sensitivity: 0.9,
+      falsePositive: 0.1,
+    },
+    evidence: [
+      "In Bayes mode, set prior 1%, sensitivity 95%, and false-positive rate 5%.",
+      "Verify the posterior P(disease | positive) is between 0.14 and 0.18 (about 16%).",
+    ],
+    misconceptions: [
+      "Thinking a 95%-sensitive positive test means a 95% chance of disease.",
+      "Ignoring the base rate (prior) when interpreting a positive result.",
+    ],
+    assessmentPrompt:
+      "In Bayes mode with prior 1%, sensitivity 95%, and false-positive rate 5%, confirm the posterior is between 0.14 and 0.18.",
+    assessmentCondition:
+      "mode_is:bayes&&prior_near:0.01,0.005&&sensitivity_near:0.95,0.02&&posterior_gte:0.14&&posterior_lte:0.18",
+    sampleQuestion: "Why does a positive test for a rare disease often still mean the disease is unlikely?",
+    quickChecks: [
+      {
+        id: "base_rate_inputs",
+        prompt: "Set prior 1% and sensitivity 95% with false-positive rate 5%.",
+        expectedCondition: "mode_is:bayes&&prior_near:0.01,0.005&&sensitivity_near:0.95,0.02",
+        hint: "Use the prior, sensitivity, and false-positive sliders.",
+      },
+      {
+        id: "base_rate_posterior",
+        prompt: "Confirm the posterior is between 0.14 and 0.18.",
+        expectedCondition: "posterior_gte:0.14&&posterior_lte:0.18",
+        hint: "P(D|+) = (0.95×0.01)/((0.95×0.01)+(0.05×0.99)) = 0.0095/0.059 = 0.161.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "A disease has prevalence 1%. A test has sensitivity 95% and false-positive rate 5%. What is P(disease | positive test)?",
+      options: ["About 16%", "About 95%", "About 50%", "About 1%"],
+      correctIndex: 0,
+      explanation:
+        "P(D|+) = (0.95·0.01)/(0.95·0.01 + 0.05·0.99) = 0.0095/(0.0095 + 0.0495) ≈ 0.161 ≈ 16%.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Why is the posterior after a positive test much lower than the test's 95% sensitivity?",
+      options: [
+        "Because the disease is rare, the many more healthy people produce many false positives that swamp the true positives.",
+        "Because sensitivity is always lower than 50%.",
+        "Because the test's false-positive rate is 0 in this setting.",
+        "Because the prior must be subtracted from the sensitivity.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "With low prevalence, the healthy group is much larger; even a 5% false-positive rate produces more false positives (0.0495) than true positives (0.0095), so the posterior is ~16%.",
+    },
+  },
+  {
+    id: "math.prob.high_specificity",
+    slug: "specificity-posterior-jump",
+    title: "Specificity Sharply Raises the Posterior",
+    subject: "math",
+    type: "procedural",
+    ageRange: [15, 99],
+    description:
+      "Lower the false-positive rate from 5% to 0.5% at prior 1% and watch the posterior jump from ~16% to roughly 67%.",
+    labId: "probability-bayes",
+    initialLabConfig: {
+      mode: "bayes",
+      prior: 0.01,
+      sensitivity: 0.99,
+      falsePositive: 0.05,
+    },
+    evidence: [
+      "In Bayes mode with prior 1% and sensitivity 99%, lower the false-positive rate to 0.5%.",
+      "Verify the posterior P(disease | positive) is between 0.60 and 0.72.",
+    ],
+    misconceptions: [
+      "Thinking lowering false positives slightly barely changes the posterior.",
+      "Believing specificity matters only for healthy people and not for interpretation.",
+    ],
+    assessmentPrompt:
+      "In Bayes mode, set false-positive rate near 0.005 with prior 1% and sensitivity 99% and confirm the posterior is between 0.60 and 0.72.",
+    assessmentCondition:
+      "mode_is:bayes&&false_positive_near:0.005,0.001&&posterior_gte:0.6&&posterior_lte:0.72",
+    sampleQuestion: "Why does cutting false positives tenfold make the same positive test far more convincing?",
+    quickChecks: [
+      {
+        id: "specificity_inputs",
+        prompt: "Set the false-positive rate near 0.005 (0.5%) with prior 1% and sensitivity 99%.",
+        expectedCondition: "mode_is:bayes&&false_positive_near:0.005,0.001",
+        hint: "Drag the false-positive slider down to 0.005.",
+      },
+      {
+        id: "specificity_posterior",
+        prompt: "Confirm the posterior is between 0.60 and 0.72.",
+        expectedCondition: "posterior_gte:0.6&&posterior_lte:0.72",
+        hint: "P(D|+) = (0.99×0.01)/((0.99×0.01)+(0.005×0.99)) = 0.0099/0.01485 ≈ 0.667.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "With prior 1%, sensitivity 99%, and false-positive rate 0.5%, what is P(disease | positive test)?",
+      options: ["About 67%", "About 17%", "About 99%", "About 5%"],
+      correctIndex: 0,
+      explanation:
+        "P(D|+) = 0.0099/(0.0099 + 0.005×0.99) = 0.0099/0.01485 ≈ 0.667, roughly two-thirds.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Why does a lower false-positive rate raise the posterior probability of disease given a positive test?",
+      options: [
+        "Fewer false positives shrink the positive-test denominator, so the same true positives make up a larger share of positives.",
+        "It changes the prior probability of disease.",
+        "It lowers the sensitivity of the test.",
+        "It makes the disease more common in the population.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Posterior = TP/(TP + FP); reducing the false-positive rate reduces FP and thus increases the fraction of positives that are true positives.",
+    },
+  },
+  {
+    id: "math.prob.simulation_posterior",
+    slug: "simulated-posterior-convergence",
+    title: "Simulated Posterior Approaches Bayes' Rule",
+    subject: "math",
+    type: "procedural",
+    ageRange: [15, 99],
+    description:
+      "Run 1000+ seeded trials at prior 1%, sensitivity 99%, false-positive 5% and watch the observed posterior among positive tests converge toward the theoretical 16.7%.",
+    labId: "probability-bayes",
+    initialLabConfig: {
+      mode: "simulation",
+      prior: 0.01,
+      sensitivity: 0.99,
+      falsePositive: 0.05,
+      samples: 0,
+      seed: 42,
+    },
+    evidence: [
+      "In Simulation mode with seed 42, run at least 1000 trials at prior 1%, sensitivity 99%, false-positive 5%.",
+      "Verify the observed posterior among positive tests is near 0.17 (within 0.08).",
+    ],
+    misconceptions: [
+      "Thinking the observed posterior is simply the sensitivity.",
+      "Believing a few trials give a stable estimate of the posterior.",
+    ],
+    assessmentPrompt:
+      "In Simulation mode with seed 42, run at least 1000 trials and confirm the observed posterior is near 0.17 (tolerance 0.08).",
+    assessmentCondition:
+      "mode_is:simulation&&samples_gte:1000&&observed_posterior_near:0.17,0.08",
+    sampleQuestion: "Why does the simulated posterior bounce around at low trial counts but stabilize with many trials?",
+    quickChecks: [
+      {
+        id: "sim_posterior_samples",
+        prompt: "Run at least 1000 seeded trials in Simulation mode.",
+        expectedCondition: "mode_is:simulation&&samples_gte:1000",
+        hint: "Raise the sample count to 1000 or more.",
+      },
+      {
+        id: "sim_posterior_near",
+        prompt: "Confirm the observed posterior is near 0.17 (within 0.08).",
+        expectedCondition: "observed_posterior_near:0.17,0.08",
+        hint: "Among positives, true positives ≈ 1%×99% and false positives ≈ 99%×5%, giving ~0.167.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "With prior 1%, sensitivity 99%, and false-positive rate 5%, what is the theoretical P(disease | positive test)?",
+      options: ["About 16.7%", "About 99%", "About 5%", "About 1%"],
+      correctIndex: 0,
+      explanation:
+        "P(D|+) = 0.0099/(0.0099 + 0.0495) = 0.0099/0.0594 ≈ 0.1667, about 16.7%.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "How does the observed posterior in simulation mode relate to Bayes' theorem?",
+      options: [
+        "It is the fraction of positive tests that came from true cases in the simulated sample, converging to the theoretical posterior as trials increase.",
+        "It equals the prior probability regardless of the test results.",
+        "It always equals the sensitivity exactly.",
+        "It is unrelated to Bayes' theorem because it comes from random trials.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Simulated trials realize the same conditional frequencies as Bayes' theorem; as n grows, TP/(TP+FP) converges to P(D|+).",
+    },
+  },
+  {
+    id: "math.linalg.rotation_90",
+    slug: "matrix-rotation-90",
+    title: "90° Rotation Matrix",
+    subject: "math",
+    type: "representational",
+    ageRange: [15, 99],
+    description:
+      "Set M = [[0,−1],[1,0]] so (1,0) rotates to (0,1) and (0,1) rotates to (−1,0), a 90° counterclockwise turn with determinant 1.",
+    labId: "linear-algebra",
+    initialLabConfig: {
+      mode: "transform",
+      m00: 1,
+      m01: 0,
+      m10: 0,
+      m11: 1,
+      n00: 0,
+      n01: -1,
+      n10: 1,
+      n11: 0,
+      order: "MN",
+    },
+    evidence: [
+      "In Transform mode, edit M so its columns are (0,1) and (−1,0).",
+      "Verify determinant 1 and the matrix entries match M = [[0,−1],[1,0]].",
+    ],
+    misconceptions: [
+      "Swapping the signs of the columns (which would rotate clockwise or reflect).",
+      "Thinking a rotation changes the square's area.",
+    ],
+    assessmentPrompt:
+      "In Transform mode, build the 90° rotation M = [[0,−1],[1,0]] and verify determinant 1.",
+    assessmentCondition:
+      "mode_is:transform&&m00_near:0,0.05&&m01_near:-1,0.05&&m10_near:1,0.05&&m11_near:0,0.05&&determinant_near:1,0.05",
+    sampleQuestion: "Why does rotating the plane by 90° keep the unit square's area at 1?",
+    quickChecks: [
+      {
+        id: "rotation_columns",
+        prompt: "Set m00 = 0, m01 = −1, m10 = 1, m11 = 0.",
+        expectedCondition: "m00_near:0,0.05&&m01_near:-1,0.05&&m10_near:1,0.05&&m11_near:0,0.05",
+        hint: "The image of (1,0) is (0,1) and the image of (0,1) is (−1,0).",
+      },
+      {
+        id: "rotation_determinant",
+        prompt: "Confirm the rotation preserves area: determinant 1.",
+        expectedCondition: "determinant_near:1,0.05",
+        hint: "det = 0·0 − (−1)·1 = 1.",
+      },
+    ],
+    predictionCheck: {
+      question: "The matrix M = [[0,−1],[1,0]] is applied to the vector (1,0). What is M·(1,0)?",
+      options: ["(0,1)", "(1,0)", "(0,−1)", "(−1,0)"],
+      correctIndex: 0,
+      explanation:
+        "The first column is the image of (1,0), which is (0,1): a 90° counterclockwise rotation.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "What transformation does M = [[0,−1],[1,0]] represent?",
+      options: [
+        "A 90° counterclockwise rotation of the plane.",
+        "A reflection across the x-axis.",
+        "A horizontal shear.",
+        "A projection collapse onto a line (det = 0).",
+      ],
+      correctIndex: 0,
+      explanation:
+        "(1,0) → (0,1) and (0,1) → (−1,0); both are 90° counterclockwise turns, and det = 1 preserves area and orientation.",
+    },
+  },
+  {
+    id: "math.linalg.projection_rank1",
+    slug: "matrix-rank-one-projection",
+    title: "Rank-1 Matrix Collapses Area to Zero",
+    subject: "math",
+    type: "conceptual",
+    ageRange: [15, 99],
+    description:
+      "Set M = [[1,0],[0,0]] so the plane projects onto the x-axis: determinant 0, unit-square area 0, and basis columns become dependent.",
+    labId: "linear-algebra",
+    initialLabConfig: {
+      mode: "transform",
+      m00: 1,
+      m01: 0,
+      m10: 0,
+      m11: 1,
+      n00: 0,
+      n01: -1,
+      n10: 1,
+      n11: 0,
+      order: "MN",
+    },
+    evidence: [
+      "In Transform mode, set M = [[1,0],[0,0]] by reducing m11 to 0.",
+      "Verify the determinant and unit-square area are 0 while trace is 1.",
+    ],
+    misconceptions: [
+      "Thinking a matrix with det = 0 still maps the plane onto a 2D region.",
+      "Believing a zero determinant always means all entries are zero.",
+    ],
+    assessmentPrompt:
+      "In Transform mode, build M = [[1,0],[0,0]] and confirm determinant 0, trace 1, and unit-square area 0.",
+    assessmentCondition:
+      "mode_is:transform&&m00_near:1,0.05&&m01_near:0,0.05&&m10_near:0,0.05&&m11_near:0,0.05&&determinant_near:0,0.02&&trace_near:1,0.05&&unit_square_area_near:0,0.02",
+    sampleQuestion: "Why does a matrix with determinant 0 squash the unit square's area to zero?",
+    quickChecks: [
+      {
+        id: "projection_matrix",
+        prompt: "Set m11 = 0 with m00 = 1, m01 = 0, m10 = 0 to project onto the x-axis.",
+        expectedCondition: "m00_near:1,0.05&&m01_near:0,0.05&&m10_near:0,0.05&&m11_near:0,0.05",
+        hint: "Change m11 from 1 to 0 in the matrix controls.",
+      },
+      {
+        id: "projection_det_zero",
+        prompt: "Confirm determinant 0, trace 1, and unit-square area 0.",
+        expectedCondition: "determinant_near:0,0.02&&trace_near:1,0.05&&unit_square_area_near:0,0.02",
+        hint: "det = 1·0 − 0·0 = 0, trace = 1 + 0 = 1, area = |det| = 0.",
+      },
+    ],
+    predictionCheck: {
+      question: "What is the determinant of the projection matrix M = [[1,0],[0,0]]?",
+      options: ["0", "1", "−1", "2"],
+      correctIndex: 0,
+      explanation: "det = (1)(0) − (0)(0) = 0, so the transformation collapses the plane onto the x-axis.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "What does det(M) = 0 mean geometrically for a 2×2 matrix M?",
+      options: [
+        "The transformation collapses the plane onto a line or a point, so area is scaled by 0 and the columns are linearly dependent.",
+        "The transformation is always the identity.",
+        "The transformation rotates the plane by 0°.",
+        "The transformation is invertible but area-preserving.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "|det| is the area scale factor; det = 0 means the two columns are dependent, the image has dimension < 2, and no inverse exists.",
+    },
+  },
+  {
+    id: "math.linalg.composition_order",
+    slug: "composition-order-mn-vs-nm",
+    title: "Composition Order: MN Is Not NM",
+    subject: "math",
+    type: "conceptual",
+    ageRange: [16, 99],
+    description:
+      "In Compose mode, combine a shear M with a 90° rotation N and compare applying N first (MN) versus M first (NM), which generally differ.",
+    labId: "linear-algebra",
+    initialLabConfig: {
+      mode: "transform",
+      m00: 1,
+      m01: 0,
+      m10: 0,
+      m11: 1,
+      n00: 0,
+      n01: -1,
+      n10: 1,
+      n11: 0,
+      order: "MN",
+    },
+    evidence: [
+      "Switch to Compose mode and set M = [[1,1],[0,1]] (a shear) and N = [[0,−1],[1,0]] (a 90° rotation).",
+      "Choose order NM and verify the lab reports composition order NM.",
+    ],
+    misconceptions: [
+      "Thinking matrix multiplication commutes (M·N = N·M).",
+      "Confusing which matrix is applied first in the product MN.",
+    ],
+    assessmentPrompt:
+      "In Compose mode with M = [[1,1],[0,1]] and N = [[0,−1],[1,0]], select order NM and verify composition order NM is active.",
+    assessmentCondition:
+      "mode_is:compose&&composition_order_is:NM&&m00_near:1,0.05&&m01_near:1,0.05&&m10_near:0,0.05&&m11_near:1,0.05",
+    sampleQuestion: "Why does composing a shear and a rotation give different results depending on order?",
+    quickChecks: [
+      {
+        id: "composition_mode",
+        prompt: "Switch the lab to Compose mode.",
+        expectedCondition: "mode_is:compose",
+        hint: "Use the mode control to open Compose.",
+      },
+      {
+        id: "composition_nm",
+        prompt: "Set M to the shear, N to the rotation, and choose order NM.",
+        expectedCondition: "composition_order_is:NM&&m01_near:1,0.05",
+        hint: "Pick the NM order after editing both matrices.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "For M = [[1,1],[0,1]] and N = [[0,−1],[1,0]], do the products M·N and N·M give the same matrix?",
+      options: [
+        "No; matrix multiplication is not commutative, so the results differ.",
+        "Yes; all 2×2 matrix products are equal regardless of order.",
+        "Yes, because both have determinant 1.",
+        "They differ only if one matrix is singular.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "M·N = [[1,−1],[1,0]] while N·M = [[0,−1],[1,1]]; composing transformations in a different order changes the final map.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "In composition mode with order MN, which transformation happens first?",
+      options: [
+        "N is applied first, then M.",
+        "M is applied first, then N.",
+        "Both matrices are applied simultaneously.",
+        "Only M is applied; N is ignored.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Matrix products act right-to-left on column vectors: M·N·v means N acts on v first, and then M acts on the result.",
+    },
+  },
+  {
+    id: "bio.genetics.testcross_heterozygote",
+    slug: "testcross-a-hybrid-with-recessive",
+    title: "Testcross: Revealing an Unknown Genotype",
+    subject: "science",
+    type: "procedural",
+    ageRange: [13, 99],
+    description:
+      "Cross a heterozygote Aa with a recessive aa and see the 1:1 dominant-to-recessive phenotype ratio that identifies the unknown genotype.",
+    labId: "genetics",
+    initialLabConfig: {
+      mode: "punnett",
+      parent1: "AA",
+      parent2: "AA",
+      inheritanceMode: "autosomal_recessive",
+      offspringCount: 100,
+      seed: 42,
+    },
+    evidence: [
+      "Set Parent 1 to Aa and Parent 2 to aa in Punnett mode.",
+      "Verify the dominant-to-recessive phenotype ratio is near 1:1.",
+    ],
+    misconceptions: [
+      "Expecting a 3:1 ratio from Aa × aa.",
+      "Thinking a testcross uses two heterozygotes.",
+    ],
+    assessmentPrompt:
+      "In Punnett mode, cross Aa × aa and verify the phenotype ratio is near 1:1.",
+    assessmentCondition:
+      "mode_is:punnett&&parent1_is:Aa&&parent2_is:aa&&phenotype_ratio_near:1,0.05",
+    sampleQuestion: "Why does a 1:1 ratio mean the unknown parent was heterozygous?",
+    quickChecks: [
+      {
+        id: "testcross_parents",
+        prompt: "Set Parent 1 to Aa and Parent 2 to aa.",
+        expectedCondition: "mode_is:punnett&&parent1_is:Aa&&parent2_is:aa",
+        hint: "Choose Aa for Parent 1 and aa for Parent 2.",
+      },
+      {
+        id: "testcross_ratio",
+        prompt: "Confirm the dominant-to-recessive phenotype ratio is near 1:1.",
+        expectedCondition: "phenotype_ratio_near:1,0.05",
+        hint: "The four cells are Aa, Aa, aa, aa: two dominant and two recessive.",
+      },
+    ],
+    predictionCheck: {
+      question: "An Aa parent is crossed with an aa parent. What phenotype ratio is expected among offspring?",
+      options: ["1:1 dominant : recessive", "3:1 dominant : recessive", "All dominant", "All recessive"],
+      correctIndex: 0,
+      explanation:
+        "The Punnett square gives Aa, Aa, aa, aa — 2 dominant : 2 recessive, a 1:1 ratio.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Why is a testcross performed with a recessive homozygote (aa)?",
+      options: [
+        "The recessive parent contributes only recessive alleles, so the offspring's phenotypes directly reveal which alleles the unknown parent carried.",
+        "Because recessive parents always produce more offspring.",
+        "Because it guarantees all offspring are dominant.",
+        "Because it creates new alleles in the unknown parent.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "An aa parent cannot mask a dominant allele; any dominant offspring must have received 'A' from the unknown parent, exposing whether it was AA or Aa.",
+    },
+  },
+  {
+    id: "bio.genetics.autosomal_dominant_cross",
+    slug: "autosomal-dominant-pedigree-cross",
+    title: "Autosomal Dominant Inheritance: Aa × Aa",
+    subject: "science",
+    type: "conceptual",
+    ageRange: [13, 99],
+    description:
+      "Switch inheritance to autosomal dominant for an Aa × Aa cross and see that the 3:1 ratio now describes affected-to-unaffected offspring.",
+    labId: "genetics",
+    initialLabConfig: {
+      mode: "punnett",
+      parent1: "AA",
+      parent2: "AA",
+      inheritanceMode: "autosomal_recessive",
+      offspringCount: 100,
+      seed: 42,
+    },
+    evidence: [
+      "In Punnett mode, keep both parents Aa and switch inheritance to autosomal dominant.",
+      "Verify the dominant-to-recessive phenotype ratio remains near 3:1 and the inheritance mode is autosomal dominant.",
+    ],
+    misconceptions: [
+      "Thinking a dominant trait requires homozygous AA parents.",
+      "Believing dominant traits skip generations similarly to recessive traits.",
+    ],
+    assessmentPrompt:
+      "In Punnett mode, set both parents to Aa and switch inheritance to autosomal dominant; confirm the 3:1 ratio.",
+    assessmentCondition:
+      "mode_is:punnett&&inheritance_mode_is:autosomal_dominant&&parent1_is:Aa&&parent2_is:Aa&&phenotype_ratio_near:3,0.1",
+    sampleQuestion: "How does changing the inheritance model change who is affected in Aa × Aa?",
+    quickChecks: [
+      {
+        id: "dominant_mode",
+        prompt: "Switch the inheritance model to autosomal dominant.",
+        expectedCondition: "mode_is:punnett&&inheritance_mode_is:autosomal_dominant",
+        hint: "Select Autosomal dominant in the inheritance mode control.",
+      },
+      {
+        id: "dominant_ratio",
+        prompt: "With Aa × Aa, confirm the phenotype ratio is near 3:1.",
+        expectedCondition: "parent1_is:Aa&&parent2_is:Aa&&phenotype_ratio_near:3,0.1",
+        hint: "Three of four offspring carry at least one A allele; only aa is unaffected.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "Under autosomal dominant inheritance, two heterozygous parents (Aa × Aa) have what chance of an affected child?",
+      options: ["75% (3/4)", "25% (1/4)", "50% (1/2)", "100%"],
+      correctIndex: 0,
+      explanation:
+        "In Aa × Aa, three of the four equally likely genotypes (AA, Aa, Aa) contain the dominant allele, giving 3/4 = 75% affected.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Under autosomal dominant inheritance with complete dominance, which offspring genotypes are affected?",
+      options: [
+        "AA and Aa are affected; only aa is unaffected.",
+        "Only aa is affected.",
+        "Only AA is affected.",
+        "Aa and aa are affected; only AA is unaffected.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "A single dominant allele causes the trait, so AA and Aa show it while aa does not; hence an affected child must have at least one affected parent.",
+    },
+  },
+  {
+    id: "bio.genetics.simulated_offspring",
+    slug: "seeded-offspring-simulation",
+    title: "Seeded Simulation: 200 Offspring from Aa × Aa",
+    subject: "science",
+    type: "procedural",
+    ageRange: [13, 99],
+    description:
+      "Run 200 seeded offspring from Aa × Aa under autosomal recessive inheritance and compare the observed affected count with the expected 1/4.",
+    labId: "genetics",
+    initialLabConfig: {
+      mode: "punnett",
+      parent1: "AA",
+      parent2: "AA",
+      inheritanceMode: "autosomal_recessive",
+      offspringCount: 0,
+      seed: 42,
+    },
+    evidence: [
+      "In Punnett mode, set parents Aa × Aa with autosomal recessive inheritance and 200 seeded offspring.",
+      "Verify at least 35 simulated offspring are affected (expected around 50, about 25%).",
+    ],
+    misconceptions: [
+      "Expecting exactly 50 affected in a finite sample of 200.",
+      "Thinking the seed changes the underlying 1/4 probability.",
+    ],
+    assessmentPrompt:
+      "In Punnett mode, cross Aa × Aa (autosomal recessive), simulate 200 offspring with seed 42, and confirm at least 35 are affected.",
+    assessmentCondition:
+      "mode_is:punnett&&parent1_is:Aa&&parent2_is:Aa&&inheritance_mode_is:autosomal_recessive&&affected_count_gte:35",
+    sampleQuestion: "Why does the simulated affected count differ from exactly 25% even though each child has a 1/4 chance?",
+    quickChecks: [
+      {
+        id: "sim_parents_mode",
+        prompt: "Set Aa × Aa with autosomal recessive inheritance and 200 offspring.",
+        expectedCondition:
+          "mode_is:punnett&&parent1_is:Aa&&parent2_is:Aa&&inheritance_mode_is:autosomal_recessive",
+        hint: "Choose Aa for both parents and set the offspring count slider to 200.",
+      },
+      {
+        id: "sim_affected_count",
+        prompt: "Confirm at least 35 simulated offspring are affected.",
+        expectedCondition: "affected_count_gte:35",
+        hint: "With seed 42 and 200 offspring the lab's deterministic PRNG gives about 42 affected.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "Each offspring from Aa × Aa (autosomal recessive) independently has a 1/4 chance of being affected. In 200 offspring, about how many are expected to be affected?",
+      options: ["About 50", "About 25", "About 100", "About 10"],
+      correctIndex: 0,
+      explanation:
+        "Expected affected = 200 × 1/4 = 50, though random sampling gives a number around 50 rather than exactly 50.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Why does a simulation with a fixed seed still give an affected count different from exactly 25%?",
+      options: [
+        "The seed makes the random draws reproducible, but a finite sample still has sampling variability around the theoretical 25%.",
+        "The seed changes each offspring's probability to 1/2.",
+        "Because the simulation ignores the parents' genotypes.",
+        "Because a seeded PRNG always produces exact proportions.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "A seed fixes the sequence of random draws (reproducibility), not the sample proportion; finite samples fluctuate around the expected probability.",
+    },
+  },
 ];
 
 const RAW_EDGES: DependencyEdge[] = [
@@ -1600,6 +3995,222 @@ const RAW_EDGES: DependencyEdge[] = [
     prerequisiteId: "bio.genetics.punnett_monohybrid",
     strength: "hard",
     reason: "Pedigree analysis applies monohybrid genotype and phenotype probabilities to a family tree.",
+  },
+  {
+    topicId: "py.lists.copy_method",
+    prerequisiteId: "py.vars.aliasing",
+    strength: "hard",
+    reason: "Seeing .copy() create a distinct object builds directly on understanding variable aliasing.",
+  },
+  {
+    topicId: "py.loops.range_sum",
+    prerequisiteId: "py.loops.for_trace",
+    strength: "soft",
+    reason: "Accumulating a range in a loop extends tracing loop iterations into an accumulated result.",
+  },
+  {
+    topicId: "py.functions.call_frame",
+    prerequisiteId: "py.vars.assignment",
+    strength: "hard",
+    reason: "Following parameter binding in a call frame requires reading variable assignment in the trace.",
+  },
+  {
+    topicId: "math.calc.riemann_sum",
+    prerequisiteId: "math.alg.linear_slope",
+    strength: "soft",
+    reason: "Approximating area under a curve relates to reading slopes and coordinate geometry.",
+  },
+  {
+    topicId: "math.calc.tangent_slope",
+    prerequisiteId: "math.alg.linear_slope",
+    strength: "hard",
+    reason: "The tangent slope is the local slope of a curve, generalizing slope between points.",
+  },
+  {
+    topicId: "math.circle.radius_scaling",
+    prerequisiteId: "math.geo.circle_area",
+    strength: "soft",
+    reason: "Scaling the radius applies the circle area formula πr² to compare areas.",
+  },
+  {
+    topicId: "sci.phys.elastic_collision",
+    prerequisiteId: "sci.phys.projectile_arc",
+    strength: "soft",
+    reason: "Momentum and energy conservation apply motion concepts to interacting bodies.",
+  },
+  {
+    topicId: "sci.phys.inelastic_collision",
+    prerequisiteId: "sci.phys.elastic_collision",
+    strength: "hard",
+    reason: "Perfectly inelastic collisions contrast with elastic conservation by losing kinetic energy.",
+  },
+  {
+    topicId: "sci.phys.oblique_collision_2d",
+    prerequisiteId: "sci.phys.elastic_collision",
+    strength: "soft",
+    reason: "Oblique 2D collisions extend the same normal-component impulse and conservation rules.",
+  },
+  {
+    topicId: "elec.dc.parallel_current",
+    prerequisiteId: "elec.dc.ohm_law",
+    strength: "hard",
+    reason: "Comparing parallel and series equivalent resistance applies Ohm's law to branch networks.",
+  },
+  {
+    topicId: "elec.dc.closed_switch",
+    prerequisiteId: "elec.dc.ohm_law",
+    strength: "soft",
+    reason: "An open switch stops current before Ohm's law applies to the closed circuit.",
+  },
+  {
+    topicId: "elec.logic.half_adder",
+    prerequisiteId: "elec.dc.ohm_law",
+    strength: "soft",
+    reason: "Digital inputs and outputs in the same lab reinforce voltage levels as logic states.",
+  },
+  {
+    topicId: "stats.normal.empirical_rule_68",
+    prerequisiteId: "stats.normal.empirical_tail",
+    strength: "soft",
+    reason: "The empirical rule uses the same standard normal areas as z-score tail probabilities.",
+  },
+  {
+    topicId: "stats.normal.shifted_normal",
+    prerequisiteId: "stats.normal.empirical_rule_68",
+    strength: "hard",
+    reason: "Standardizing a shifted normal distribution builds on the 68–95–99.7 z-score benchmarks.",
+  },
+  {
+    topicId: "stats.regression.least_squares",
+    prerequisiteId: "math.alg.linear_slope",
+    strength: "hard",
+    reason: "Least-squares regression estimates slope and intercept from data points.",
+  },
+  {
+    topicId: "music.triads.major_triad",
+    prerequisiteId: "music.intervals.perfect_fifth",
+    strength: "soft",
+    reason: "A major triad stacks a major third and the perfect fifth already explored by ear.",
+  },
+  {
+    topicId: "music.triads.minor_triad",
+    prerequisiteId: "music.triads.major_triad",
+    strength: "hard",
+    reason: "Hearing the minor triad as a lowered third requires contrasting it with the major triad.",
+  },
+  {
+    topicId: "music.progressions.i_iv_v_i",
+    prerequisiteId: "music.triads.major_triad",
+    strength: "soft",
+    reason: "Roman-numeral progressions are built from triads on the scale degrees of the key.",
+  },
+  {
+    topicId: "econ.markets.demand_increase",
+    prerequisiteId: "econ.markets.supply_demand",
+    strength: "hard",
+    reason: "Shifting demand moves along the existing supply curve to a new equilibrium.",
+  },
+  {
+    topicId: "econ.markets.supply_increase",
+    prerequisiteId: "econ.markets.supply_demand",
+    strength: "hard",
+    reason: "Shifting supply moves along the existing demand curve to a new equilibrium.",
+  },
+  {
+    topicId: "econ.games.prisoners_dilemma",
+    prerequisiteId: "econ.markets.supply_demand",
+    strength: "soft",
+    reason: "Best-response analysis complements equilibrium reasoning in the economics lab.",
+  },
+  {
+    topicId: "chem.acids.strong_base_ph",
+    prerequisiteId: "chem.acids.strong_ph",
+    strength: "hard",
+    reason: "Strong-base pH extends the concentration–logarithm relationship to hydroxide and pOH.",
+  },
+  {
+    topicId: "chem.solutions.dilution_factor_20",
+    prerequisiteId: "chem.solutions.dilution",
+    strength: "hard",
+    reason: "The dilution factor is the volume ratio underlying C1V1 = C2V2.",
+  },
+  {
+    topicId: "chem.titration.equivalence_point",
+    prerequisiteId: "chem.acids.titration",
+    strength: "hard",
+    reason: "Finding equivalence volume extends the titration bench's neutralization stoichiometry.",
+  },
+  {
+    topicId: "phys.optics.concave_virtual",
+    prerequisiteId: "phys.optics.thin_lens",
+    strength: "hard",
+    reason: "Concave-lens virtual images contrast with convex-lens image formation using the same thin-lens equation.",
+  },
+  {
+    topicId: "phys.optics.magnified_real_image",
+    prerequisiteId: "phys.optics.thin_lens",
+    strength: "hard",
+    reason: "Object placement between f and 2f explains when a real image becomes magnified.",
+  },
+  {
+    topicId: "phys.optics.object_at_focus",
+    prerequisiteId: "phys.optics.thin_lens",
+    strength: "hard",
+    reason: "The limiting case do = f probes the thin-lens equation's division by zero.",
+  },
+  {
+    topicId: "math.prob.base_rate_neglect",
+    prerequisiteId: "math.prob.bayes_rare",
+    strength: "hard",
+    reason: "The rare-disease Bayesian update demonstrates base-rate effects directly.",
+  },
+  {
+    topicId: "math.prob.high_specificity",
+    prerequisiteId: "math.prob.bayes_rare",
+    strength: "hard",
+    reason: "Changing false-positive rate isolates the effect of specificity on the Bayes posterior.",
+  },
+  {
+    topicId: "math.prob.simulation_posterior",
+    prerequisiteId: "math.prob.simulation_convergence",
+    strength: "hard",
+    reason: "Observed posterior among positive tests extends seeded trial convergence analysis.",
+  },
+  {
+    topicId: "math.linalg.rotation_90",
+    prerequisiteId: "math.linalg.shear",
+    strength: "soft",
+    reason: "Reading columns as transformed basis vectors applies directly to building a rotation matrix.",
+  },
+  {
+    topicId: "math.linalg.projection_rank1",
+    prerequisiteId: "math.linalg.shear",
+    strength: "soft",
+    reason: "Rank-one projection contrasts with an area-preserving shear through the determinant.",
+  },
+  {
+    topicId: "math.linalg.composition_order",
+    prerequisiteId: "math.linalg.shear",
+    strength: "hard",
+    reason: "Composing a shear with a rotation shows matrix multiplication's order dependence.",
+  },
+  {
+    topicId: "bio.genetics.testcross_heterozygote",
+    prerequisiteId: "bio.genetics.punnett_monohybrid",
+    strength: "hard",
+    reason: "The testcross applies Punnett ratios to diagnosing an unknown genotype.",
+  },
+  {
+    topicId: "bio.genetics.autosomal_dominant_cross",
+    prerequisiteId: "bio.genetics.pedigree_recessive",
+    strength: "soft",
+    reason: "Dominant inheritance contrasts affected genotypes with the recessive model identified in pedigrees.",
+  },
+  {
+    topicId: "bio.genetics.simulated_offspring",
+    prerequisiteId: "bio.genetics.punnett_monohybrid",
+    strength: "hard",
+    reason: "Simulated offspring counts apply the Aa × Aa 1/4 affected probability to a finite seeded sample.",
   },
 ];
 

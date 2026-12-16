@@ -230,28 +230,11 @@ describe("Deterministic generated-topic checks", () => {
     expect(conditionIssues[0].message).toContain("unknown verb");
   });
 
-  it("accepts static eval cases for every new and backfilled lab topic", () => {
-    const ids = [
-      "chem.solutions.dilution",
-      "chem.acids.strong_ph",
-      "chem.acids.titration",
-      "phys.optics.thin_lens",
-      "phys.optics.magnifier",
-      "math.prob.bayes_rare",
-      "math.prob.simulation_convergence",
-      "elec.dc.ohm_law",
-      "stats.normal.empirical_tail",
-      "music.intervals.perfect_fifth",
-      "econ.markets.supply_demand",
-      "math.linalg.shear",
-      "math.linalg.eigenvalues",
-      "bio.genetics.punnett_monohybrid",
-      "bio.genetics.pedigree_recessive",
-    ];
-    for (const id of ids) {
-      const topic = SEED_TOPICS.find((item) => item.id === id);
-      expect(topic, id).toBeDefined();
-      expect(evaluateGeneratedTopic({ topic }), id).toEqual({ ok: true, issues: [] });
+  it("accepts static eval cases for every seed topic with prediction and conceptual checks", () => {
+    const evalTopics = SEED_TOPICS.filter((topic) => topic.predictionCheck && topic.conceptualCheck);
+    expect(evalTopics.length).toBe(51);
+    for (const topic of evalTopics) {
+      expect(evaluateGeneratedTopic({ topic }), topic.id).toEqual({ ok: true, issues: [] });
     }
   });
 

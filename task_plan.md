@@ -4,7 +4,7 @@
 Research primary sources and InkLab's specs/codebase, then produce a grounded, prioritized plan to expand the deterministic lab portfolio without breaking security, mastery, or curriculum contracts. User approved the plan ("ok proceed it with the best decision"), so M0–M4 were implemented and verified.
 
 ## Current Phase
-Complete — Wave 1 (M0–M4) and Wave 2 (Linear Algebra + Genetics) implemented, tested, built, and documented. SQL remains deferred; no new runtime dependencies.
+Complete — Wave 1 (M0–M4), Wave 2 (Linear Algebra + Genetics), and seed content expansion landed, tested, built, and documented. SQL remains deferred; no new runtime dependencies.
 
 ## Phases
 ### Phase 1 — Inspect InkLab specs and lab platform
@@ -42,6 +42,12 @@ Complete — Wave 1 (M0–M4) and Wave 2 (Linear Algebra + Genetics) implemented
 - Integrated both labs into `LAB_IDS`, manifests/prompts/command guides/JSON payload schemas, `LearnWorkspacePage` lazy imports + switch cases, Marble mappings (`linear-algebra`, `genetics`), and `firestore.rules` allowlist.
 - Added 4 seed topics (`math.linalg.shear`, `math.linalg.eigenvalues`, `bio.genetics.punnett_monohybrid`, `bio.genetics.pedigree_recessive`) with prediction + conceptual checks; DAG now 26 topics / 19 edges / 0 cycles, covering all 12 specialized labs.
 - Verification: `npm run typecheck` clean; `npm test` = **32 files / 256 tests passed**; `npm run build` success with 13 separate lab chunks; entry JS 1,596.95 KB raw (gzip 434.97 KB), LinearAlgebraLab 18.35 KB and GeneticsLab 28.38 KB raw.
+
+### Phase 7 — Seed content expansion ("add more topic as possible as")
+**Status:** complete
+- Added 36 new seed topics (3 per specialized lab, all 12 labs) and 36 dependency edges; DAG is now **62 topics / 55 edges / 0 cycles**.
+- Each new topic includes `predictionCheck`, multiple-choice `conceptualCheck`, `quickChecks`, evidence, and misconceptions; updated DAG, seed-satisfiability (33 reachable config targets + 3 Python trace targets), and prompt-eval static guards.
+- Verification: `npm run typecheck` clean; `npm test` = **32 files / 258 tests passed**; `npm run build` succeeds with 13 lazy chunks; entry JS 1,688.59 KB raw (458.49 KB gzip).
 
 ## Decisions Made
 | Decision | Rationale |

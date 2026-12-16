@@ -9,6 +9,10 @@ import { createInitialMusicState, evaluateMusicCondition } from "../../src/labs/
 import { createInitialEconomicsState, evaluateEconomicsCondition } from "../../src/labs/economics-sim/economics-logic.ts";
 import { createInitialLinearAlgebraState, evaluateLinearAlgebraCondition } from "../../src/labs/linear-algebra/linear-algebra-logic.ts";
 import { createInitialGeneticsState, evaluateGeneticsCondition } from "../../src/labs/genetics/genetics-logic.ts";
+import { evaluateMathCondition } from "../../src/labs/visual-math/math-conditions.ts";
+import { evaluatePhysicsCondition } from "../../src/labs/physics-motion/physics-conditions.ts";
+import { runLocalPythonFallback } from "../../src/labs/python-trace/fallback-tracer.ts";
+import { evaluatePythonCondition } from "../../src/labs/python-trace/trace-types.ts";
 
 function seedTopic(id: string) {
   const topic = SEED_TOPICS.find((item) => item.id === id);
@@ -130,5 +134,205 @@ describe("new and backfilled seed topics are reachable", () => {
     expect(evaluateEconomicsCondition(economicsInitial, economics.assessmentCondition)).toBe(false);
     const economicsGoal = createInitialEconomicsState({ ...economicsInitial, demandShift: 10 });
     expect(evaluateEconomicsCondition(economicsGoal, economics.assessmentCondition)).toBe(true);
+  });
+});
+
+const EXPANDED_TOPIC_TARGETS: Record<string, Record<string, unknown>> = {
+  "math.calc.riemann_sum": { mode: "calculus", curveA: 1, rectangles: 32, pointX: 1 },
+  "math.calc.tangent_slope": { mode: "calculus", curveA: 2, pointX: 1, rectangles: 16 },
+  "math.circle.radius_scaling": { mode: "circle-slice", radius: 4, slices: 32 },
+  "sci.phys.elastic_collision": { restitution: 1 },
+  "sci.phys.inelastic_collision": { restitution: 0 },
+  "sci.phys.oblique_collision_2d": { collisionDim: "2d", collisionAngleDeg: 30 },
+  "elec.dc.parallel_current": { topology: "parallel" },
+  "elec.dc.closed_switch": { switchClosed: true },
+  "elec.logic.half_adder": { inputA: true, inputB: true },
+  "stats.normal.empirical_rule_68": { z: 1 },
+  "stats.normal.shifted_normal": { mu: 5, sigma: 2, z: 2 },
+  "stats.regression.least_squares": {
+    points: [
+      { x: 1, y: 3 },
+      { x: 2, y: 5 },
+      { x: 3, y: 7 },
+      { x: 4, y: 9 },
+    ],
+  },
+  "music.triads.major_triad": { lastTriadRoot: "C", lastTriadQuality: "major" },
+  "music.triads.minor_triad": { lastTriadRoot: "A", lastTriadQuality: "minor" },
+  "music.progressions.i_iv_v_i": {
+    lastProgressionKey: "C",
+    lastProgressionDegrees: [1, 4, 5, 1],
+  },
+  "econ.markets.demand_increase": { demandShift: 10 },
+  "econ.markets.supply_increase": { supplyShift: 10 },
+  "econ.games.prisoners_dilemma": {
+    mode: "game-theory",
+    rowSilentColSilent: 3,
+    rowSilentColConfess: -2,
+    rowConfessColSilent: 5,
+    rowConfessColConfess: 1,
+    colSilentColSilent: 3,
+    colSilentColConfess: 5,
+    colConfessColSilent: -2,
+    colConfessColConfess: 1,
+  },
+  "chem.acids.strong_base_ph": { phMolarity: 0.01 },
+  "chem.solutions.dilution_factor_20": { finalVolumeMl: 500 },
+  "chem.titration.equivalence_point": { titrantVolumeMl: 25 },
+  "phys.optics.concave_virtual": {
+    lensType: "concave",
+    focalLengthCm: 10,
+    objectDistanceCm: 10,
+    screenDistanceCm: 15,
+  },
+  "phys.optics.magnified_real_image": { objectDistanceCm: 15, screenDistanceCm: 30 },
+  "phys.optics.object_at_focus": { objectDistanceCm: 10 },
+  "math.prob.base_rate_neglect": { prior: 0.01, sensitivity: 0.95, falsePositive: 0.05 },
+  "math.prob.high_specificity": { falsePositive: 0.005 },
+  "math.prob.simulation_posterior": { samples: 2000 },
+  "math.linalg.rotation_90": { m00: 0, m01: -1, m10: 1, m11: 0 },
+  "math.linalg.projection_rank1": { m11: 0 },
+  "math.linalg.composition_order": { mode: "compose", m01: 1, order: "NM" },
+  "bio.genetics.testcross_heterozygote": { parent1: "Aa", parent2: "aa" },
+  "bio.genetics.autosomal_dominant_cross": {
+    parent1: "Aa",
+    parent2: "Aa",
+    inheritanceMode: "autosomal_dominant",
+  },
+  "bio.genetics.simulated_offspring": {
+    parent1: "Aa",
+    parent2: "Aa",
+    offspringCount: 200,
+    seed: 42,
+  },
+};
+
+function mathState(cfg: Record<string, unknown>): Parameters<typeof evaluateMathCondition>[0] {
+  const num = (key: string, fallback: number) =>
+    typeof cfg[key] === "number" ? (cfg[key] as number) : fallback;
+  const mode = cfg.mode === "linear-slope" || cfg.mode === "unit-circle" || cfg.mode === "calculus"
+    ? cfg.mode
+    : "circle-slice";
+  return {
+    mode,
+    slices: num("slices", 8),
+    radius: num("radius", 3),
+    slope: num("slope", 1),
+    intercept: num("intercept", 0),
+    angleDeg: num("angleDeg", 45),
+    curveA: num("curveA", 1),
+    pointX: num("pointX", 1),
+    rectangles: num("rectangles", 8),
+  };
+}
+
+function physicsState(cfg: Record<string, unknown>): Parameters<typeof evaluatePhysicsCondition>[0] {
+  const num = (key: string, fallback: number) =>
+    typeof cfg[key] === "number" ? (cfg[key] as number) : fallback;
+  const mode = cfg.mode === "pendulum" || cfg.mode === "waves" || cfg.mode === "collisions"
+    ? cfg.mode
+    : "projectile";
+  return {
+    mode,
+    speed: num("speed", 25),
+    angleDeg: num("angleDeg", 30),
+    gravity: num("gravity", 9.8),
+    lengthM: num("lengthM", 1.5),
+    releaseDeg: num("releaseDeg", 35),
+    freq1: num("freq1", 1),
+    freq2: num("freq2", 1),
+    phaseDeg: num("phaseDeg", 0),
+    simTime: num("simTime", 0.5),
+    m1: num("m1", 2),
+    m2: num("m2", 3),
+    u1: num("u1", 4),
+    u2: num("u2", -1),
+    restitution: num("restitution", 1),
+    collisionDim: cfg.collisionDim === "2d" ? "2d" : "1d",
+    collisionAngleDeg: num("collisionAngleDeg", 0),
+  };
+}
+
+function evaluateExpandedTopic(
+  topic: (typeof SEED_TOPICS)[number],
+  cfg: Record<string, unknown>,
+  withAudio = false,
+): boolean {
+  switch (topic.labId) {
+    case "python-trace":
+      return false;
+    case "visual-math":
+      return evaluateMathCondition(mathState(cfg), topic.assessmentCondition);
+    case "physics-motion":
+      return evaluatePhysicsCondition(physicsState(cfg), topic.assessmentCondition);
+    case "electronics-circuit":
+      return evaluateElectronicsCondition(
+        createInitialElectronicsState(cfg),
+        topic.assessmentCondition,
+      );
+    case "stats-data":
+      return evaluateStatsCondition(createInitialStatsState(cfg), topic.assessmentCondition);
+    case "music-theory": {
+      const state = createInitialMusicState(cfg);
+      return evaluateMusicCondition(
+        withAudio ? { ...state, audioSequence: ["C4"] } : state,
+        topic.assessmentCondition,
+      );
+    }
+    case "economics-sim":
+      return evaluateEconomicsCondition(
+        createInitialEconomicsState(cfg),
+        topic.assessmentCondition,
+      );
+    case "chemistry-bench":
+      return evaluateChemistryCondition(
+        createInitialChemistryState(cfg),
+        topic.assessmentCondition,
+      );
+    case "ray-optics":
+      return evaluateOpticsCondition(createInitialOpticsState(cfg), topic.assessmentCondition);
+    case "probability-bayes":
+      return evaluateProbabilityCondition(
+        createInitialProbabilityState(cfg),
+        topic.assessmentCondition,
+      );
+    case "linear-algebra":
+      return evaluateLinearAlgebraCondition(
+        createInitialLinearAlgebraState(cfg),
+        topic.assessmentCondition,
+      );
+    case "genetics":
+      return evaluateGeneticsCondition(createInitialGeneticsState(cfg), topic.assessmentCondition);
+    default:
+      return false;
+  }
+}
+
+describe("expanded seed topics are reachable", () => {
+  it("adds 33 non-Python topics that start unmet and become satisfied at their target configs", () => {
+    expect(Object.keys(EXPANDED_TOPIC_TARGETS)).toHaveLength(33);
+    for (const [id, target] of Object.entries(EXPANDED_TOPIC_TARGETS)) {
+      const topic = seedTopic(id);
+      expect(evaluateExpandedTopic(topic, topic.initialLabConfig), `${id} initial`).toBe(false);
+      const goalConfig = { ...topic.initialLabConfig, ...target };
+      expect(evaluateExpandedTopic(topic, goalConfig, true), `${id} target`).toBe(true);
+    }
+  });
+
+  it("adds 3 Python topics whose assessment condition is reached during a deterministic fallback trace", () => {
+    const pythonIds = ["py.lists.copy_method", "py.loops.range_sum", "py.functions.call_frame"];
+    for (const id of pythonIds) {
+      const topic = seedTopic(id);
+      expect(evaluatePythonCondition(undefined, topic.assessmentCondition), `${id} initial`).toBe(
+        false,
+      );
+      const code = String(topic.initialLabConfig.code ?? "");
+      const result = runLocalPythonFallback(code);
+      expect(result.error, `${id} trace error`).toBeNull();
+      expect(
+        result.steps.some((step) => evaluatePythonCondition(step, topic.assessmentCondition)),
+        `${id} reachable in trace`,
+      ).toBe(true);
+    }
   });
 });

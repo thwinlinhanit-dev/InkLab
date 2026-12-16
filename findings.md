@@ -64,3 +64,8 @@ The approved plan was executed end-to-end. Baseline findings above are supersede
 - Integrated both labs into `LAB_IDS` (13 labs), manifests/prompts/command guides/prompt JSON payload schemas, lazy-loaded `LearnWorkspacePage`, `firestore.rules` allowlist, Marble subject mappings (`linear-algebra`, `genetics`), and 4 new seed topics with prediction/conceptual checks.
 - Seed DAG is now **26 topics / 19 edges / 0 cycles**, covering all 12 specialized labs (`general-ink` remains fallback). Every condition validates and new-topic targets are proven reachable.
 - Final verification: `npm run typecheck` clean; `npm test` = **32 files / 256 tests passed** (new linear-algebra/genetics logic tests, updated seed/DAG/Marble/UI smoke/prompt-eval guards); `npm run build` succeeds with 13 separate lazy lab chunks; entry JS 1,596.95 KB raw (434.98 KB gzip); LinearAlgebraLab 18.35 KB and GeneticsLab 28.38 KB raw. No new runtime dependencies added; SQL remains deferred.
+
+### Seed content expansion outcome (2026-12-16, user: "add more topic as possible as")
+- Added 36 new seed topics (3 per specialized lab across all 12 labs) with prediction + conceptual checks, quick checks, and 36 edges; seed DAG is **62 topics / 55 edges / 0 cycles**, all 12 specialized labs have at least 4 topics, `general-ink` remains fallback.
+- New reachability proof covers 33 config-target topics plus 3 deterministic Python fallback trace topics; prompt-eval now evaluates all 51 seed topics carrying prediction/conceptual checks.
+- Verification: `npm run typecheck` clean; `npm test` = **32 files / 258 tests passed**; `npm run build` succeeds; entry JS 1,688.59 KB raw (458.49 KB gzip).

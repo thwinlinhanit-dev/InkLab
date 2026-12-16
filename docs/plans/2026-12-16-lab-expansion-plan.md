@@ -1,7 +1,7 @@
 # InkLab Lab Expansion Plan
 
 **Date:** 16 December 2026  
-**Status:** Implemented — approved; Wave 1 (M0–M4) landed + verified 16 December 2026 (§13), then Wave 2 (M5: Linear Algebra + Genetics) landed + verified 16 December 2026 (§14)  
+**Status:** Implemented — approved; Wave 1 (M0–M4) landed + verified 16 December 2026 (§13), Wave 2 (M5: Linear Algebra + Genetics) landed + verified 16 December 2026 (§14), seed content expansion (62 topics) verified 16 December 2026 (§15)  
 **Scope:** Expand InkLab from 8 to 13 deterministic labs, harden the lab platform so future labs are cheaper and safer, and make existing labs discoverable in the default curriculum.  
 **Inputs:** `roadmap_spec.md`, `security_spec.md`, the current codebase, the research report at `docs/research/2026-12-16-lab-expansion-research.md`, and primary-source verification performed 16 December 2026. Research citations are in §12.  
 **Verification baseline (run 16 Dec 2026):** `npx tsc --noEmit` clean; `npx vitest run` = 22 files / 184 tests passed; built main JS chunk = 2,287.2 KB raw. Workspace is not a git repository.
@@ -426,3 +426,32 @@ The user requested continuation ("continue implementation"), so the gated Wave 2
 ### Notes / deviations
 - Genetics model deliberately supports only autosomal recessive and autosomal dominant complete-dominance traits; sex-linked traits were not added to avoid genotype-convention ambiguity and are documented out of scope in UI/prompts.
 - Pedigree mode presents a fixed autosomal-recessive-evidence family tree (two unaffected parents with an affected child) for hypothesis selection; condition checks compare the selected hypothesis.
+
+---
+
+## 15. Seed content expansion outcome (16 December 2026)
+
+The user requested "add more topic as possible as", so 36 additional seed topics (3 per specialized lab across all 12 specialized labs) were authored using existing deterministic condition verbs, with no new runtime dependencies or schema changes.
+
+### Delivered
+- **Seed curriculum:** 36 new topics appended to `src/curriculum/seed/topics.ts` with `predictionCheck`, multiple-choice `conceptualCheck`, `quickChecks`, evidence, misconceptions, and 36 dependency edges. Each new topic starts unmet and has a proven reachable target:
+  - Python Trace: `py.lists.copy_method`, `py.loops.range_sum`, `py.functions.call_frame` (reached during deterministic fallback traces).
+  - Visual Math: `math.calc.riemann_sum`, `math.calc.tangent_slope`, `math.circle.radius_scaling`.
+  - Physics: `sci.phys.elastic_collision`, `sci.phys.inelastic_collision`, `sci.phys.oblique_collision_2d`.
+  - Electronics: `elec.dc.parallel_current`, `elec.dc.closed_switch`, `elec.logic.half_adder`.
+  - Stats: `stats.normal.empirical_rule_68`, `stats.normal.shifted_normal`, `stats.regression.least_squares`.
+  - Music: `music.triads.major_triad`, `music.triads.minor_triad`, `music.progressions.i_iv_v_i`.
+  - Economics: `econ.markets.demand_increase`, `econ.markets.supply_increase`, `econ.games.prisoners_dilemma`.
+  - Chemistry: `chem.acids.strong_base_ph`, `chem.solutions.dilution_factor_20`, `chem.titration.equivalence_point`.
+  - Ray Optics: `phys.optics.concave_virtual`, `phys.optics.magnified_real_image`, `phys.optics.object_at_focus`.
+  - Probability: `math.prob.base_rate_neglect`, `math.prob.high_specificity`, `math.prob.simulation_posterior`.
+  - Linear Algebra: `math.linalg.rotation_90`, `math.linalg.projection_rank1`, `math.linalg.composition_order`.
+  - Genetics: `bio.genetics.testcross_heterozygote`, `bio.genetics.autosomal_dominant_cross`, `bio.genetics.simulated_offspring`.
+- **Seed DAG:** now **62 topics / 55 edges / 0 cycles**; all 12 specialized labs have ≥ 4 seed topics; `general-ink` remains fallback (0 seed topics). Every assessment condition and quick check validates.
+- **Tests:** `tests/curriculum/dag.test.ts` counts updated (62/55, ≥ 4 per specialized lab, all 51 topics with prediction/conceptual checks listed); `tests/labs/seed-satisfiability.test.ts` proves 33 config-target topics initial-false/target-true plus 3 Python trace topics reachable; `tests/ai/prompt-eval.test.ts` evaluates all 51 topics with prediction + conceptual checks.
+
+### Verification results
+- `npm run typecheck` — clean.
+- `npm test` — **32 test files / 258 tests passed**.
+- `npm run build` — succeeds with 13 separate lazy lab chunks; entry JS 1,688.59 KB raw (458.49 KB gzip).
+- No new runtime dependencies added; SQL remains deferred.
