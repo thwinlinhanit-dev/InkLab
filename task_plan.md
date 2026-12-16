@@ -4,7 +4,7 @@
 Research primary sources and InkLab's specs/codebase, then produce a grounded, prioritized plan to expand the deterministic lab portfolio without breaking security, mastery, or curriculum contracts. User approved the plan ("ok proceed it with the best decision"), so M0–M4 were implemented and verified.
 
 ## Current Phase
-Complete — Wave 1 (M0–M4), Wave 2 (Linear Algebra + Genetics), and seed content expansion landed, tested, built, and documented. SQL remains deferred; no new runtime dependencies.
+Complete — Full 16-lab / 79-topic portfolio landed: Wave 1 (M0–M4), Wave 2 (Linear Algebra + Genetics), seed expansion, and the previously deferred Digital Logic, Algorithms, and SQL Query labs plus general-ink/backfill topics. SQL adds `sql.js` as the only new runtime dependency and runs in a lazy Web Worker.
 
 ## Phases
 ### Phase 1 — Inspect InkLab specs and lab platform
@@ -48,6 +48,13 @@ Complete — Wave 1 (M0–M4), Wave 2 (Linear Algebra + Genetics), and seed cont
 - Added 36 new seed topics (3 per specialized lab, all 12 labs) and 36 dependency edges; DAG is now **62 topics / 55 edges / 0 cycles**.
 - Each new topic includes `predictionCheck`, multiple-choice `conceptualCheck`, `quickChecks`, evidence, and misconceptions; updated DAG, seed-satisfiability (33 reachable config targets + 3 Python trace targets), and prompt-eval static guards.
 - Verification: `npm run typecheck` clean; `npm test` = **32 files / 258 tests passed**; `npm run build` succeeds with 13 lazy chunks; entry JS 1,688.59 KB raw (458.49 KB gzip).
+
+### Phase 8 — Full portfolio ("i want all topics")
+**Status:** complete
+- Implemented `digital-logic`, `algorithms`, and `sql-query` labs with pure logic modules, accessible React components, manifests/prompts/JSON schemas, lazy routing, Marble mappings, and Firestore allowlist (16 labs total).
+- SQL lab uses `sql.js` ^1.17.0 (MIT) loaded lazily in a Web Worker with one `SELECT`/`WITH` statement, 2000-char/500-row/20-column caps, 3 s watchdog, and structured errors; `sql-logic.ts` never executes SQL or imports WASM.
+- Added 15 seed topics (3 per new lab + 2 general-ink + 3 stats + 1 extra logic/algorithms/SQL each) with 12 edges; DAG now **79 topics / 67 edges / 0 cycles**.
+- Verification: `npm run typecheck` clean; `npm test` = **35 files / 291 tests passed**; `npm run build` succeeds with 16 lazy lab chunks + SQL worker/WASM assets.
 
 ## Decisions Made
 | Decision | Rationale |

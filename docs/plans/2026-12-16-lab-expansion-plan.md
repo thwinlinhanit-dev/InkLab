@@ -455,3 +455,39 @@ The user requested "add more topic as possible as", so 36 additional seed topics
 - `npm test` — **32 test files / 258 tests passed**.
 - `npm run build` — succeeds with 13 separate lazy lab chunks; entry JS 1,688.59 KB raw (458.49 KB gzip).
 - No new runtime dependencies added; SQL remains deferred.
+
+---
+
+## 16. Full portfolio outcome (16 December 2026)
+
+The user requested "i want all topics", so the three previously deferred labs (Digital Logic, Algorithms, SQL Query) were implemented along with 9 seed topics for them, the 2 `general-ink` seed topics that were previously left empty, and 6 additional backfill topics for existing labs (3 CS/logic, 3 stats) so every lab in the 16-lab portfolio carries seed content. This is the only phase that adds a runtime dependency.
+
+### Delivered
+- **Digital Logic Lab (`digital-logic`):**
+  - Pure logic in `src/labs/digital-logic/logic-lab-logic.ts`: AND/OR/NOT/NAND gates, max 6 gates with inputs A/B, truth-table derivation, cycle/unknown-source/duplicate-id/over-capacity validation, presets (`or_only`, `xor_no_carry`, `nand_xor_redundant`), reference XOR (OR/NAND/NOT/AND and 4-NAND variants) and half-adder checks, `truth_table_complete` via learner verification.
+  - Condition verbs: `implements_xor`, `implements_half_adder`, `nand_only`, `gate_count_lte`, `truth_table_complete`, `has_cycle`, `output_is`, `inputs_gte`.
+  - Accessible `DigitalLogicLab.tsx`: gate palette, input toggles, wire selects, gate slot selects, truth-table table, live status/error region, reduced-motion-safe controls, locked gating, scope note.
+- **Algorithms Lab (`algorithms`):**
+  - Pure logic in `src/labs/algorithms/algorithms-logic.ts`: deterministic `binary_search` (fixed sorted 10-element array, target 23 found in 3 comparisons ≤ 4), `bubble_sort` (fixed 5-element array, 4 swaps), and `bfs` (fixed 5-node graph A→E, 5 visits), step/run/reset, complexity display tokens (`O(log n)`, `O(n²)`, `O(V+E)`), array length clamped to 32.
+  - Condition verbs: `algorithm_is`, `target_found`, `comparisons_lte`, `swaps_lte`, `array_sorted` (bubble sort only), `visited_count_lte` (BFS only), `complexity_is` (`log_n`/`n_squared`/`v_plus_e`), `steps_gte`.
+  - Accessible `AlgorithmsLab.tsx`: algorithm select, inputs, step/run/reset, counters, trace summary table, live status, locked gating, scope note.
+- **SQL Query Lab (`sql-query`):** the only lab with a new runtime dependency (`sql.js` ^1.17.0 MIT; `@types/sql.js` dev).
+  - `schema.ts`: fixed `customers`, `products`, `orders` schema and deterministic seed rows; limits (2000 chars, 500 rows, 20 columns, 3 s watchdog); error token mapping.
+  - `sql-logic.ts`: literal/comment-aware `analyzeQuery`, state init/edit/result application, expected-result fixtures (`cs.sql.filter_sort` ordered, `cs.sql.join` ordered, `cs.sql.group_having` order-insensitive), normalized result comparison, eleven verbs: `result_matches_expected`, `row_count_lte`, `columns_are`, `uses_join`, `uses_group_by`, `uses_having`, `uses_where`, `uses_order_by`, `no_select_star`, `query_count_lte`, `error_is`. No SQL execution or WASM import in this module.
+  - `sql-worker.ts`: lazy `sql.js` WASM via Vite `?url`, one `SELECT`/`WITH` statement only, forbidden-keyword rejection, length/row/column caps, structured errors, watchdog timeout; only this file imports `sql.js`.
+  - Accessible `SqlQueryLab.tsx`: schema browser with sample rows, SQL textarea, Run/Reset buttons, clause flags, result table, expected-vs-actual diff, query counter, `aria-live` error/result region, worker lifecycle with Retry on failure and no auto-execution of the starter query; locked gating, scope note.
+- **Integration:** all three IDs added to `LAB_IDS` (16 labs), manifests + generate/explain prompt blocks + JSON payload schemas, lazy `LearnWorkspacePage` switch cases, Marble mappings (logic gate/truth table/boolean/nand → `digital-logic`, algorithm/binary search/sorting/graph traversal/big-o → `algorithms`, sql/database/query/join/group by → `sql-query`, evaluated before broad computing/math/physics branches), and `firestore.rules` custom-topic allowlist.
+- **Seed curriculum:** 15 new topics appended with `predictionCheck`, multiple-choice `conceptualCheck`, `quickChecks`, evidence, misconceptions, and 12 dependency edges:
+  - Digital logic: `cs.logic.xor_gates`, `cs.logic.half_adder`, `cs.logic.nand_xor`, `cs.logic.truth_table_full`.
+  - Algorithms: `cs.algo.binary_search`, `cs.algo.bubble_sort`, `cs.algo.bfs`, `cs.algo.complexity_tokens`.
+  - SQL: `cs.sql.filter_sort`, `cs.sql.join`, `cs.sql.group_having`, `cs.sql.having_vs_where`.
+  - General Ink: `gen.reflection.own_words`, `gen.annotation.image`.
+  - Stats: `stats.regression.outlier_effect`, `stats.regression.correlation_strength`, `stats.normal.tail_symmetry`.
+  - Seed DAG is now **79 topics / 67 edges / 0 cycles**; every specialized lab has ≥ 3 seed topics (most ≥ 4) and `general-ink` has 2 seed topics. Every assessment and quick-check condition validates against its manifest.
+- **Tests:** added `tests/labs/digital-logic.test.ts`, `tests/labs/algorithms.test.ts`, `tests/labs/sql-query.test.ts` (including true/false vectors for every new verb, unsorted binary-search rejection, cycle detection, result order sensitivity, SQL analysis ignoring literals/comments, error tokens, no WASM import in the default suite); extended `tests/labs/seed-satisfiability.test.ts` with initial-false/target-true proofs for all 15 new topics; updated `dag.test.ts` (79/67, 15 specialized labs ≥ 3, general-ink = 2), `prompt-eval.test.ts` (68 topics with prediction+conceptual checks), `marble-adapter.test.ts` (new CS mappings), and `lab-ui-smoke.test.tsx` (SSR + locked-control assertions for the three new labs).
+
+### Verification results
+- `npm run typecheck` — clean.
+- `npm test` — **35 test files / 291 tests passed**.
+- `npm run build` — succeeds with 16 lazy lab chunks plus separate `sql-worker` (61.07 KB) and `sql-wasm` (688.28 KB raw, 340.69 KB gzip) assets; entry JS 1,718.39 KB raw (467.24 KB gzip). `sql.js` is the only new runtime dependency and is loaded only by the SQL worker; `@types/sql.js` is a dev dependency.
+- No changes to `security_spec.md` invariants; SQL security contract is documented in Appendix H of `docs/superpowers/plans/2026-12-16-lab-expansion.md`.

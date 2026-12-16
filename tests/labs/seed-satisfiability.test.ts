@@ -9,6 +9,27 @@ import { createInitialMusicState, evaluateMusicCondition } from "../../src/labs/
 import { createInitialEconomicsState, evaluateEconomicsCondition } from "../../src/labs/economics-sim/economics-logic.ts";
 import { createInitialLinearAlgebraState, evaluateLinearAlgebraCondition } from "../../src/labs/linear-algebra/linear-algebra-logic.ts";
 import { createInitialGeneticsState, evaluateGeneticsCondition } from "../../src/labs/genetics/genetics-logic.ts";
+import {
+  createInitialLogicState,
+  evaluateLogicLabCondition,
+  type GateNode,
+} from "../../src/labs/digital-logic/logic-lab-logic.ts";
+import {
+  applyAlgorithmStep,
+  createInitialAlgorithmsState,
+  evaluateAlgorithmsCondition,
+  runAlgorithmToCompletion,
+} from "../../src/labs/algorithms/algorithms-logic.ts";
+import {
+  applyQueryEdit,
+  applyQueryResult,
+  createInitialSqlState,
+  evaluateSqlCondition,
+} from "../../src/labs/sql-query/sql-logic.ts";
+import {
+  createInitialGeneralInkState,
+  evaluateGeneralInkCondition,
+} from "../../src/labs/general-ink/GeneralInkLab.tsx";
 import { evaluateMathCondition } from "../../src/labs/visual-math/math-conditions.ts";
 import { evaluatePhysicsCondition } from "../../src/labs/physics-motion/physics-conditions.ts";
 import { runLocalPythonFallback } from "../../src/labs/python-trace/fallback-tracer.ts";
@@ -303,6 +324,17 @@ function evaluateExpandedTopic(
       );
     case "genetics":
       return evaluateGeneticsCondition(createInitialGeneticsState(cfg), topic.assessmentCondition);
+    case "digital-logic":
+      return evaluateLogicLabCondition(createInitialLogicState(cfg), topic.assessmentCondition);
+    case "algorithms":
+      return evaluateAlgorithmsCondition(
+        createInitialAlgorithmsState(cfg),
+        topic.assessmentCondition,
+      );
+    case "sql-query":
+      return evaluateSqlCondition(createInitialSqlState(cfg), topic.assessmentCondition, topic.id);
+    case "general-ink":
+      return evaluateGeneralInkCondition(createInitialGeneralInkState(cfg), topic.assessmentCondition);
     default:
       return false;
   }
@@ -317,6 +349,178 @@ describe("expanded seed topics are reachable", () => {
       const goalConfig = { ...topic.initialLabConfig, ...target };
       expect(evaluateExpandedTopic(topic, goalConfig, true), `${id} target`).toBe(true);
     }
+  });
+
+  it("digital logic seeds start unmet and reach their targets with reference circuits and verify", () => {
+    const xorGates: GateNode[] = [
+      { id: "and1", kind: "AND", inputs: ["A", "B"] },
+      { id: "not1", kind: "NOT", inputs: ["and1"] },
+      { id: "or1", kind: "OR", inputs: ["A", "B"] },
+      { id: "and2", kind: "AND", inputs: ["or1", "not1"] },
+    ];
+    const halfAdderGates: GateNode[] = [
+      ...xorGates,
+      { id: "carry1", kind: "AND", inputs: ["A", "B"] },
+    ];
+    const nandGates: GateNode[] = [
+      { id: "n1", kind: "NAND", inputs: ["A", "B"] },
+      { id: "n2", kind: "NAND", inputs: ["A", "n1"] },
+      { id: "n3", kind: "NAND", inputs: ["B", "n1"] },
+      { id: "n4", kind: "NAND", inputs: ["n2", "n3"] },
+    ];
+    for (const [id, gates, wires] of [
+      ["cs.logic.xor_gates", xorGates, { out: "and2" }],
+      ["cs.logic.half_adder", halfAdderGates, { out: "and2", carry: "carry1" }],
+      ["cs.logic.nand_xor", nandGates, { out: "n4" }],
+    ] as const) {
+      const topic = seedTopic(id);
+      const initial = createInitialLogicState(topic.initialLabConfig);
+      expect(evaluateLogicLabCondition(initial, topic.assessmentCondition), `${id} initial`).toBe(false);
+      const verified = {
+        ...createInitialLogicState({ inputA: false, inputB: false, gates: gates as GateNode[], wires }),
+        truthTableComplete: true,
+      };
+      expect(evaluateLogicLabCondition(verified, topic.assessmentCondition), `${id} target`).toBe(true);
+    }
+  });
+
+  it("algorithm seeds start unmet and reach their targets after running the trace", () => {
+    for (const id of ["cs.algo.binary_search", "cs.algo.bubble_sort", "cs.algo.bfs"]) {
+      const topic = seedTopic(id);
+      const initial = createInitialAlgorithmsState(topic.initialLabConfig);
+      expect(evaluateAlgorithmsCondition(initial, topic.assessmentCondition), `${id} initial`).toBe(false);
+      let stepped = initial;
+      for (let i = 0; i < 20 && !stepped.found && stepped.algorithm !== "bubble_sort"; i += 1) {
+        stepped = applyAlgorithmStep(stepped);
+      }
+      const done = stepped.algorithm === "bubble_sort" ? runAlgorithmToCompletion(stepped) : stepped;
+      expect(evaluateAlgorithmsCondition(done, topic.assessmentCondition), `${id} target`).toBe(true);
+    }
+  });
+
+  it("SQL seeds start unmet and reach their targets with the seed queries", () => {
+    const seedQueries: Record<string, { query: string; columns: string[]; rows: unknown[][] }> = {
+      "cs.sql.filter_sort": {
+        query: "SELECT name, city FROM customers WHERE city = 'Berlin' ORDER BY name;",
+        columns: ["name", "city"],
+        rows: [["Ada", "Berlin"], ["Cy", "Berlin"]],
+      },
+      "cs.sql.join": {
+        query:
+          "SELECT c.name, p.name FROM orders o JOIN customers c ON c.id = o.customer_id JOIN products p ON p.id = o.product_id ORDER BY o.id;",
+        columns: ["name", "name"],
+        rows: [
+          ["Ada", "Keyboard"],
+          ["Ada", "Notebook"],
+          ["Ben", "Mouse"],
+          ["Cy", "Pen"],
+          ["Cy", "Keyboard"],
+        ],
+      },
+      "cs.sql.group_having": {
+        query:
+          "SELECT category, SUM(quantity) AS units FROM orders o JOIN products p ON p.id = o.product_id GROUP BY category HAVING SUM(quantity) >= 3;",
+        columns: ["category", "units"],
+        rows: [["electronics", 4], ["stationery", 15]],
+      },
+    };
+    for (const [id, fixture] of Object.entries(seedQueries)) {
+      const topic = seedTopic(id);
+      const initial = createInitialSqlState(topic.initialLabConfig);
+      expect(evaluateSqlCondition(initial, topic.assessmentCondition, topic.id), `${id} initial`).toBe(false);
+      const edited = applyQueryEdit(initial, fixture.query);
+      const ran = applyQueryResult(edited, {
+        columns: fixture.columns,
+        rows: fixture.rows,
+        error: null,
+      });
+      expect(evaluateSqlCondition(ran, topic.assessmentCondition, topic.id), `${id} target`).toBe(true);
+    }
+  });
+
+  it("general-ink seeds start unmet and pass once the reflection is written", () => {
+    for (const id of ["gen.reflection.own_words", "gen.annotation.image"]) {
+      const topic = seedTopic(id);
+      const initial = createInitialGeneralInkState(topic.initialLabConfig);
+      expect(evaluateGeneralInkCondition(initial, topic.assessmentCondition), `${id} initial`).toBe(false);
+      const written = createInitialGeneralInkState({
+        ...topic.initialLabConfig,
+        reflection:
+          "Observation: the idea links cause and effect. Example: a simple case shows it. I am still unsure about edge cases.",
+      });
+      expect(evaluateGeneralInkCondition(written, topic.assessmentCondition), `${id} target`).toBe(true);
+    }
+  });
+
+  it("extra backfilled stats and logic seeds start unmet and reach their targets", () => {
+    const outlier = seedTopic("stats.regression.outlier_effect");
+    const outlierInitial = createInitialStatsState(outlier.initialLabConfig);
+    expect(evaluateStatsCondition(outlierInitial, outlier.assessmentCondition), "outlier initial").toBe(false);
+    const outlierGoal = createInitialStatsState({
+      ...outlier.initialLabConfig,
+      points: [...outlierInitial.points, { id: "p6", x: 9, y: 2.2 }],
+    });
+    expect(evaluateStatsCondition(outlierGoal, outlier.assessmentCondition), "outlier target").toBe(true);
+
+    const correlation = seedTopic("stats.regression.correlation_strength");
+    const correlationInitial = createInitialStatsState(correlation.initialLabConfig);
+    expect(evaluateStatsCondition(correlationInitial, correlation.assessmentCondition), "correlation initial").toBe(false);
+    const correlationGoal = createInitialStatsState({
+      ...correlation.initialLabConfig,
+      points: [
+        { id: "p1", x: 1, y: 2 },
+        { id: "p2", x: 2, y: 4.2 },
+        { id: "p3", x: 3, y: 5.9 },
+        { id: "p4", x: 4, y: 8.1 },
+        { id: "p5", x: 5, y: 10 },
+      ],
+    });
+    expect(evaluateStatsCondition(correlationGoal, correlation.assessmentCondition), "correlation target").toBe(true);
+    const tail = seedTopic("stats.normal.tail_symmetry");
+    const tailInitial = createInitialStatsState(tail.initialLabConfig);
+    expect(evaluateStatsCondition(tailInitial, tail.assessmentCondition)).toBe(false);
+    const tailGoal = createInitialStatsState({ ...tail.initialLabConfig, z: 1.96 });
+    expect(evaluateStatsCondition(tailGoal, tail.assessmentCondition)).toBe(true);
+
+    const truth = seedTopic("cs.logic.truth_table_full");
+    const truthInitial = createInitialLogicState(truth.initialLabConfig);
+    expect(evaluateLogicLabCondition(truthInitial, truth.assessmentCondition)).toBe(false);
+    const truthGoal = {
+      ...createInitialLogicState({
+        inputA: false,
+        inputB: false,
+        gates: [{ id: "g1", kind: "AND", inputs: ["A", "B"] }],
+        wires: { out: "g1" },
+      }),
+      truthTableComplete: true,
+    };
+    expect(evaluateLogicLabCondition(truthGoal, truth.assessmentCondition)).toBe(true);
+
+    const complexity = seedTopic("cs.algo.complexity_tokens");
+    const complexityInitial = createInitialAlgorithmsState(complexity.initialLabConfig);
+    expect(evaluateAlgorithmsCondition(complexityInitial, complexity.assessmentCondition)).toBe(false);
+    const complexityGoal = runAlgorithmToCompletion(complexityInitial);
+    expect(evaluateAlgorithmsCondition(complexityGoal, complexity.assessmentCondition)).toBe(true);
+
+    const having = seedTopic("cs.sql.having_vs_where");
+    const havingInitial = createInitialSqlState(having.initialLabConfig);
+    expect(evaluateSqlCondition(havingInitial, having.assessmentCondition, having.id)).toBe(false);
+    const havingRan = applyQueryResult(
+      applyQueryEdit(
+        havingInitial,
+        "SELECT category, SUM(quantity) AS units FROM orders o JOIN products p ON p.id = o.product_id GROUP BY category HAVING SUM(quantity) >= 3;",
+      ),
+      {
+        columns: ["category", "units"],
+        rows: [["electronics", 4], ["stationery", 15]],
+        error: null,
+      },
+    );
+    expect(havingRan.error, "having query error").toBeNull();
+    expect(
+      evaluateSqlCondition(havingRan, having.assessmentCondition, having.id),
+      `having flags=${havingRan.usesGroupBy},${havingRan.usesHaving} cols=${havingRan.columns.join(",")}`,
+    ).toBe(true);
   });
 
   it("adds 3 Python topics whose assessment condition is reached during a deterministic fallback trace", () => {

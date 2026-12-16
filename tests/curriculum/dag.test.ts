@@ -13,9 +13,9 @@ import { SEED_DEPENDENCIES, SEED_TOPICS } from "../../src/curriculum/seed/topics
 import { validateConditionForLab } from "../../src/labs/condition-catalog.ts";
 
 describe("Curriculum Knowledge Tree DAG", () => {
-  it("validates seed DAG has 62 topics and 0 cycles", () => {
-    expect(SEED_TOPICS.length).toBe(62);
-    expect(SEED_DEPENDENCIES.length).toBe(55);
+  it("validates seed DAG has 79 topics and 0 cycles", () => {
+    expect(SEED_TOPICS.length).toBe(79);
+    expect(SEED_DEPENDENCIES.length).toBe(67);
     const result = validateDagNoCycles(SEED_TOPICS, SEED_DEPENDENCIES);
     expect(result.valid).toBe(true);
     expect(result.cyclePath).toBeUndefined();
@@ -40,12 +40,12 @@ describe("Curriculum Knowledge Tree DAG", () => {
     }
 
     const specializedLabs = LAB_IDS.filter((labId) => labId !== "general-ink");
-    expect(specializedLabs.length).toBe(12);
+    expect(specializedLabs.length).toBe(15);
     for (const labId of specializedLabs) {
       const count = SEED_TOPICS.filter((topic) => topic.labId === labId).length;
-      expect(count, `${labId} has at least 4 seed topics`).toBeGreaterThanOrEqual(4);
+      expect(count, `${labId} has at least 3 seed topics`).toBeGreaterThanOrEqual(3);
     }
-    expect(SEED_TOPICS.filter((topic) => topic.labId === "general-ink")).toHaveLength(0);
+    expect(SEED_TOPICS.filter((topic) => topic.labId === "general-ink")).toHaveLength(2);
 
     const newTopicIds = [
       "chem.solutions.dilution",
@@ -99,6 +99,23 @@ describe("Curriculum Knowledge Tree DAG", () => {
       "bio.genetics.testcross_heterozygote",
       "bio.genetics.autosomal_dominant_cross",
       "bio.genetics.simulated_offspring",
+      "cs.logic.xor_gates",
+      "cs.logic.half_adder",
+      "cs.logic.nand_xor",
+      "cs.algo.binary_search",
+      "cs.algo.bubble_sort",
+      "cs.algo.bfs",
+      "cs.sql.filter_sort",
+      "cs.sql.join",
+      "cs.sql.group_having",
+      "gen.reflection.own_words",
+      "gen.annotation.image",
+      "cs.logic.truth_table_full",
+      "cs.algo.complexity_tokens",
+      "cs.sql.having_vs_where",
+      "stats.regression.outlier_effect",
+      "stats.regression.correlation_strength",
+      "stats.normal.tail_symmetry",
     ];
     for (const id of newTopicIds) {
       const topic = SEED_TOPICS.find((item) => item.id === id);

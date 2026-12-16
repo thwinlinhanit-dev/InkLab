@@ -8,6 +8,9 @@ import { RayOpticsLab } from "../../src/labs/ray-optics/RayOpticsLab.tsx";
 import { ProbabilityBayesLab } from "../../src/labs/probability-bayes/ProbabilityBayesLab.tsx";
 import { LinearAlgebraLab } from "../../src/labs/linear-algebra/LinearAlgebraLab.tsx";
 import { GeneticsLab } from "../../src/labs/genetics/GeneticsLab.tsx";
+import { DigitalLogicLab } from "../../src/labs/digital-logic/DigitalLogicLab.tsx";
+import { AlgorithmsLab } from "../../src/labs/algorithms/AlgorithmsLab.tsx";
+import { SqlQueryLab } from "../../src/labs/sql-query/SqlQueryLab.tsx";
 
 function topicById(id: string): Topic {
   const topic = SEED_TOPICS.find((item) => item.id === id);
@@ -269,6 +272,71 @@ describe("new lab UI server-render smoke + accessibility contract", () => {
       <GeneticsLab topic={topicById("bio.genetics.punnett_monohybrid")} predictionUnlocked={false} />,
     );
     expect(disabledCount(locked)).toBeGreaterThan(disabledCount(punnett));
+  });
+
+  it("renders Digital Logic Lab gates, truth table, wires, and locked state accessibly", () => {
+    const logic = renderToStaticMarkup(
+      <DigitalLogicLab topic={topicById("cs.logic.xor_gates")} predictionUnlocked />,
+    );
+    expect(logic).toContain('aria-live="polite"');
+    expect(logic).toContain("<table");
+    expect(logic).toContain("<caption");
+    expect(logic).toContain("Add AND");
+    expect(logic).toContain("Verify truth table");
+    expect(logic).toContain("out wire source");
+    expect(logic).toContain("carry wire source");
+    expect(logic).toContain("Truth table for the current circuit");
+    expect(logic).toContain("Scope note:");
+
+    const locked = renderToStaticMarkup(
+      <DigitalLogicLab topic={topicById("cs.logic.xor_gates")} predictionUnlocked={false} />,
+    );
+    expect(disabledCount(locked)).toBeGreaterThan(disabledCount(logic));
+  });
+
+  it("renders Algorithms Lab controls, counters, and trace table accessibly", () => {
+    const binary = renderToStaticMarkup(
+      <AlgorithmsLab topic={topicById("cs.algo.binary_search")} predictionUnlocked />,
+    );
+    expect(binary).toContain('aria-live="polite"');
+    expect(binary).toContain("<table");
+    expect(binary).toContain("<caption");
+    expect(binary).toContain("Algorithm");
+    expect(binary).toContain("Target value");
+    expect(binary).toContain("Complexity");
+    expect(binary).toContain("Scope note:");
+
+    const bfs = renderToStaticMarkup(
+      <AlgorithmsLab topic={topicById("cs.algo.bfs")} predictionUnlocked />,
+    );
+    expect(bfs).toContain("Start node");
+    expect(bfs).toContain("Target node");
+    expect(bfs).toContain("Graph traversal");
+
+    const locked = renderToStaticMarkup(
+      <AlgorithmsLab topic={topicById("cs.algo.binary_search")} predictionUnlocked={false} />,
+    );
+    expect(disabledCount(locked)).toBeGreaterThan(disabledCount(binary));
+  });
+
+  it("renders SQL Query Lab schema, editor, result table, and expected diff accessibly", () => {
+    const sql = renderToStaticMarkup(
+      <SqlQueryLab topic={topicById("cs.sql.filter_sort")} predictionUnlocked />,
+    );
+    expect(sql).toContain('aria-live="polite"');
+    expect(sql).toContain("<table");
+    expect(sql).toContain("<caption");
+    expect(sql).toContain("Schema browser");
+    expect(sql).toContain("Query editor");
+    expect(sql).toContain("Run query");
+    expect(sql).toContain("Expected-vs-actual diff");
+    expect(sql).toContain("customers");
+    expect(sql).toContain("Scope note:");
+
+    const locked = renderToStaticMarkup(
+      <SqlQueryLab topic={topicById("cs.sql.filter_sort")} predictionUnlocked={false} />,
+    );
+    expect(disabledCount(locked)).toBeGreaterThan(disabledCount(sql));
   });
 
   it("renders the shared PredictionGate unanswered, correct, and incorrect states accessibly", () => {

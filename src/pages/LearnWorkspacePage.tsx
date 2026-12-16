@@ -120,6 +120,21 @@ const GeneticsLab = lazy(() =>
     default: m.GeneticsLab,
   })),
 );
+const DigitalLogicLab = lazy(() =>
+  import("../labs/digital-logic/DigitalLogicLab.tsx").then((m) => ({
+    default: m.DigitalLogicLab,
+  })),
+);
+const AlgorithmsLab = lazy(() =>
+  import("../labs/algorithms/AlgorithmsLab.tsx").then((m) => ({
+    default: m.AlgorithmsLab,
+  })),
+);
+const SqlQueryLab = lazy(() =>
+  import("../labs/sql-query/SqlQueryLab.tsx").then((m) => ({
+    default: m.SqlQueryLab,
+  })),
+);
 
 function buildElementsBeforeBeat(beats: Beat[], targetIndex: number): CanvasElement[] {
   let acc: CanvasElement[] = [];
@@ -1213,6 +1228,12 @@ export function LearnWorkspacePage({
         return <LinearAlgebraLab {...common} predictionUnlocked={predictionUnlocked} />;
       case "genetics":
         return <GeneticsLab {...common} predictionUnlocked={predictionUnlocked} />;
+      case "digital-logic":
+        return <DigitalLogicLab {...common} predictionUnlocked={predictionUnlocked} />;
+      case "algorithms":
+        return <AlgorithmsLab {...common} predictionUnlocked={predictionUnlocked} />;
+      case "sql-query":
+        return <SqlQueryLab {...common} predictionUnlocked={predictionUnlocked} />;
       case "general-ink":
       default:
         return <GeneralInkLab {...common} />;

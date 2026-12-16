@@ -232,7 +232,7 @@ describe("Deterministic generated-topic checks", () => {
 
   it("accepts static eval cases for every seed topic with prediction and conceptual checks", () => {
     const evalTopics = SEED_TOPICS.filter((topic) => topic.predictionCheck && topic.conceptualCheck);
-    expect(evalTopics.length).toBe(51);
+    expect(evalTopics.length).toBe(68);
     for (const topic of evalTopics) {
       expect(evaluateGeneratedTopic({ topic }), topic.id).toEqual({ ok: true, issues: [] });
     }

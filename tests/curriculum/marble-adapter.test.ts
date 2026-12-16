@@ -28,6 +28,12 @@ describe("Marble subject mapping", () => {
     );
     expect(mapMarbleSubjectToLab("Computing")).toBe("python-trace");
     expect(mapMarbleSubjectToLab("Computer Science")).toBe("python-trace");
+    expect(mapMarbleSubjectToLab("Computing", "Digital Logic", "XOR gates and truth tables")).toBe("digital-logic");
+    expect(mapMarbleSubjectToLab("Computer Science", "Boolean Logic", "NAND gates")).toBe("digital-logic");
+    expect(mapMarbleSubjectToLab("Computing", "Algorithms", "Binary search and Big-O")).toBe("algorithms");
+    expect(mapMarbleSubjectToLab("CS", "Data Structures", "Breadth-first search")).toBe("algorithms");
+    expect(mapMarbleSubjectToLab("Computing", "Databases", "SQL joins and GROUP BY")).toBe("sql-query");
+    expect(mapMarbleSubjectToLab("Computer Science", "SQL", "SELECT query")).toBe("sql-query");
     expect(mapMarbleSubjectToLab("Physics")).toBe("physics-motion");
     expect(mapMarbleSubjectToLab("Science", "Physics / Forces", "Newton's laws")).toBe("physics-motion");
     expect(mapMarbleSubjectToLab("Science", "Electricity", "Circuits")).toBe("electronics-circuit");

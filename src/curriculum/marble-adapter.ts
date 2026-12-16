@@ -103,6 +103,24 @@ export function mapMarbleSubjectToLab(
   const title = cleanText(rawTitle, 200).toLowerCase();
 
   if (!subject) return "general-ink";
+  const topicHaystack = `${domain} ${title}`;
+  if (
+    /(logic gate|logic circuit|truth table|boolean gate|boolean logic|\bxor\b|\bnand\b|half adder|digital logic)/.test(
+      topicHaystack,
+    )
+  ) {
+    return "digital-logic";
+  }
+  if (
+    /(algorithm|binary search|bubble sort|sorting algorithm|graph traversal|breadth.first|depth.first|big.?o|complexity analysis|bfs\b|dfs\b)/.test(
+      topicHaystack,
+    )
+  ) {
+    return "algorithms";
+  }
+  if (/(\bsql\b|sqlite|database|relational query|join tables|group by|having clause)/.test(topicHaystack)) {
+    return "sql-query";
+  }
 
   if (/^(mathematics|math|maths)\b/.test(subject)) {
     const haystack = `${domain} ${title}`;

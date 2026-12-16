@@ -3879,6 +3879,1008 @@ const RAW_TOPICS: Topic[] = [
         "A seed fixes the sequence of random draws (reproducibility), not the sample proportion; finite samples fluctuate around the expected probability.",
     },
   },
+  {
+    id: "cs.logic.xor_gates",
+    slug: "xor-gates-and-or-not",
+    title: "Build XOR from AND/OR/NOT",
+    subject: "cs",
+    type: "procedural",
+    ageRange: [13, 99],
+    description:
+      "Wire an XOR circuit from AND, OR, and NOT gates, then verify all four truth-table rows to confirm it outputs 1 only when inputs differ.",
+    labId: "digital-logic",
+    initialLabConfig: {
+      initialPreset: "or_only",
+      inputA: false,
+      inputB: false,
+    },
+    evidence: [
+      "XOR = (A OR B) AND NOT(A AND B); the truth table matches difference.",
+      "Verify all four rows so 1 + 1 returns 0 and 1 + 0 returns 1.",
+    ],
+    misconceptions: [
+      "OR is XOR.",
+      "XOR can be built with two gates.",
+    ],
+    assessmentPrompt:
+      "Build a circuit that outputs XOR(A, B) using AND, OR, and NOT gates, then verify the truth table.",
+    assessmentCondition: "implements_xor&&truth_table_complete",
+    sampleQuestion: "Why does XOR need both an OR and an AND/NOT branch to match its truth table?",
+    quickChecks: [
+      {
+        id: "xor_build",
+        prompt: "Wire an XOR circuit and verify its truth table.",
+        expectedCondition: "implements_xor&&truth_table_complete",
+        hint: "Use (A OR B) AND NOT(A AND B): add an AND, a NOT, and an AND to combine with the OR.",
+      },
+      {
+        id: "xor_cap",
+        prompt: "Keep the XOR circuit at four gates or fewer.",
+        expectedCondition: "implements_xor&&gate_count_lte:4",
+        hint: "One AND, one NOT, one OR, and one final AND is enough.",
+      },
+    ],
+    predictionCheck: {
+      question: "What does XOR(1, 1) output?",
+      options: ["0", "1"],
+      correctIndex: 0,
+      explanation: "XOR outputs 1 only when the two inputs differ, so 1 XOR 1 = 0.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Which expression correctly builds XOR from AND, OR, and NOT?",
+      options: [
+        "(A OR B) AND NOT(A AND B)",
+        "A OR B",
+        "(A AND B) OR NOT(A OR B)",
+        "NOT(A OR B)",
+      ],
+      correctIndex: 0,
+      explanation: "OR gives 'at least one 1', NOT(AND) removes the both-1 case, and AND combines them into exactly-one.",
+    },
+  },
+  {
+    id: "cs.logic.half_adder",
+    slug: "half-adder-xor-and",
+    title: "Half Adder from XOR + AND",
+    subject: "cs",
+    type: "representational",
+    ageRange: [13, 99],
+    description:
+      "Extend an XOR circuit into a half adder by adding an AND gate for the carry output, then verify the full truth table.",
+    labId: "digital-logic",
+    initialLabConfig: {
+      initialPreset: "xor_no_carry",
+      inputA: false,
+      inputB: false,
+    },
+    evidence: [
+      "Sum = XOR, carry = AND; 1 + 1 gives sum 0 and carry 1.",
+      "Verify all four rows with both sum and carry wired.",
+    ],
+    misconceptions: [
+      "Carry is XOR.",
+      "Sum is AND.",
+    ],
+    assessmentPrompt:
+      "Complete the half adder so sum is XOR(A, B) and carry is AND(A, B), then verify the truth table.",
+    assessmentCondition: "implements_half_adder&&truth_table_complete",
+    sampleQuestion: "Why does 1 + 1 in binary produce sum 0 with carry 1?",
+    quickChecks: [
+      {
+        id: "ha_carry",
+        prompt: "Wire a carry output equal to A AND B and verify the truth table.",
+        expectedCondition: "implements_half_adder&&truth_table_complete",
+        hint: "Add an AND gate on A and B and connect it to the carry wire.",
+      },
+      {
+        id: "ha_carry_only",
+        prompt: "Connect a carry wire to a gate that outputs A AND B.",
+        expectedCondition: "implements_half_adder",
+        hint: "The carry wire must be wired; the existing XOR circuit stays as the sum.",
+      },
+    ],
+    predictionCheck: {
+      question: "A half adder receives A = 1 and B = 1. What are (sum, carry)?",
+      options: ["sum 0, carry 1", "sum 1, carry 1", "sum 0, carry 0", "sum 1, carry 0"],
+      correctIndex: 0,
+      explanation: "Binary 1 + 1 = 10, so the sum bit is 0 and the carry bit is 1.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "In a half adder, which two logic functions produce the sum and carry outputs?",
+      options: [
+        "Sum = XOR(A, B); Carry = AND(A, B)",
+        "Sum = AND(A, B); Carry = XOR(A, B)",
+        "Sum = OR(A, B); Carry = NOT(A)",
+        "Sum = NOT(A); Carry = NAND(A, B)",
+      ],
+      correctIndex: 0,
+      explanation: "Sum is 1 only when exactly one input is 1 (XOR); carry is 1 only when both inputs are 1 (AND).",
+    },
+  },
+  {
+    id: "cs.logic.nand_xor",
+    slug: "xor-from-four-nands",
+    title: "XOR from Four NANDs",
+    subject: "cs",
+    type: "procedural",
+    ageRange: [13, 99],
+    description:
+      "Realize XOR using only NAND gates and at most four gates, showing that NAND alone is functionally complete.",
+    labId: "digital-logic",
+    initialLabConfig: {
+      initialPreset: "nand_xor_redundant",
+      inputA: false,
+      inputB: false,
+    },
+    evidence: [
+      "Four NAND gates implement XOR; NAND alone is functionally complete.",
+      "Remove the redundant gate and verify the truth table with at most four NANDs.",
+    ],
+    misconceptions: [
+      "NAND is not universal.",
+      "XOR needs an AND gate.",
+    ],
+    assessmentPrompt:
+      "Simplify the NAND-only circuit to at most four gates that implement XOR, then verify the truth table.",
+    assessmentCondition: "implements_xor&&nand_only&&gate_count_lte:4&&truth_table_complete",
+    sampleQuestion: "Why is NAND called a universal gate?",
+    quickChecks: [
+      {
+        id: "nand_four",
+        prompt: "Delete the extra gate so only four NAND gates remain and verify the truth table.",
+        expectedCondition: "implements_xor&&nand_only&&gate_count_lte:4&&truth_table_complete",
+        hint: "n1 = NAND(A,B); n2 = NAND(A,n1); n3 = NAND(B,n1); n4 = NAND(n2,n3). Delete n5.",
+      },
+      {
+        id: "nand_only_check",
+        prompt: "Build XOR using only NAND gates.",
+        expectedCondition: "implements_xor&&nand_only",
+        hint: "Every gate must be NAND; the OR/AND/NOT XOR is not allowed here.",
+      },
+    ],
+    predictionCheck: {
+      question: "How many NAND gates are needed for a minimal XOR?",
+      options: ["1", "2", "4", "6"],
+      correctIndex: 2,
+      explanation: "Four NAND gates suffice: n1 = NAND(A,B), n2 = NAND(A,n1), n3 = NAND(B,n1), n4 = NAND(n2,n3).",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Why does the NAND-only XOR circuit prove NAND is functionally complete?",
+      options: [
+        "Because NOT, AND, and OR can all be built from NAND, and any Boolean function can be built from those.",
+        "Because NAND has the same truth table as XOR.",
+        "Because NAND gates cannot be combined.",
+        "Because NAND is faster than XOR.",
+      ],
+      correctIndex: 0,
+      explanation: "NAND can implement NOT (NAND(x,x)), AND (NOT of NAND), and OR (De Morgan), so it can build any circuit.",
+    },
+  },
+  {
+    id: "cs.algo.binary_search",
+    slug: "binary-search-sorted-array",
+    title: "Binary Search on a Sorted Array",
+    subject: "cs",
+    type: "procedural",
+    ageRange: [13, 99],
+    description:
+      "Trace binary search for target 23 in a fixed sorted 10-element array and find it in at most 4 comparisons.",
+    labId: "algorithms",
+    initialLabConfig: {
+      algorithm: "binary_search",
+      array: [2, 5, 8, 12, 16, 23, 38, 56, 72, 91],
+      target: 23,
+    },
+    evidence: [
+      "Target 23 in the fixed 10-element array is found in ≤4 comparisons by halving the range.",
+      "Repeatedly check the middle element and discard the half that cannot contain the target.",
+    ],
+    misconceptions: [
+      "Binary search works on unsorted arrays.",
+      "It scans every element.",
+    ],
+    assessmentPrompt:
+      "Use binary search to find 23 in the sorted array and confirm it takes at most 4 comparisons.",
+    assessmentCondition: "algorithm_is:binary_search&&target_found&&comparisons_lte:4",
+    sampleQuestion: "Why does halving the search range each probe give logarithmic comparisons?",
+    quickChecks: [
+      {
+        id: "bs_find",
+        prompt: "Run binary search on the default array until target 23 is found.",
+        expectedCondition: "algorithm_is:binary_search&&target_found&&comparisons_lte:4",
+        hint: "Choose Step or Run; the middle probes land on 16, then 38, then 23 in 3 comparisons.",
+      },
+      {
+        id: "bs_algo",
+        prompt: "Select the binary search algorithm.",
+        expectedCondition: "algorithm_is:binary_search",
+        hint: "Pick Binary search from the algorithm selector.",
+      },
+    ],
+    predictionCheck: {
+      question: "How many comparisons does binary search need to find 23 in the 10-element sorted array?",
+      options: ["1", "4", "10", "2"],
+      correctIndex: 1,
+      explanation: "Binary search checks 16, then 38, then 23: 3 comparisons, which is ≤4.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Why does binary search require the array to be sorted?",
+      options: [
+        "Each comparison must tell us which half the target can be in.",
+        "Sorting makes the array shorter.",
+        "Binary search only checks the first element.",
+        "Unsorted arrays have duplicate elements.",
+      ],
+      correctIndex: 0,
+      explanation: "The halving argument depends on all values left of the middle being smaller and right being larger.",
+    },
+  },
+  {
+    id: "cs.algo.bubble_sort",
+    slug: "bubble-sort-swap-counts",
+    title: "Bubble Sort & Swap Counts",
+    subject: "cs",
+    type: "procedural",
+    ageRange: [13, 99],
+    description:
+      "Trace bubble sort on the fixed 5-element array [5, 1, 4, 2, 8] and reach the sorted array in at most 4 swaps.",
+    labId: "algorithms",
+    initialLabConfig: {
+      algorithm: "bubble_sort",
+      array: [5, 1, 4, 2, 8],
+      target: 0,
+    },
+    evidence: [
+      "The fixed 5-element array sorts in 4 swaps; one pass is not always enough.",
+      "Compare adjacent elements and swap out-of-order pairs until sorted.",
+    ],
+    misconceptions: [
+      "Bubble sort is O(n log n).",
+      "One pass always sorts.",
+    ],
+    assessmentPrompt:
+      "Run bubble sort on the fixed array until it is sorted and confirm it takes at most 4 swaps.",
+    assessmentCondition: "algorithm_is:bubble_sort&&array_sorted&&swaps_lte:4",
+    sampleQuestion: "Why does a single bubble-sort pass fail to sort some arrays?",
+    quickChecks: [
+      {
+        id: "bsort_run",
+        prompt: "Run bubble sort on the default array until it is sorted.",
+        expectedCondition: "algorithm_is:bubble_sort&&array_sorted&&swaps_lte:4",
+        hint: "Choose Run; the fixed array sorts in 4 swaps across two passes.",
+      },
+      {
+        id: "bsort_algo",
+        prompt: "Select the bubble sort algorithm.",
+        expectedCondition: "algorithm_is:bubble_sort",
+        hint: "Pick Bubble sort from the algorithm selector.",
+      },
+    ],
+    predictionCheck: {
+      question: "How many adjacent swaps does bubble sort perform on [5, 1, 4, 2, 8]?",
+      options: ["2", "4", "10", "6"],
+      correctIndex: 1,
+      explanation: "The inversions are (5,1), (5,4), (5,2), (4,2): exactly 4 swaps.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "What is the worst-case time complexity of bubble sort?",
+      options: ["O(n²)", "O(log n)", "O(V + E)", "O(1)"],
+      correctIndex: 0,
+      explanation: "Nested loops over adjacent pairs give quadratic worst-case comparisons and swaps.",
+    },
+  },
+  {
+    id: "cs.algo.bfs",
+    slug: "breadth-first-search",
+    title: "Breadth-First Search",
+    subject: "cs",
+    type: "procedural",
+    ageRange: [13, 99],
+    description:
+      "Run breadth-first search from A toward E on the fixed 5-node graph and reach the target while visiting at most 5 nodes.",
+    labId: "algorithms",
+    initialLabConfig: {
+      algorithm: "bfs",
+      start: "A",
+      target: "E",
+    },
+    evidence: [
+      "BFS from A reaches E after visiting 5 nodes in fixed neighbour order.",
+      "A queue processes nodes in layered discovery order, not depth-first.",
+    ],
+    misconceptions: [
+      "BFS uses a stack.",
+      "BFS finds shortest weighted paths.",
+    ],
+    assessmentPrompt:
+      "Run BFS from A to E on the fixed graph and confirm E is found within 5 visited nodes.",
+    assessmentCondition: "algorithm_is:bfs&&target_found&&visited_count_lte:5",
+    sampleQuestion: "Why does BFS visit nodes in layers rather than diving deep like DFS?",
+    quickChecks: [
+      {
+        id: "bfs_run",
+        prompt: "Run BFS from A to E until E is found.",
+        expectedCondition: "algorithm_is:bfs&&target_found&&visited_count_lte:5",
+        hint: "Choose Run; the queue order is A, B, C, D, E — 5 visits.",
+      },
+      {
+        id: "bfs_algo",
+        prompt: "Select the breadth-first search algorithm.",
+        expectedCondition: "algorithm_is:bfs",
+        hint: "Pick Breadth-first search from the algorithm selector.",
+      },
+    ],
+    predictionCheck: {
+      question: "How many nodes does BFS visit from A to find E in the fixed 5-node graph?",
+      options: ["3", "5", "8", "2"],
+      correctIndex: 1,
+      explanation: "BFS dequeues A, B, C, D, then E: 5 visits.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Which data structure does breadth-first search use to track the frontier?",
+      options: ["A queue", "A stack", "A binary heap", "A hash table only"],
+      correctIndex: 0,
+      explanation: "BFS enqueues neighbours and dequeues in FIFO order, which produces layer-by-layer exploration.",
+    },
+  },
+  {
+    id: "cs.sql.filter_sort",
+    slug: "sql-filter-and-sort",
+    title: "Filter and Sort Rows",
+    subject: "cs",
+    type: "procedural",
+    ageRange: [13, 99],
+    description:
+      "Write a SELECT query that filters customers to Berlin and orders them by name, without using SELECT *.",
+    labId: "sql-query",
+    initialLabConfig: {
+      initialQuery: "SELECT * FROM customers;",
+    },
+    evidence: [
+      "WHERE city = 'Berlin' keeps 2 customers; ORDER BY name orders them.",
+      "Avoid SELECT * and return only the name and city columns.",
+    ],
+    misconceptions: [
+      "ORDER BY filters rows.",
+      "WHERE runs after SELECT.",
+    ],
+    assessmentPrompt:
+      "Query the customers in Berlin ordered by name, returning the name and city columns.",
+    assessmentCondition: "result_matches_expected&&uses_where&&uses_order_by&&no_select_star",
+    sampleQuestion: "Which SQL clause filters rows and which one only sorts the result?",
+    quickChecks: [
+      {
+        id: "sql_filter",
+        prompt: "Show Berlin customers ordered by name without SELECT *.",
+        expectedCondition: "result_matches_expected&&uses_where&&uses_order_by&&no_select_star",
+        hint: "SELECT name, city FROM customers WHERE city = 'Berlin' ORDER BY name;",
+      },
+      {
+        id: "sql_filter_cols",
+        prompt: "Return only the columns name and city in that order.",
+        expectedCondition: "columns_are:name,city",
+        hint: "List the columns explicitly after SELECT.",
+      },
+    ],
+    predictionCheck: {
+      question: "How many customers live in Berlin?",
+      options: ["1", "2", "4", "3"],
+      correctIndex: 1,
+      explanation: "Ada and Cy are in Berlin, so WHERE city = 'Berlin' returns 2 rows.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "In a SELECT statement, what is the order of evaluation of WHERE and ORDER BY?",
+      options: [
+        "WHERE filters rows before ORDER BY sorts them.",
+        "ORDER BY filters rows before WHERE sorts them.",
+        "They run simultaneously on the raw table.",
+        "ORDER BY runs only when WHERE is absent.",
+      ],
+      correctIndex: 0,
+      explanation: "Rows are filtered by WHERE first, and the surviving rows are sorted by ORDER BY.",
+    },
+  },
+  {
+    id: "cs.sql.join",
+    slug: "sql-three-table-join",
+    title: "Join Customers, Orders, Products",
+    subject: "cs",
+    type: "procedural",
+    ageRange: [13, 99],
+    description:
+      "Join orders to customers and products to list customer and product names for every order, ordered by order id.",
+    labId: "sql-query",
+    initialLabConfig: {
+      initialQuery: "SELECT * FROM orders;",
+    },
+    evidence: [
+      "The three-table join returns 5 order rows with customer and product names.",
+      "Join orders.customer_id to customers.id and orders.product_id to products.id.",
+    ],
+    misconceptions: [
+      "JOIN multiplies rows by the number of tables.",
+      "Foreign keys are optional for joins.",
+    ],
+    assessmentPrompt:
+      "Write a three-table join that returns (customer name, product name) for each order in order id order.",
+    assessmentCondition: "result_matches_expected&&uses_join",
+    sampleQuestion: "Why does joining three tables still return 5 rows rather than 5×4×4?",
+    quickChecks: [
+      {
+        id: "sql_join",
+        prompt: "Join orders, customers, and products and order by order id.",
+        expectedCondition: "result_matches_expected&&uses_join",
+        hint: "SELECT c.name, p.name FROM orders o JOIN customers c ON c.id = o.customer_id JOIN products p ON p.id = o.product_id ORDER BY o.id;",
+      },
+      {
+        id: "sql_join_cols",
+        prompt: "Return exactly two columns.",
+        expectedCondition: "columns_are:name,name",
+        hint: "Select c.name and p.name only.",
+      },
+    ],
+    predictionCheck: {
+      question: "How many rows does the three-table join return?",
+      options: ["5", "10", "20", "4"],
+      correctIndex: 0,
+      explanation: "Each of the 5 order rows matches exactly one customer and one product via its foreign keys.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "What does the ON clause in a JOIN specify?",
+      options: [
+        "How rows from the two tables are matched (the join condition).",
+        "Which columns to display.",
+        "The sort order of the result.",
+        "A limit on the number of rows.",
+      ],
+      correctIndex: 0,
+      explanation: "ON links rows by a matching condition such as c.id = o.customer_id.",
+    },
+  },
+  {
+    id: "cs.sql.group_having",
+    slug: "sql-group-by-and-having",
+    title: "Group and Filter Aggregates",
+    subject: "cs",
+    type: "procedural",
+    ageRange: [13, 99],
+    description:
+      "Group orders by product category, sum quantities, and keep categories with at least 3 units, within at most 3 query runs.",
+    labId: "sql-query",
+    initialLabConfig: {
+      initialQuery: "SELECT category FROM products;",
+    },
+    evidence: [
+      "GROUP BY category with HAVING SUM(quantity) >= 3 keeps electronics (4) and stationery (15).",
+      "The grouped totals are electronics 4 and stationery 15; both satisfy the threshold.",
+    ],
+    misconceptions: [
+      "WHERE can filter aggregates.",
+      "HAVING runs before GROUP BY.",
+    ],
+    assessmentPrompt:
+      "Return category and total units per category, keeping categories with at least 3 units, within 3 query runs.",
+    assessmentCondition: "result_matches_expected&&uses_group_by&&uses_having&&query_count_lte:3",
+    sampleQuestion: "Why must HAVING be used instead of WHERE to filter SUM(quantity)?",
+    quickChecks: [
+      {
+        id: "sql_group",
+        prompt: "Group by category, sum quantity, and keep totals >= 3.",
+        expectedCondition: "result_matches_expected&&uses_group_by&&uses_having&&query_count_lte:3",
+        hint: "Join orders to products, GROUP BY p.category, and HAVING SUM(o.quantity) >= 3.",
+      },
+      {
+        id: "sql_group_cols",
+        prompt: "Return exactly the columns category and units.",
+        expectedCondition: "columns_are:category,units",
+        hint: "Select p.category, SUM(o.quantity) AS units.",
+      },
+    ],
+    predictionCheck: {
+      question: "How many categories survive HAVING SUM(quantity) >= 3?",
+      options: ["2", "4", "5", "1"],
+      correctIndex: 0,
+      explanation: "electronics sums to 4 and stationery to 15, so both categories are kept.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Why can't WHERE filter SUM(quantity) in a query with GROUP BY?",
+      options: [
+        "WHERE filters individual rows before grouping; HAVING filters the aggregated groups after GROUP BY.",
+        "WHERE can only filter text columns.",
+        "SUM(quantity) is not available in SQL.",
+        "WHERE runs after HAVING.",
+      ],
+      correctIndex: 0,
+      explanation: "Aggregates exist only after rows are grouped, so they are filtered with HAVING.",
+    },
+  },
+  {
+    id: "gen.reflection.own_words",
+    slug: "explain-in-your-own-words",
+    title: "Explain It in Your Own Words",
+    subject: "general",
+    type: "conceptual",
+    ageRange: [13, 99],
+    description:
+      "Write a short reflection that names the idea, gives an example, and states one uncertainty.",
+    labId: "general-ink",
+    initialLabConfig: {
+      reflection: "",
+    },
+    evidence: [
+      "A useful reflection names the idea, an example, and one uncertainty.",
+      "Writing 20 or more characters in the reflection area completes the check.",
+    ],
+    misconceptions: [
+      "Copying the definition counts as reflection.",
+      "Longer is always better.",
+    ],
+    assessmentPrompt:
+      "Explain the idea in your own words, include one example, and name one thing you are still unsure about.",
+    assessmentCondition: "reflection_gte:40",
+    sampleQuestion: "What makes an explanation genuinely your own rather than a copied definition?",
+    quickChecks: [
+      {
+        id: "reflection_write",
+        prompt: "Write at least 40 characters explaining the idea in your own words.",
+        expectedCondition: "reflection_gte:40",
+        hint: "Try: 'X works because… For example… I'm still unsure about…'",
+      },
+      {
+        id: "reflection_open",
+        prompt: "Start by writing at least 20 characters.",
+        expectedCondition: "reflection_written",
+        hint: "Draft one sentence first; you can keep refining it.",
+      },
+    ],
+    predictionCheck: {
+      question: "Does drafting one sentence before writing a full reflection help?",
+      options: ["Yes", "No"],
+      correctIndex: 0,
+      explanation: "A one-sentence draft forces you to name the main idea before expanding on it.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Which reflection best demonstrates self-explanation?",
+      options: [
+        "It names the idea, gives an example, and identifies one uncertainty.",
+        "It copies the textbook definition word for word.",
+        "It lists every formula in the chapter.",
+        "It is the longest paragraph on the page.",
+      ],
+      correctIndex: 0,
+      explanation: "Self-explanation connects the idea to an example and flags what you do not yet understand.",
+    },
+  },
+  {
+    id: "gen.annotation.image",
+    slug: "annotate-the-main-idea",
+    title: "Annotate the Main Idea",
+    subject: "general",
+    type: "representational",
+    ageRange: [13, 99],
+    description:
+      "Write two observations about the source and one caption sentence that locates the main idea.",
+    labId: "general-ink",
+    initialLabConfig: {
+      reflection: "",
+    },
+    evidence: [
+      "Two observations plus a one-sentence caption locate the main idea in the source.",
+      "Write at least 40 characters naming what you see and where the main idea lives.",
+    ],
+    misconceptions: [
+      "Annotations are decorations.",
+      "Only the whole source matters.",
+    ],
+    assessmentPrompt:
+      "Annotate the main idea: write two observations and a one-sentence caption that explains where the main idea is.",
+    assessmentCondition: "reflection_gte:40",
+    sampleQuestion: "What should an annotation point out to be useful later?",
+    quickChecks: [
+      {
+        id: "annotation_notes",
+        prompt: "Write at least 40 characters of observations and a caption.",
+        expectedCondition: "reflection_gte:40",
+        hint: "Observation 1… Observation 2… Caption: the main idea is…",
+      },
+      {
+        id: "annotation_start",
+        prompt: "Begin with at least 20 characters.",
+        expectedCondition: "reflection_written",
+        hint: "Start with what you see in the source.",
+      },
+    ],
+    predictionCheck: {
+      question: "Should you locate the main-idea region of the source before annotating it?",
+      options: ["Yes", "No"],
+      correctIndex: 0,
+      explanation: "Finding the main idea first keeps annotations focused on what matters.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "What makes an image annotation useful for review?",
+      options: [
+        "Two concrete observations plus a one-sentence caption locating the main idea.",
+        "A colorful border around the entire image.",
+        "Copying the image title into the margin.",
+        "Writing more notes than anyone else.",
+      ],
+      correctIndex: 0,
+      explanation: "Specific observations and a caption make the annotation revisitable and checkable.",
+    },
+  },
+  {
+    id: "cs.logic.truth_table_full",
+    slug: "truth-table-verification",
+    title: "Truth Tables: OR, NAND, and Verification",
+    subject: "cs",
+    type: "conceptual",
+    ageRange: [13, 99],
+    description:
+      "Build a 2-input AND gate, wire it to out, and verify the truth table so only the A=1, B=1 row outputs 1.",
+    labId: "digital-logic",
+    initialLabConfig: {
+      gates: [],
+      wires: {},
+      inputA: false,
+      inputB: false,
+    },
+    evidence: [
+      "AND outputs 1 only for A=1, B=1; the truth table has four rows.",
+      "Verify the table after wiring the gate to out.",
+    ],
+    misconceptions: [
+      "A truth table has as many rows as gates.",
+      "AND outputs 1 whenever at least one input is 1.",
+    ],
+    assessmentPrompt:
+      "Build an AND gate wired to out and verify the four-row truth table.",
+    assessmentCondition: "implements_xor||(gate_count_lte:1&&truth_table_complete&&output_is:0)",
+    sampleQuestion: "Why does a 2-input truth table always have 2² = 4 rows?",
+    quickChecks: [
+      {
+        id: "tt_add_and",
+        prompt: "Add an AND gate and connect the out wire to it.",
+        expectedCondition: "gate_count_lte:1&&output_is:0",
+        hint: "Add AND, set the out wire to the gate, and keep A=0, B=0 so out=0.",
+      },
+      {
+        id: "tt_verify",
+        prompt: "Verify the truth table.",
+        expectedCondition: "truth_table_complete",
+        hint: "Press Verify truth table.",
+      },
+    ],
+    predictionCheck: {
+      question: "How many rows does a truth table for two boolean inputs have?",
+      options: ["4", "2", "8", "3"],
+      correctIndex: 0,
+      explanation: "Each input has 2 values, so there are 2×2 = 4 input combinations.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Which input combination makes AND(A, B) output 1?",
+      options: ["Only A = 1 and B = 1", "Only A = 1 and B = 0", "Any row with at least one 1", "Only A = 0 and B = 0"],
+      correctIndex: 0,
+      explanation: "AND is 1 only when both inputs are 1.",
+    },
+  },
+  {
+    id: "cs.algo.complexity_tokens",
+    slug: "algorithm-complexity-classes",
+    title: "Complexity Classes: log n, n², and V+E",
+    subject: "cs",
+    type: "conceptual",
+    ageRange: [14, 99],
+    description:
+      "Match each algorithm to its worst-case growth class: binary search O(log n), bubble sort O(n²), and BFS O(V+E).",
+    labId: "algorithms",
+    initialLabConfig: {
+      algorithm: "binary_search",
+      array: [2, 5, 8, 12, 16, 23, 38, 56, 72, 91],
+      target: 23,
+    },
+    evidence: [
+      "The lab reports O(log n) for binary search, O(n²) for bubble sort, and O(V+E) for BFS.",
+      "Switch algorithms and read the complexity row in the trace summary.",
+    ],
+    misconceptions: [
+      "Binary search is O(n).",
+      "BFS is O(n²) because it checks every pair.",
+    ],
+    assessmentPrompt:
+      "Run binary search to completion so the trace summary confirms the O(log n) complexity class.",
+    assessmentCondition: "algorithm_is:binary_search&&complexity_is:log_n&&target_found",
+    sampleQuestion: "Why do binary search, bubble sort, and BFS have three different growth classes?",
+    quickChecks: [
+      {
+        id: "cx_binary_run",
+        prompt: "Run binary search until the target is found.",
+        expectedCondition: "algorithm_is:binary_search&&target_found",
+        hint: "Choose Step or Run to find 23.",
+      },
+      {
+        id: "cx_complexity_read",
+        prompt: "Confirm binary search reports O(log n).",
+        expectedCondition: "algorithm_is:binary_search&&complexity_is:log_n",
+        hint: "The Complexity row shows the growth class for the selected algorithm.",
+      },
+    ],
+    predictionCheck: {
+      question: "Which complexity class best describes binary search?",
+      options: ["O(log n)", "O(n²)", "O(n)", "O(V+E)"],
+      correctIndex: 0,
+      explanation: "Each comparison halves the remaining range, so the number of probes grows logarithmically.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Which pair correctly matches algorithm and worst-case complexity?",
+      options: [
+        "Binary search — O(log n); bubble sort — O(n²); BFS — O(V+E)",
+        "Binary search — O(n²); bubble sort — O(log n); BFS — O(V+E)",
+        "Binary search — O(V+E); bubble sort — O(n²); BFS — O(log n)",
+        "All three are O(log n).",
+      ],
+      correctIndex: 0,
+      explanation: "Halving gives log n; adjacent-pair sorting is quadratic; BFS touches each vertex and edge once.",
+    },
+  },
+  {
+    id: "cs.sql.having_vs_where",
+    slug: "having-versus-where",
+    title: "HAVING vs WHERE",
+    subject: "cs",
+    type: "conceptual",
+    ageRange: [14, 99],
+    description:
+      "Write a grouped query over the fixed database and run it, keeping only categories whose total quantity is at least 3.",
+    labId: "sql-query",
+    initialLabConfig: {
+      initialQuery: "SELECT category FROM products;",
+    },
+    evidence: [
+      "WHERE filters individual rows before grouping; HAVING filters aggregated groups.",
+      "The fixed database has electronics 4 and stationery 15; both pass HAVING SUM(quantity) >= 3.",
+    ],
+    misconceptions: [
+      "WHERE can filter SUM(quantity).",
+      "HAVING runs before GROUP BY.",
+    ],
+    assessmentPrompt:
+      "Group products by category with HAVING SUM(quantity) >= 3, returning category and units.",
+    assessmentCondition: "uses_group_by&&uses_having&&columns_are:category,units&&row_count_lte:2",
+    sampleQuestion: "Why does filtering on SUM(quantity) require HAVING instead of WHERE?",
+    quickChecks: [
+      {
+        id: "hw_group",
+        prompt: "Use GROUP BY category with HAVING SUM(quantity) >= 3 and run the query.",
+        expectedCondition: "uses_group_by&&uses_having&&query_count_lte:3",
+        hint: "SELECT p.category, SUM(o.quantity) AS units FROM orders o JOIN products p ON p.id = o.product_id GROUP BY p.category HAVING SUM(o.quantity) >= 3;",
+      },
+      {
+        id: "hw_result",
+        prompt: "Return the two expected categories: electronics and stationery.",
+        expectedCondition: "columns_are:category,units&&row_count_lte:2",
+        hint: "Select category and SUM(quantity) AS units, then run the grouped query.",
+      },
+    ],
+    predictionCheck: {
+      question: "Which clause filters groups after aggregation?",
+      options: ["HAVING", "WHERE", "ORDER BY", "JOIN"],
+      correctIndex: 0,
+      explanation: "HAVING is evaluated after GROUP BY and can reference aggregates such as SUM(quantity).",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "A query needs only product categories whose total ordered units exceed 3. Which clause should filter the totals?",
+      options: [
+        "HAVING SUM(o.quantity) > 3 after GROUP BY",
+        "WHERE o.quantity > 3 before grouping",
+        "ORDER BY SUM(o.quantity)",
+        "LIMIT 3 on the grouped rows",
+      ],
+      correctIndex: 0,
+      explanation: "The condition applies to each group's aggregate, so it belongs in HAVING.",
+    },
+  },
+  {
+    id: "stats.regression.outlier_effect",
+    slug: "outliers-and-r-squared",
+    title: "Outliers and R²",
+    subject: "math",
+    type: "procedural",
+    ageRange: [14, 99],
+    description:
+      "Add an outlier to a strong positive regression dataset and watch the least-squares line and R² change.",
+    labId: "stats-data",
+    initialLabConfig: {
+      mode: "regression",
+      points: [
+        { id: "p1", x: 1, y: 2 },
+        { id: "p2", x: 2, y: 4.2 },
+        { id: "p3", x: 3, y: 5.9 },
+        { id: "p4", x: 4, y: 8.1 },
+        { id: "p5", x: 5, y: 10 },
+      ],
+      nextPointId: 6,
+    },
+    evidence: [
+      "Adding a far point drags the least-squares line and can lower R².",
+      "Use Add outlier (or Add point) to place a point far from the trend and compare R² before and after.",
+    ],
+    misconceptions: [
+      "Outliers always improve the fit.",
+      "R² ignores outliers.",
+    ],
+    assessmentPrompt:
+      "In Regression mode, add at least one outlier and observe the regression line and R² change.",
+    assessmentCondition: "mode_is:regression&&has_outlier",
+    sampleQuestion: "Why can a single far-away point change the least-squares slope and R² so much?",
+    quickChecks: [
+      {
+        id: "outlier_add",
+        prompt: "Add an outlier to the regression scatter plot.",
+        expectedCondition: "mode_is:regression&&has_outlier",
+        hint: "Press Add outlier or drag a point far from the trend line.",
+      },
+      {
+        id: "outlier_points",
+        prompt: "Keep at least 5 points in Regression mode.",
+        expectedCondition: "mode_is:regression&&point_count_gte:5",
+        hint: "The default dataset starts with 5 points.",
+      },
+    ],
+    predictionCheck: {
+      question: "What happens to R² when a far-away outlier is added to a strong linear trend?",
+      options: ["It falls", "It rises", "It stays exactly the same", "It becomes negative"],
+      correctIndex: 0,
+      explanation: "A far point inflates the residual sum of squares and pulls the line, so R² typically falls.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Why does an outlier strongly affect the least-squares line?",
+      options: [
+        "Least squares minimizes squared residuals, so far points get large leverage.",
+        "Least squares ignores residuals above the mean.",
+        "R² only counts points near the line.",
+        "Because the slope is computed from the median.",
+      ],
+      correctIndex: 0,
+      explanation: "Squared errors grow quadratically with distance, so a far point pulls the fitted line toward it.",
+    },
+  },
+  {
+    id: "stats.regression.correlation_strength",
+    slug: "correlation-strength-and-sign",
+    title: "Correlation Strength and Sign",
+    subject: "math",
+    type: "conceptual",
+    ageRange: [14, 99],
+    description:
+      "Compute the correlation coefficient for a strong linear dataset and inspect its magnitude and sign.",
+    labId: "stats-data",
+    initialLabConfig: {
+      mode: "regression",
+      points: [
+        { id: "p1", x: 1, y: 6 },
+        { id: "p2", x: 2, y: 3 },
+        { id: "p3", x: 3, y: 7 },
+        { id: "p4", x: 4, y: 4 },
+        { id: "p5", x: 5, y: 5 },
+      ],
+      nextPointId: 6,
+    },
+    evidence: [
+      "r near ±1 indicates a strong linear relationship; the sign gives direction.",
+      "The fitted regression readout reports the correlation r and R².",
+    ],
+    misconceptions: [
+      "Correlation proves causation.",
+      "r = 0.9 means 90% of points lie on the line.",
+    ],
+    assessmentPrompt:
+      "In Regression mode, build a strong positive linear dataset with correlation r of at least 0.9.",
+    assessmentCondition: "mode_is:regression&&correlation_gte:0.9",
+    sampleQuestion: "What does r = 0.95 tell you, and what does it not tell you?",
+    quickChecks: [
+      {
+        id: "corr_strong",
+        prompt: "Use Regression mode and arrange at least 5 points with r of at least 0.9.",
+        expectedCondition: "mode_is:regression&&correlation_gte:0.9",
+        hint: "Reset the points or drag them onto a rising line so the correlation approaches +1.",
+      },
+      {
+        id: "corr_points",
+        prompt: "Leave at least 5 points in the regression plot.",
+        expectedCondition: "mode_is:regression&&point_count_gte:5",
+        hint: "Add points until there are at least 5.",
+      },
+    ],
+    predictionCheck: {
+      question: "A dataset has correlation r = 0.9. Is that a strong or weak linear relationship?",
+      options: ["Strong", "Weak", "No relationship", "Negative relationship"],
+      correctIndex: 0,
+      explanation: "r = 0.9 is close to +1, so it indicates a strong positive linear relationship.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Which statement about r = 0.9 is correct?",
+      options: [
+        "It shows a strong positive linear association, but does not prove causation.",
+        "It proves that x causes y.",
+        "It means exactly 90% of points lie on the line.",
+        "It means the slope is negative.",
+      ],
+      correctIndex: 0,
+      explanation: "Correlation measures linear association strength and direction, not causation.",
+    },
+  },
+  {
+    id: "stats.normal.tail_symmetry",
+    slug: "normal-left-and-right-tails",
+    title: "Left and Right Tails",
+    subject: "math",
+    type: "representational",
+    ageRange: [14, 99],
+    description:
+      "Set z = 1.96 in Normal mode and compare the left tail P(Z ≤ z) ≈ 0.975 with the right tail ≈ 0.025.",
+    labId: "stats-data",
+    initialLabConfig: {
+      mode: "normal",
+      mu: 0,
+      sigma: 1,
+      z: 0,
+    },
+    evidence: [
+      "At z = 1.96, Φ(z) ≈ 0.975, so the left tail is above 0.9.",
+      "Left and right tails complement each other: P(Z ≤ z) + P(Z > z) = 1.",
+    ],
+    misconceptions: [
+      "Left and right tails are equal at positive z.",
+      "The total area under the curve is 2.",
+    ],
+    assessmentPrompt:
+      "In Normal mode, set z = 1.96 and confirm the left tail area is at least 0.95.",
+    assessmentCondition: "mode_is:normal&&z_near:1.96,0.05&&left_tail_gte:0.95",
+    sampleQuestion: "Why is the left tail at z = 1.96 about 0.975 rather than 0.025?",
+    quickChecks: [
+      {
+        id: "tail_set_z",
+        prompt: "Set z to 1.96 in Normal mode.",
+        expectedCondition: "mode_is:normal&&z_near:1.96,0.05",
+        hint: "Drag the z slider to 1.96.",
+      },
+      {
+        id: "tail_left_area",
+        prompt: "Confirm the left tail is at least 0.95.",
+        expectedCondition: "left_tail_gte:0.95",
+        hint: "At z = 1.96 the cumulative area to the left is about 0.975.",
+      },
+    ],
+    predictionCheck: {
+      question: "At z = 1.96 on a standard normal curve, is the left tail area above or below 0.9?",
+      options: ["Above 0.9", "Below 0.9", "Exactly 0.5", "Exactly 0.025"],
+      correctIndex: 0,
+      explanation: "Φ(1.96) ≈ 0.975, so the left tail is above 0.9 while the right tail is about 0.025.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "If P(Z ≤ 1.96) ≈ 0.975, what is P(Z > 1.96)?",
+      options: ["About 0.025", "About 0.975", "About 0.5", "About 1.95"],
+      correctIndex: 0,
+      explanation: "The two tails are complementary, so P(Z > 1.96) = 1 − 0.975 = 0.025.",
+    },
+  },
 ];
 
 const RAW_EDGES: DependencyEdge[] = [
@@ -4211,6 +5213,78 @@ const RAW_EDGES: DependencyEdge[] = [
     prerequisiteId: "bio.genetics.punnett_monohybrid",
     strength: "hard",
     reason: "Simulated offspring counts apply the Aa × Aa 1/4 affected probability to a finite seeded sample.",
+  },
+  {
+    topicId: "cs.logic.half_adder",
+    prerequisiteId: "cs.logic.xor_gates",
+    strength: "hard",
+    reason: "A half adder extends the XOR circuit with an AND carry output.",
+  },
+  {
+    topicId: "cs.logic.nand_xor",
+    prerequisiteId: "cs.logic.xor_gates",
+    strength: "soft",
+    reason: "NAND-only XOR rebuilds the same function from a universal gate.",
+  },
+  {
+    topicId: "cs.algo.bubble_sort",
+    prerequisiteId: "cs.algo.binary_search",
+    strength: "soft",
+    reason: "Bubble sort contrasts quadratic sorting with logarithmic binary search.",
+  },
+  {
+    topicId: "cs.algo.bfs",
+    prerequisiteId: "cs.algo.binary_search",
+    strength: "soft",
+    reason: "Graph traversal extends cost-counting traces beyond arrays.",
+  },
+  {
+    topicId: "cs.sql.join",
+    prerequisiteId: "cs.sql.filter_sort",
+    strength: "hard",
+    reason: "A multi-table join builds on filtering and ordering rows in SELECT.",
+  },
+  {
+    topicId: "cs.sql.group_having",
+    prerequisiteId: "cs.sql.join",
+    strength: "hard",
+    reason: "GROUP BY and HAVING aggregate the joined rows.",
+  },
+  {
+    topicId: "cs.logic.truth_table_full",
+    prerequisiteId: "cs.logic.half_adder",
+    strength: "soft",
+    reason: "Truth-table verification extends the half-adder table to single-gate circuits.",
+  },
+  {
+    topicId: "cs.algo.complexity_tokens",
+    prerequisiteId: "cs.algo.binary_search",
+    strength: "soft",
+    reason: "Cost classes are read from the traced binary-search run.",
+  },
+  {
+    topicId: "cs.sql.having_vs_where",
+    prerequisiteId: "cs.sql.group_having",
+    strength: "soft",
+    reason: "HAVING and WHERE contrast builds directly on grouped aggregate filtering.",
+  },
+  {
+    topicId: "stats.regression.outlier_effect",
+    prerequisiteId: "stats.regression.least_squares",
+    strength: "soft",
+    reason: "Outlier leverage modifies the least-squares fit.",
+  },
+  {
+    topicId: "stats.regression.correlation_strength",
+    prerequisiteId: "stats.regression.least_squares",
+    strength: "soft",
+    reason: "Correlation strength is read from the same regression summary.",
+  },
+  {
+    topicId: "stats.normal.tail_symmetry",
+    prerequisiteId: "stats.normal.empirical_tail",
+    strength: "soft",
+    reason: "Complementary tails extend the normal-tail area lesson.",
   },
 ];
 
