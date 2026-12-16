@@ -1427,7 +1427,7 @@ export function LearnWorkspacePage({
             className={
               predictionUnlocked
                 ? undefined
-                : "opacity-50 pointer-events-none select-none transition-opacity"
+                : "opacity-50 pointer-events-none select-none transition-opacity motion-reduce:transition-none"
             }
           >
             <Suspense
@@ -1437,7 +1437,7 @@ export function LearnWorkspacePage({
                   aria-live="polite"
                   className="flex items-center justify-center gap-2 border border-slate-200 rounded-xl bg-white p-10 text-sm text-slate-500"
                 >
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" />
                   Loading lab...
                 </div>
               }

@@ -33,7 +33,7 @@ Complete — Wave 1 (M0–M4) implemented, tested, built, and documented. Wave 2
 - M3 Ray Optics Bench (`ray-optics`): thin-lens model, ray diagram, screen focus, 2 seed topics, prediction + conceptual checks, tests.
 - M4 Probability & Bayes Studio (`probability-bayes`): Bayes tree/frequency grid/confusion matrix + seeded mulberry32 simulation, 2 seed topics, prediction + conceptual checks, tests.
 - Finalized seed DAG at 22 topics / 15 edges / 0 cycles, covering all 10 specialized labs (general-ink fallback only).
-- Verification: `npx tsc --noEmit` clean; `npx vitest run` = 29 files / 229 tests passed; `npm run build` produced 11 separate lab chunks with entry JS at 1,578.64 KB raw (baseline 2,287.2 KB).
+- Verification: `npx tsc --noEmit` clean; `npx vitest run` = **30 files / 233 tests passed** (including UI SSR/accessibility smoke tests); `npm run build` produced 11 separate lab chunks with entry JS at 1,578.70 KB raw (baseline 2,287.2 KB).
 
 ## Decisions Made
 | Decision | Rationale |

@@ -386,12 +386,13 @@ The user approved the recommended decisions ("ok proceed it with the best decisi
 
 ### Verification results
 - `npx tsc --noEmit` — clean.
-- `npx vitest run` — **29 test files / 229 tests passed** (baseline: 22 / 184).
+- `npx vitest run` — **30 test files / 233 tests passed** (baseline: 22 / 184), including server-render UI smoke tests for every new lab mode, PredictionGate unlock states, disabled-when-locked controls, aria-live regions, tables/chart alternatives, and edge cases (virtual/infinity optics, zero-positive Bayes/simulation).
 - `npm run build` — succeeds with separate lazy chunks for all 11 labs:
-  - Entry JS `dist/assets/index-B-mb5Hfz.js` **1,578.64 KB raw** (gzip 429.50 KB) vs baseline 2,287.2 KB raw.
+  - Entry JS `dist/assets/index-C-gG-aVi.js` **1,578.70 KB raw** (gzip 429.52 KB) vs baseline 2,287.2 KB raw.
   - ChemistryBenchLab 26.37 KB, RayOpticsLab 18.62 KB, ProbabilityBayesLab 30.92 KB raw.
+- Accessibility polish: checkbox target enlarged to 24×24 CSS px; Suspense spinner and locked-lab wrapper respect `prefers-reduced-motion`.
 - No new runtime dependencies added (`package.json` unchanged); SQL stays deferred; Wave 2 (Linear Algebra Transform Lab, Genetics & Pedigree Lab) remains gated on usage/content review.
 
 ### Notes / deviations
-- Interactive labs were verified via deterministic logic tests, source accessibility review, typecheck, tests, and production build; live manual browser keyboard/screen-reader acceptance remains a release-checklist step for a browser session.
+- Interactive labs were verified via deterministic logic tests, server-render UI/accessibility smoke tests, source review, typecheck, tests, and production build; live browser keyboard/screen-reader acceptance remains a release-checklist step for a browser session.
 - `.npm-cache/` was accidentally tracked in the baseline commit; it is now ignored in `.gitignore`.

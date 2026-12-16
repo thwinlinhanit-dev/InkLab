@@ -610,7 +610,7 @@ export function RayOpticsLab({
                 onChange={(event) =>
                   updateState({ raysVisible: event.target.checked }, "set_rays_visible")
                 }
-                className="w-5 h-5 accent-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                className="w-6 h-6 accent-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
               />
               Show principal rays
             </label>

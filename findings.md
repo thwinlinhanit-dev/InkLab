@@ -55,4 +55,5 @@ The approved plan was executed end-to-end. Baseline findings above are supersede
 - Labs are lazy-loaded; build emits 11 separate lab chunks. Entry JS is 1,578.64 KB raw vs 2,287.2 KB baseline.
 - Seed curriculum is 22 topics / 15 edges / 0 cycles, authored with prediction + deterministic multiple-choice conceptual checks for all 11 new topics; every condition validates and target states are proven reachable (`tests/labs/seed-satisfiability.test.ts`).
 - No new runtime dependencies were added; SQL remains deferred, Wave 2 (linear algebra, genetics) gated.
-- Final verification: `tsc --noEmit` clean; 29 test files / 229 tests passing; production build succeeds.
+- Release-acceptance pass added server-render UI smoke tests for every new lab mode and edge case (`tests/labs/lab-ui-smoke.test.tsx`), verified locked controls, PredictionGate states, aria-live/table alternatives, and enlarged the ray-optics checkbox to 24×24 px while adding reduced-motion classes to the Suspense/locked wrapper.
+- Final verification: `tsc --noEmit` clean; 30 test files / 233 tests passing; production build succeeds with entry JS 1,578.70 KB raw and 11 lab chunks.

@@ -27,5 +27,10 @@
 - Verification:
   - `npx tsc --noEmit` clean.
   - `npx vitest run` = 29 files / 229 tests passed (new: condition-expression, parser migration, manifest catalog, chemistry/optics/probability logic, seed satisfiability, prompt-eval static cases, cache prompt-version test).
-  - `npm run build` succeeded: 11 separate lab chunks; entry JS `dist/assets/index-B-mb5Hfz.js` 1,578.64 KB raw (gzip 429.50 KB), down from baseline 2,287.2 KB raw; new lab chunks: ChemistryBenchLab 26.37 KB, RayOpticsLab 18.62 KB, ProbabilityBayesLab 30.92 KB (all raw).
+  - `npm run build` succeeded: 11 separate lab chunks; entry JS 1,578.64 KB raw (gzip 429.50 KB), down from baseline 2,287.2 KB raw; new lab chunks: ChemistryBenchLab 26.37 KB, RayOpticsLab 18.62 KB, ProbabilityBayesLab 30.92 KB (all raw).
 - Plan, roadmap_spec.md, security_spec.md, findings.md, progress.md updated; `.npm-cache/` ignored.
+
+## 2026-12-16 — Release-acceptance pass (continued)
+- Added `tests/labs/lab-ui-smoke.test.tsx`: React server-render smoke tests for every new lab mode/edge case (Chemistry dilution/pH/titration; Optics real/virtual/infinity; Probability Bayes/simulation/zero-positive warnings), locked-control checks with `predictionUnlocked=false`, `aria-live`/table/chart-alternative assertions, and PredictionGate unanswered/correct/incorrect render states.
+- Accessibility fixes: enlarged optics ray checkbox to 24×24 CSS px; added `motion-reduce:transition-none` to locked-lab wrapper and `motion-reduce:animate-none` to Suspense spinner.
+- Verification: `npm run typecheck` clean; `npm test` = **30 files / 233 tests passed**; `npm run build` success (entry 1,578.70 KB raw, 11 lab chunks).
