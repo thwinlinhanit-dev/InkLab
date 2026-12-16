@@ -1,0 +1,6 @@
+{
+  "name": "InkLab",
+  "description": "Interactive AI learning platform with local-first Python and Visual Math labs, beat-synchronized animated ink sketching, voice narration, and a prerequisite Knowledge Tree.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

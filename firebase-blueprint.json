@@ -1,0 +1,332 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Learner account profile and credit balance in millicredits (100 millicredits = 1 credit).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Verified user email address."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Learner display name."
+        },
+        "creditBalanceMillicredits": {
+          "type": "integer",
+          "description": "Current available credit balance in integer millicredits."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Account creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last balance or profile update timestamp."
+        }
+      },
+      "required": ["uid", "email", "displayName", "creditBalanceMillicredits", "createdAt", "updatedAt"]
+    },
+    "TopicMastery": {
+      "title": "TopicMastery",
+      "description": "Per-topic learner mastery progress and evidence checks.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "topicId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "topicSlug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["in_progress", "mastered"]
+        },
+        "evidencePassed": {
+          "type": "array",
+          "description": "List of satisfied evidence check identifiers (max 20)."
+        },
+        "failedAssessmentAttempts": {
+          "type": "integer",
+          "description": "Count of unsuccessful mastery assessment checks."
+        },
+        "lastMasteredAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO-8601 time this topic was last mastered or refreshed."
+        },
+        "nextReviewAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO-8601 time the spaced-repetition refresh becomes due."
+        },
+        "reviewCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Number of completed spaced-repetition refreshes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "topicId", "topicSlug", "status", "evidencePassed", "failedAssessmentAttempts", "createdAt", "updatedAt"]
+    },
+    "CreditLedgerEntry": {
+      "title": "CreditLedgerEntry",
+      "description": "Atomic reservation and settlement record for AI Tutor, TTS, and STT usage.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["grant", "purchase", "ai_explain", "ai_hint", "stt"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "SETTLED", "REFUNDED"]
+        },
+        "estimatedMillicredits": {
+          "type": "integer"
+        },
+        "actualMillicredits": {
+          "type": "integer"
+        },
+        "refundedMillicredits": {
+          "type": "integer"
+        },
+        "topicId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "kind", "status", "estimatedMillicredits", "actualMillicredits", "refundedMillicredits", "topicId", "createdAt", "updatedAt"]
+    },
+    "SavedLesson": {
+      "title": "SavedLesson",
+      "description": "Saved beat-synchronized AI lesson replay.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "topicId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "lessonTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "beats": {
+          "type": "array",
+          "description": "Native list of beat objects (max 8)."
+        },
+        "initialLabSnapshot": {
+          "type": "object",
+          "description": "Bounded lab state captured with the replay; restores lab controls before beat 1. Sanitized to strip data URLs/private keys.",
+          "properties": {
+            "labId": { "type": "string", "minLength": 1, "maxLength": 60 },
+            "summaryText": { "type": "string", "maxLength": 400 },
+            "structuredState": { "type": "object" },
+            "lastUserAction": { "type": "string", "maxLength": 100 },
+            "error": { "type": ["string", "null"] }
+          },
+          "required": ["labId", "summaryText", "structuredState"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "topicId", "question", "lessonTitle", "beats", "createdAt"]
+    },
+    "Note": {
+      "title": "Note",
+      "description": "Per-topic learner study note synced across devices (max 8000 chars).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "topicId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_.\\-]+$"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "topicId", "note", "createdAt", "updatedAt"]
+    },
+    "CustomTopic": {
+      "title": "CustomTopic",
+      "description": "AI-generated personal topic synced across devices with up to 10 prerequisite edges.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "topicId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_.\\-]+$"
+        },
+        "topic": {
+          "type": "object",
+          "description": "TopicSchema-valid topic payload; topic.id must equal topicId."
+        },
+        "dependencies": {
+          "type": "array",
+          "maxItems": 10,
+          "description": "Bounded prerequisite edges involving the topic."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "topicId", "topic", "dependencies", "createdAt", "updatedAt"]
+    },
+    "PublicShare": {
+      "title": "PublicShare",
+      "description": "Explicit read-only projection published by the server for /share/:shareId. Never contains notes, email, credits, or uploaded images; clients have no direct Firestore access.",
+      "type": "object",
+      "properties": {
+        "shareId": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "published": { "type": "boolean" },
+        "revoked": { "type": "boolean" },
+        "projectionJson": {
+          "type": "string",
+          "maxLength": 700000,
+          "description": "Sanitized JSON string of the read-only projection {topicTitle, lessonTitle, beats, initialLabSnapshot?}. Owner uid lives in share_ownership."
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shareId", "published", "revoked", "projectionJson", "createdAt", "updatedAt"]
+    },
+    "ShareOwnership": {
+      "title": "ShareOwnership",
+      "description": "Server-only mapping from shareId to owner uid used to authorize revocation.",
+      "type": "object",
+      "properties": {
+        "shareId": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shareId", "ownerUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private learner profile and millicredit balance."
+    },
+    "/users/{userId}/mastery/{topicSlug}": {
+      "schema": { "$ref": "#/entities/TopicMastery" },
+      "description": "Per-topic mastery state for a learner."
+    },
+    "/users/{userId}/credit_ledger/{ledgerId}": {
+      "schema": { "$ref": "#/entities/CreditLedgerEntry" },
+      "description": "Credit reservation, settlement, purchase grant, and refund ledger entries."
+    },
+    "/users/{userId}/saved_lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/SavedLesson" },
+      "description": "Saved BeatTimeline lessons (with optional initialLabSnapshot) for replay."
+    },
+    "/users/{userId}/notes/{topicId}": {
+      "schema": { "$ref": "#/entities/Note" },
+      "description": "Owner-only synced study notes keyed by topicId."
+    },
+    "/users/{userId}/custom_topics/{topicId}": {
+      "schema": { "$ref": "#/entities/CustomTopic" },
+      "description": "Owner-only synced AI-generated custom topics and prerequisite edges."
+    },
+    "/public_shares/{shareId}": {
+      "schema": { "$ref": "#/entities/PublicShare" },
+      "description": "Server-only revocable read-only share projection served via GET /api/shares/:shareId. Direct client access is always denied by rules."
+    },
+    "/share_ownership/{shareId}": {
+      "schema": { "$ref": "#/entities/ShareOwnership" },
+      "description": "Server-only share owner mapping for revocation. Direct client access is always denied by rules."
+    }
+  }
+}
