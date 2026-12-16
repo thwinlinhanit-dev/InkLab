@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import fs from "fs";
 import path from "path";
+import { LAB_IDS } from "../src/curriculum/schema.ts";
 
 describe("Firestore Rules & Blueprint Integrity", () => {
   const rulesText = fs.readFileSync(path.resolve(process.cwd(), "firestore.rules"), "utf-8");
@@ -101,16 +102,15 @@ describe("Firestore Rules & Blueprint Integrity", () => {
     expect(rulesText).toContain(
       "data.topic.subject in ['python', 'math', 'science', 'cs', 'general']",
     );
-    for (const labId of [
-      "python-trace",
-      "visual-math",
-      "physics-motion",
-      "electronics-circuit",
-      "stats-data",
-      "music-theory",
-      "economics-sim",
-      "general-ink",
-    ]) {
+    // The custom-topic lab allowlist must stay aligned with the schema enum.
+    const allowlistMatch = rulesText.match(/data\.topic\.labId in \[([^\]]+)\]/);
+    expect(allowlistMatch).toBeTruthy();
+    const rulesLabIds = (allowlistMatch?.[1] ?? "")
+      .split(",")
+      .map((entry) => entry.trim().replace(/^['"]|['"]$/g, ""))
+      .filter(Boolean);
+    expect(rulesLabIds.sort()).toEqual([...LAB_IDS].sort());
+    for (const labId of LAB_IDS) {
       expect(rulesText).toContain(labId);
     }
   });

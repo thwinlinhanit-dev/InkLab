@@ -11,41 +11,18 @@ import {
   type TopicNodeState,
 } from "../curriculum/schema.ts";
 import { getDueReviewTopics } from "../curriculum/spaced-repetition.ts";
-import { ALL_LAB_IDS, LAB_METADATA } from "../labs/registry.ts";
+import { ALL_LAB_IDS, LAB_METADATA, labShortLabel } from "../labs/registry.ts";
 import { auth } from "../lib/firebase.ts";
 import { useLabStore } from "../store/useLabStore.ts";
 
 const SUBJECT_TABS: ReadonlyArray<{ id: "all" | Topic["subject"]; label: string }> = [
   { id: "all", label: "All" },
-  { id: "python", label: "Python Memory" },
-  { id: "math", label: "Visual Math" },
-  { id: "science", label: "Physics & Waves" },
+  { id: "python", label: "Python" },
+  { id: "math", label: "Math & Data" },
+  { id: "science", label: "Science" },
   { id: "cs", label: "CS & Logic" },
-  { id: "general", label: "General Ink" },
+  { id: "general", label: "General & Arts" },
 ];
-
-function labShortLabel(labId: LabId): string {
-  switch (labId) {
-    case "python-trace":
-      return "Memory Lab";
-    case "visual-math":
-      return "Math Canvas";
-    case "physics-motion":
-      return "Physics Sim";
-    case "electronics-circuit":
-      return "Circuit Lab";
-    case "stats-data":
-      return "Stats Lab";
-    case "music-theory":
-      return "Music Lab";
-    case "economics-sim":
-      return "Economics Lab";
-    case "general-ink":
-      return "General Ink";
-    default:
-      return "Lab";
-  }
-}
 
 interface KnowledgeTreePageProps {
   masteryMap: Record<string, TopicMasteryRecord>;
@@ -517,7 +494,7 @@ export function KnowledgeTreePage({
           {builderTab === "ai" ? (
             <form onSubmit={handleGenerateTopic} className="space-y-3">
               <p className="text-xs text-slate-500">
-                Describe any Python, Math, or Physics concept you want to practice. InkLab creates a tailored interactive lab topic and saves it to your local Knowledge Tree.
+                Describe any Python, math, science, optics, chemistry, probability, or music concept you want to practice. InkLab picks from all {ALL_LAB_IDS.length} interactive labs and saves a tailored topic to your local Knowledge Tree.
               </p>
               <div className="flex flex-col sm:flex-row gap-2.5">
                 <input

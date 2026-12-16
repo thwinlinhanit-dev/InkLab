@@ -9,6 +9,9 @@ export const LAB_IDS = [
   "music-theory",
   "economics-sim",
   "general-ink",
+  "chemistry-bench",
+  "ray-optics",
+  "probability-bayes",
 ] as const;
 
 export const LabIdSchema = z.enum(LAB_IDS);

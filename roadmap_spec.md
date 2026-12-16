@@ -1,6 +1,6 @@
 # Product Roadmap Specification — InkLab
 
-> **Status:** Implemented (captured 2026-12-15; all roadmap deliverables landed and deterministically verified).
+> **Status:** Implemented (captured 2026-12-15; all roadmap deliverables landed and deterministically verified). 2026-12-16: approved Lab Expansion Wave 1 landed — 11 labs, 22 seed topics, shared condition parser, manifests, lazy loading, shared prediction gate. See [docs/plans/2026-12-16-lab-expansion-plan.md](./docs/plans/2026-12-16-lab-expansion-plan.md) §13.
 > **Companion spec:** [security_spec.md](./security_spec.md) — every item below must preserve its ownership, credit-ledger, and payload-bounds invariants.
 > **Scope:** Further product, curriculum, rendering, streaming, persistence, quality, and monetization work for InkLab, ordered from highest-leverage product upgrades to long-term platform scale.
 > **Verification note:** `npm run typecheck`, `npm test`, and `npm run build` are the required offline checks. Live Gemini AI/voice, Firestore account sync/credits, and Polar/Stripe checkout/webhooks require deployment credentials (`GEMINI_API_KEY`, Firebase service account, `POLAR_*`/`STRIPE_*`) and are exercised through opt-in live eval (`RUN_LIVE_PROMPT_EVALS=1 npm run eval:prompts`) and mocked server contract tests rather than the default test run.
@@ -254,12 +254,13 @@ To progress cleanly without getting bogged down:
    - Next-lesson stepper, spaced repetition, prediction gate, "Why this line?" (§1.1, §4.3)
 4. **New labs & monetization** `[x] Landed`
    - Lab 4 (Electronics & Logic Gates) and Lab 5 (Stats & Regression) (§2)
+   - Wave 1 expansion (2026-12-16): Chemistry Bench (`chemistry-bench`), Ray Optics Bench (`ray-optics`), Probability & Bayes Studio (`probability-bayes`) — 11 labs total, 22 seed topics, zero new runtime dependencies.
    - Polar/Stripe billing (§5.5)
    - Remaining roadmap items: Lab 6/7, calculus/collision expansions, new ink primitives/image annotation, sub-beat alignment/live voice, offline service worker/shortcuts, share links, AI prompt eval (§1–§5).
 
 ### 6.1 Implementation & Verification Notes (Landed)
 
-- **Labs & curriculum:** `python-trace` (call-stack frames, nested heap refs, prediction gate, "Why This Line?"), `visual-math` calculus explorer, `physics-motion` collisions, plus `electronics-circuit`, `stats-data`, `music-theory`, `economics-sim`, and `general-ink` fallback are registered in `src/labs/registry.ts` with deterministic condition verbs in `src/labs/condition-catalog.ts`. Covered by `tests/labs/`.
+- **Labs & curriculum:** `python-trace` (call-stack frames, nested heap refs, prediction gate, "Why This Line?"), `visual-math` calculus explorer, `physics-motion` collisions, `electronics-circuit`, `stats-data`, `music-theory`, `economics-sim`, `chemistry-bench` (ideal dilution/pH/titration), `ray-optics` (thin lens + screen focus), `probability-bayes` (Bayes + seeded simulation), and `general-ink` fallback are registered via manifest single source of truth (`src/labs/manifests.ts`) with deterministic condition verbs in `src/labs/condition-catalog.ts` and shared parser `src/labs/condition-expression.ts`. All specialized labs are lazy-loaded chunks and have seed-topic coverage (22 topics / 15 edges); `general-ink` remains fallback. Covered by `tests/labs/`, `tests/curriculum/`, and `tests/ai/`.
 - **Ink & streaming:** new primitives (`draw_circle`, `draw_ellipse`, `draw_curve`, `strike_through`, `background_image`) exist in `src/engine/beat-schema.ts`, `primitives.ts`, and `InkCanvas.tsx`. `/api/tutor/explain` streams SSE (`lesson`, `beat`, `done`) with server-side reservation/refund/settle; client parser in `src/lib/sse.ts`. Covered by `tests/lib/sse.test.ts`, `tests/engine/`, and `tests/ai/prompt-eval.test.ts`.
 - **Word timing & Live Voice:** `src/engine/audio/word-timing.ts` resolves `wordCue` timings with delay fallback; `src/engine/live-voice.ts` handles ephemeral-token sessions, interruption, and validated tool calls. Server mints ephemeral tokens without exposing credentials. Covered by `tests/engine/word-timing.test.ts` and `tests/engine/shortcuts.test.ts`.
 - **Marble adapter:** `src/curriculum/marble-adapter.ts` auto-maps Mathematics/Computing/Physics/Science with deterministic `general-ink` fallback, summary/dedupe/cycle validation, and structured failures. Covered by `tests/curriculum/marble-adapter.test.ts`.

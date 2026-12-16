@@ -35,20 +35,29 @@ export function hashLabState(labSnapshot: Pick<LabStateSnapshot, "structuredStat
   return crypto.createHash("sha256").update(payload).digest("hex").slice(0, 32);
 }
 
-export function computePromptVersion(model: string): string {
+export function computePromptVersionFor(params: {
+  model: string;
+  instruction?: string;
+  beatSchemaVersion?: string;
+  timelineSchema?: string;
+}): string {
   return crypto
     .createHash("sha256")
     .update(
       [
         "explain-v2",
-        BEAT_SCHEMA_VERSION,
-        model,
-        EXPLAIN_SYSTEM_INSTRUCTION,
-        JSON.stringify(BEAT_TIMELINE_JSON_SCHEMA),
+        params.beatSchemaVersion ?? BEAT_SCHEMA_VERSION,
+        params.model,
+        params.instruction ?? EXPLAIN_SYSTEM_INSTRUCTION,
+        params.timelineSchema ?? JSON.stringify(BEAT_TIMELINE_JSON_SCHEMA),
       ].join("\n"),
     )
     .digest("hex")
     .slice(0, 24);
+}
+
+export function computePromptVersion(model: string): string {
+  return computePromptVersionFor({ model });
 }
 
 export function computeExplanationCacheKey(params: {

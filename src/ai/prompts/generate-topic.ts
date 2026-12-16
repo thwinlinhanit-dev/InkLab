@@ -8,6 +8,7 @@ import {
   type Topic,
 } from "../../curriculum/schema.ts";
 import { validateConditionForLab } from "../../labs/condition-catalog.ts";
+import { LAB_MANIFESTS } from "../../labs/manifests.ts";
 import { generateStructuredJson } from "../llm.ts";
 
 const GeneratedTopicBundleSchema = z
@@ -39,7 +40,7 @@ const GeneratedTopicBundleSchema = z
     }
   });
 
-const GENERATED_TOPIC_JSON_SCHEMA: Record<string, unknown> = {
+export const GENERATED_TOPIC_JSON_SCHEMA: Record<string, unknown> = {
   type: "object",
   properties: {
     topic: {
@@ -95,6 +96,26 @@ const GENERATED_TOPIC_JSON_SCHEMA: Record<string, unknown> = {
             restitution: { type: "number" },
             m1: { type: "number" },
             m2: { type: "number" },
+            stockMolarity: { type: "number" },
+            stockVolumeMl: { type: "number" },
+            finalVolumeMl: { type: "number" },
+            solutionKind: { type: "string", enum: ["strong-acid", "strong-base"] },
+            phMolarity: { type: "number" },
+            analyteMolarity: { type: "number" },
+            analyteVolumeMl: { type: "number" },
+            titrantMolarity: { type: "number" },
+            titrantVolumeMl: { type: "number" },
+            lensType: { type: "string", enum: ["convex", "concave"] },
+            focalLengthCm: { type: "number" },
+            objectDistanceCm: { type: "number" },
+            objectHeightCm: { type: "number" },
+            screenDistanceCm: { type: "number" },
+            raysVisible: { type: "boolean" },
+            prior: { type: "number" },
+            sensitivity: { type: "number" },
+            falsePositive: { type: "number" },
+            samples: { type: "number" },
+            seed: { type: "number" },
           },
         },
         evidence: { type: "array", items: { type: "string" } },
@@ -195,42 +216,23 @@ export function deduplicateTopicIdentity(params: {
   return { id, slug };
 }
 
+const LAB_PROMPT_SECTIONS = LAB_MANIFESTS.map(
+  (manifest, index) => `${index + 1}. labId: "${manifest.id}" ${manifest.generatePrompt}`,
+).join("\n");
+
 export const GENERATE_TOPIC_SYSTEM_INSTRUCTION = `You design interactive STEM learning topics for InkLab.
 Given a user learning prompt, output ONLY valid JSON containing a single "topic" and an optional "prerequisiteEdge".
 
-Available Labs & Valid Condition Verbs (EVERY assessmentCondition and quickChecks[].expectedCondition MUST use only verbs listed for the chosen lab; join atoms with && or ||):
-1. labId: "python-trace" (subject: "python" or "cs"):
-   - initialLabConfig: { "code": "<4-8 line valid Python using assignment, lists, slicing, range(), for loops, if/else, append, print, functions>", "targetLine": number? }
-   - Condition verbs: "var_equals:name=val", "var_len:name=3", "aliased_same_heap:a,b", "distinct_heap:a,b", "stdout_contains:text", "line_gte:2", "step_gte:2", "var_exists:name", "frame_depth_gte:2".
-2. labId: "visual-math" (subject: "math"):
-   - initialLabConfig: { "mode": "circle-slice"|"linear-slope"|"unit-circle"|"calculus", slices?, radius?, slope?, intercept?, angleDeg?, curveA?, pointX?, rectangles? }
-   - Condition verbs: "mode_is:calculus", "slices_gte:24", "radius_gte:3", "slope_lte:-1", "slope_gte:2", "intercept_gte:2", "intercept_lte:4", "angle_between:120,165", "point_near:1.5,0.3", "rectangles_gte:24", "rectangles_lte:100", "tangent_slope_gte:2", "tangent_slope_lte:6", "curve_a_gte:1", "curve_a_lte:3", "integral_error_lte:0.5".
-3. labId: "physics-motion" (subject: "science"):
-   - initialLabConfig: { "mode": "projectile"|"pendulum"|"waves"|"collisions", speed?, angleDeg?, gravity?, lengthM?, releaseDeg?, freq1?, freq2?, phaseDeg?, restitution?, m1?, m2? }
-   - Condition verbs: "mode_is:collisions", "angle_near:45,5", "range_gte:70", "gravity_lte:3", "length_gte:2.5", "period_gte:3.1", "phase_near:180,15", "freq_match", "time_gt:0.5", "restitution_near:0.5,0.05", "restitution_gte:0.9", "restitution_lte:0.5", "collision_dim_is:2d", "kinetic_loss_gte:5", "kinetic_loss_lte:1", "kinetic_energy_conserved", "momentum_conserved", "mass_total_gte:6", "final_speed1_gte:1", "final_speed2_gte:1", "ke_after_gte:5", "elastic_collision", "inelastic_collision".
-4. labId: "electronics-circuit" (subject: "science" or "cs"):
-   - initialLabConfig: { "mode": "dc"|"logic", voltage?, r1?, r2?, r3?, topology?: "series"|"parallel"|"mixed", switchClosed?, gate?: "AND"|"OR"|"XOR"|"NAND"|"HALF_ADDER", inputA?, inputB? }
-   - Condition verbs: "mode_is:logic", "topology_is:parallel", "switch_closed", "led_on", "voltage_gte:9", "voltage_lte:12", "resistance_lte:15", "resistance_gte:10", "current_gte:0.3", "current_lte:2", "current_near:0.5,0.05", "gate_is:XOR", "input_a_is:1", "input_b_is:0", "output_is:1", "sum_is:1", "carry_is:1", "truth_table_complete", "truth_table_rows_gte:4".
-5. labId: "stats-data" (subject: "math"):
-   - initialLabConfig: { "mode": "normal"|"regression", mu?, sigma?, z?, points?: [{x,y}] }
-   - Condition verbs: "mode_is:regression", "mu_near:0,0.2", "mu_gte:2", "mu_lte:-1", "sigma_gte:2", "sigma_lte:0.8", "sigma_near:1,0.1", "z_gte:1", "z_lte:-1", "z_near:1.96,0.1", "left_tail_lte:0.1", "left_tail_gte:0.5", "right_tail_lte:0.1", "right_tail_gte:0.5", "between_gte:0.68", "point_count_gte:6", "point_count_lte:5", "r2_gte:0.9", "r2_lte:0.5", "slope_gte:1", "slope_lte:0", "intercept_near:1,0.5", "correlation_gte:0.8", "correlation_lte:0", "has_outlier".
-6. labId: "music-theory" (subject: "general" or "math" or "cs"):
-   - initialLabConfig: { "selectedNote": "C4", "selectedKey": "C" }
-   - Note: to make conditions like "interval_semitones:7" or "triad_quality:major" satisfiable, state the target in the assessment prompt so the learner plays that interval/triad (e.g., play a perfect fifth from C4). Good mastery conditions: "note_is:D4", "key_is:G", "note_octave_gte:5", "note_octave_lte:4", "triad_quality:major|minor", "triad_root_is:C", "interval_semitones:7", "interval_near:7,1", "progression_length_gte:4", "progression_length_lte:3", "progression_contains_degree:5", "progression_key_is:C", "has_notes".
-7. labId: "economics-sim" (subject: "general" or "cs" or "math"):
-   - initialLabConfig: { "mode": "supply-demand"|"game-theory", demandShift?, supplyShift?, rowConfessColConfess? ... colSilentColSilent? }
-   - Condition verbs: "mode_is:game-theory", "demand_shift_gte:2", "demand_shift_lte:-1", "supply_shift_gte:2", "supply_shift_lte:-1", "price_gte:25", "price_lte:15", "quantity_gte:60", "quantity_lte:40", "consumer_surplus_gte:50", "producer_surplus_gte:50", "total_surplus_gte:100", "nash_count_gte:1", "nash_count_is:2", "nash_cell_is:1,1", "row_best_response_is:0,1", "col_best_response_is:0,1", "row_defect_strictly_dominant", "col_defect_strictly_dominant".
-8. labId: "general-ink" (any open-ended reading, history, biology, or conceptual subject):
-   - initialLabConfig: { "reflection": "" }
-   - Condition verbs: "reflection_written", "reflection_gte:40", "annotations_gte:1".
+Available Labs & Valid Condition Verbs (EVERY assessmentCondition and quickChecks[].expectedCondition MUST use only verbs listed for the chosen lab; join atoms with &&, ||, or parentheses; && binds tighter than ||):
+${LAB_PROMPT_SECTIONS}
 
 Rules:
 - Use a unique kebab-case slug and dot-separated id (e.g. "custom.py.swap" / "custom-py-swap").
 - ageRange must have exactly 2 numbers, e.g. [13, 99].
 - Include 2 concise evidence bullets, 2 realistic misconceptions, and 1-2 quickChecks whose expectedCondition is achievable by interacting with the lab.
 - Include a "conceptualCheck" multiple-choice question (with 3-4 options) that tests understanding rather than slider copying.
+- Include a "predictionCheck" multiple-choice question when a single quick prediction makes sense before exploring.
 - If linking prerequisiteEdge, prerequisiteId MUST be one of the existingTopicIds provided (${"{existingTopicIds}"}) with strength "soft" so it never locks the user out immediately, and topicId must equal topic.id.`;
-
 export async function generateCustomTopic(params: {
   prompt: string;
   preferredLabId?: LabId;

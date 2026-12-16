@@ -3,6 +3,7 @@ import {
   EXPLANATION_CACHE_TTL_MS,
   computeExplanationCacheKey,
   computePromptVersion,
+  computePromptVersionFor,
   createExplanationCache,
   hashLabState,
   isCacheableExplainRequest,
@@ -60,6 +61,20 @@ describe("Explanation cache keys and scope", () => {
     expect(computePromptVersion("model-a")).toBe(computePromptVersion("model-a"));
     expect(computePromptVersion("model-a")).not.toBe(computePromptVersion("model-b"));
     expect(computePromptVersion("model-a")).toHaveLength(24);
+  });
+
+  it("changes the cache prompt version whenever the explain prompt or schema changes", () => {
+    const base = computePromptVersionFor({ model: "gemini-3-flash" });
+    expect(
+      computePromptVersionFor({ model: "gemini-3-flash", instruction: "changed instruction" }),
+    ).not.toBe(base);
+    expect(
+      computePromptVersionFor({ model: "gemini-3-flash", timelineSchema: "changed schema" }),
+    ).not.toBe(base);
+    expect(
+      computePromptVersionFor({ model: "gemini-3-flash", beatSchemaVersion: "beat schema v999" }),
+    ).not.toBe(base);
+    expect(computePromptVersionFor({ model: "gemini-3-flash" })).toBe(base);
   });
 
   it("caches only default-state sampleQuestion and misconception requests", () => {

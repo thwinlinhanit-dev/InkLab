@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useImperativeHandle, useState, type Ref } from "react";
 import { PenLine, RotateCcw } from "lucide-react";
 import type { Topic } from "../../curriculum/schema.ts";
+import { evaluateConditionExpression } from "../condition-expression.ts";
 import type { LabController, LabStateSnapshot } from "../registry.ts";
 
 export interface GeneralInkState {
@@ -21,20 +22,14 @@ export function createInitialGeneralInkState(cfg: Record<string, unknown>): Gene
  * still has a satisfiable, zero-cost Stage 1 check.
  */
 export function evaluateGeneralInkCondition(state: GeneralInkState, expectedCondition: string): boolean {
-  const trimmed = expectedCondition.trim();
-  if (!trimmed) return false;
-  if (trimmed.includes("&&")) {
-    return trimmed.split("&&").every((part) => evaluateGeneralInkCondition(state, part.trim()));
-  }
-  if (trimmed.includes("||")) {
-    return trimmed.split("||").some((part) => evaluateGeneralInkCondition(state, part.trim()));
-  }
-  const [kind, rawArg = ""] = trimmed.split(":");
-  const length = state.reflection.trim().length;
-  if (kind === "reflection_written") return length >= 20;
-  if (kind === "reflection_gte") return length >= Number(rawArg || 20);
-  if (kind === "annotations_gte") return state.annotations >= Number(rawArg || 1);
-  return false;
+  return evaluateConditionExpression(expectedCondition, (atom) => {
+    const [kind, rawArg = ""] = atom.trim().split(":");
+    const length = state.reflection.trim().length;
+    if (kind === "reflection_written") return length >= 20;
+    if (kind === "reflection_gte") return length >= Number(rawArg || 20);
+    if (kind === "annotations_gte") return state.annotations >= Number(rawArg || 1);
+    return false;
+  });
 }
 
 interface GeneralInkLabProps {

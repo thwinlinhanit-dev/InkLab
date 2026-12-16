@@ -45,3 +45,14 @@
 - Defer **Algorithms** (overlaps Python Trace) and treat **Linear Algebra** + **Genetics** as Wave 2 candidates.
 - Wave 1 recommendation: platform hardening + 3 non-overlapping labs (Chemistry Bench, Ray Optics Bench, Probability & Bayes Studio) + seed-topic backfill for the 4 orphan existing labs.
 - Research report's `tree_complete` condition should not be used unless a learner action makes it meaningful; prefer outcome conditions (posterior, observed rate, samples).
+
+## Implementation outcome (2026-12-16)
+The approved plan was executed end-to-end. Baseline findings above are superseded as follows:
+- Lab portfolio is now 11 labs: the 8 existing plus `chemistry-bench`, `ray-optics`, and `probability-bayes`; all 10 specialized labs have seed coverage, with `general-ink` remaining the fallback.
+- Condition parsing is unified in `src/labs/condition-expression.ts` and every lab evaluator migrated (including `visual-math` OR/parentheses and `python-trace` precedence).
+- Lab metadata is manifest-driven (`src/labs/manifests.ts`); registry, condition catalog, prompts, Marble defaults, Knowledge Tree labels, and Firestore rules allowlist are guarded by tests (`tests/labs/manifest-catalog.test.ts`, `tests/firestore.rules.test.ts`, `tests/curriculum/marble-adapter.test.ts`).
+- Prediction is a shared workspace gate (`src/components/PredictionGate.tsx`) used by Python Trace and the new seed topics; all new labs also accept direct `predictionUnlocked` gating.
+- Labs are lazy-loaded; build emits 11 separate lab chunks. Entry JS is 1,578.64 KB raw vs 2,287.2 KB baseline.
+- Seed curriculum is 22 topics / 15 edges / 0 cycles, authored with prediction + deterministic multiple-choice conceptual checks for all 11 new topics; every condition validates and target states are proven reachable (`tests/labs/seed-satisfiability.test.ts`).
+- No new runtime dependencies were added; SQL remains deferred, Wave 2 (linear algebra, genetics) gated.
+- Final verification: `tsc --noEmit` clean; 29 test files / 229 tests passing; production build succeeds.

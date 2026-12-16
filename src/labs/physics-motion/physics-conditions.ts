@@ -1,3 +1,5 @@
+import { evaluateConditionExpression } from "../condition-expression.ts";
+
 export type PhysicsLabMode = "projectile" | "pendulum" | "waves" | "collisions";
 
 export interface PhysicsLabState {
@@ -117,23 +119,9 @@ export function computeCollisionStats(state: PhysicsLabState) {
   };
 }
 
-export function evaluatePhysicsCondition(
-  state: PhysicsLabState,
-  expectedCondition: string,
-): boolean {
-  const trimmed = expectedCondition.trim();
+function evalSinglePhysicsCondition(state: PhysicsLabState, atom: string): boolean {
+  const trimmed = atom.trim();
   if (!trimmed) return false;
-  if (trimmed.includes("&&")) {
-    return trimmed
-      .split("&&")
-      .every((part) => evaluatePhysicsCondition(state, part.trim()));
-  }
-  if (trimmed.includes("||")) {
-    return trimmed
-      .split("||")
-      .some((part) => evaluatePhysicsCondition(state, part.trim()));
-  }
-
   const [kind, rawArg] = trimmed.split(":");
   const proj = computeProjectileStats(state.speed, state.angleDeg, state.gravity);
   const pend = computePendulumState(
@@ -191,4 +179,13 @@ export function evaluatePhysicsCondition(
   if (kind === "inelastic_collision") return col.e <= 0.5;
 
   return false;
+}
+
+export function evaluatePhysicsCondition(
+  state: PhysicsLabState,
+  expectedCondition: string,
+): boolean {
+  return evaluateConditionExpression(expectedCondition, (atom) =>
+    evalSinglePhysicsCondition(state, atom),
+  );
 }

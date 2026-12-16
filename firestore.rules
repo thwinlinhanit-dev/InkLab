@@ -135,7 +135,7 @@ service cloud.firestore {
         && data.topic.title is string && data.topic.title.size() >= 1 && data.topic.title.size() <= 200
         && data.topic.subject is string && data.topic.subject in ['python', 'math', 'science', 'cs', 'general']
         && data.topic.type is string && data.topic.type in ['conceptual', 'procedural', 'representational']
-        && data.topic.labId is string && data.topic.labId in ['python-trace', 'visual-math', 'physics-motion', 'electronics-circuit', 'stats-data', 'music-theory', 'economics-sim', 'general-ink']
+        && data.topic.labId is string && data.topic.labId in ['python-trace', 'visual-math', 'physics-motion', 'electronics-circuit', 'stats-data', 'music-theory', 'economics-sim', 'general-ink', 'chemistry-bench', 'ray-optics', 'probability-bayes']
         && data.topic.description is string && data.topic.description.size() <= 2000
         && data.topic.assessmentPrompt is string && data.topic.assessmentPrompt.size() <= 800
         && data.topic.assessmentCondition is string && data.topic.assessmentCondition.size() >= 1 && data.topic.assessmentCondition.size() <= 400

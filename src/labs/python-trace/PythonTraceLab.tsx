@@ -12,15 +12,22 @@ interface PythonTraceLabProps {
   onStateChange?: (snapshot: LabStateSnapshot) => void;
   /** Called when the learner clicks the in-lab "Why this line?" button. */
   onAskWhyLine?: (question: string) => void;
+  /** Set by the workspace shell once the shared prediction gate is answered. */
+  predictionUnlocked?: boolean;
 }
 
-export function PythonTraceLab({ topic, ref, onStateChange, onAskWhyLine }: PythonTraceLabProps) {
+export function PythonTraceLab({
+  topic,
+  ref,
+  onStateChange,
+  onAskWhyLine,
+  predictionUnlocked = true,
+}: PythonTraceLabProps) {
   const initialCode =
     typeof topic.initialLabConfig?.code === "string"
       ? topic.initialLabConfig.code
       : `a = [1, 2]\nb = a\nb.append(3)\nprint(a)`;
-  const predictionCheck = topic.predictionCheck;
-  const predictionRequired = Boolean(predictionCheck);
+  const predictionAnswered = predictionUnlocked;
 
   const [code, setCode] = useState(initialCode);
   const [steps, setSteps] = useState<TraceStep[]>([]);
@@ -28,8 +35,6 @@ export function PythonTraceLab({ topic, ref, onStateChange, onAskWhyLine }: Pyth
   const [isRunning, setIsRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastAction, setLastAction] = useState<string>("loaded_topic");
-  const [predictionAnswer, setPredictionAnswer] = useState<number | null>(null);
-  const predictionAnswered = !predictionRequired || predictionAnswer !== null;
   const workerRef = useRef<Worker | null>(null);
   const workerBootRef = useRef<Promise<void> | null>(null);
   const reqIdRef = useRef(0);
@@ -182,9 +187,8 @@ export function PythonTraceLab({ topic, ref, onStateChange, onAskWhyLine }: Pyth
     setSteps([]);
     setStepIdx(0);
     setError(null);
-    setPredictionAnswer(null);
     setLastAction("loaded_topic");
-    if (!predictionRequired) {
+    if (predictionAnswered) {
       void runTrace(initialCode, 1);
     }
     return () => {
@@ -192,14 +196,7 @@ export function PythonTraceLab({ topic, ref, onStateChange, onAskWhyLine }: Pyth
       workerRef.current = null;
       workerBootRef.current = null;
     };
-  }, [topic.id, initialCode, predictionRequired, runTrace]);
-
-  const answerPrediction = (index: number) => {
-    if (predictionAnswer !== null) return;
-    setPredictionAnswer(index);
-    setLastAction(`prediction:${index === predictionCheck?.correctIndex ? "correct" : "check"}`);
-    void runTrace(code, 1);
-  };
+  }, [topic.id, initialCode, predictionAnswered, runTrace]);
 
   const currentStep = steps[stepIdx];
 
@@ -297,61 +294,6 @@ export function PythonTraceLab({ topic, ref, onStateChange, onAskWhyLine }: Pyth
 
   return (
     <div className="flex flex-col gap-4 w-full">
-      {/* Predict Before Running Gate */}
-      {predictionCheck ? (
-        <div className="border border-violet-200 rounded-xl bg-violet-50/70 p-4 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs font-semibold text-violet-950">
-              Predict Before Running
-            </div>
-            {predictionAnswer !== null ? (
-              <span
-                className={`text-xs font-semibold ${
-                  predictionAnswer === predictionCheck.correctIndex
-                    ? "text-emerald-700"
-                    : "text-amber-800"
-                }`}
-              >
-                {predictionAnswer === predictionCheck.correctIndex
-                  ? "Prediction confirmed - trace unlocked"
-                  : "Prediction recorded - inspect the trace to see why"}
-              </span>
-            ) : (
-              <span className="text-[11px] text-violet-700">
-                Pick an answer to unlock Run &amp; Trace and stepping
-              </span>
-            )}
-          </div>
-          <p className="text-sm text-slate-800">{predictionCheck.question}</p>
-          <div className="flex flex-wrap gap-2">
-            {predictionCheck.options.map((option, idx) => {
-              const answered = predictionAnswer !== null;
-              const isPicked = predictionAnswer === idx;
-              const isCorrect = idx === predictionCheck.correctIndex;
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  disabled={answered}
-                  onClick={() => answerPrediction(idx)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors text-left ${
-                    answered && isCorrect
-                      ? "border-emerald-300 bg-emerald-50 text-emerald-900"
-                      : answered && isPicked
-                        ? "border-amber-300 bg-amber-50 text-amber-900"
-                        : "border-violet-200 bg-white text-slate-800 hover:border-violet-400 disabled:opacity-70"
-                  }`}
-                >
-                  {option}
-                </button>
-              );
-            })}
-          </div>
-          {predictionAnswer !== null && predictionCheck.explanation ? (
-            <p className="text-xs text-violet-900/80">{predictionCheck.explanation}</p>
-          ) : null}
-        </div>
-      ) : null}
       {/* Code Editor + Line Stepper */}
       <div className="border border-slate-200 rounded-xl bg-white overflow-hidden shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-100 bg-slate-50/70">
@@ -404,9 +346,8 @@ export function PythonTraceLab({ topic, ref, onStateChange, onAskWhyLine }: Pyth
               type="button"
               onClick={() => {
                 setCode(initialCode);
-                setPredictionAnswer(null);
                 setLastAction("reset_code");
-                if (!predictionRequired) void runTrace(initialCode, 1);
+                if (predictionAnswered) void runTrace(initialCode, 1);
               }}
               className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50"
               title="Reset starter snippet"
@@ -452,7 +393,7 @@ export function PythonTraceLab({ topic, ref, onStateChange, onAskWhyLine }: Pyth
               onClick={() => {
                 setCode(preset.code);
                 setLastAction(`preset:${preset.label}`);
-                if (predictionRequired && predictionAnswer === null) return;
+                if (!predictionAnswered) return;
                 void runTrace(preset.code, 1);
               }}
               className="px-2.5 py-1 text-[11px] font-medium rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 whitespace-nowrap"

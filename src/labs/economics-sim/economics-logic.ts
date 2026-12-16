@@ -1,3 +1,5 @@
+import { evaluateConditionExpression } from "../condition-expression.ts";
+
 export type EconomicsMode = "supply-demand" | "game-theory";
 
 export interface EconomicsLabState {
@@ -143,15 +145,9 @@ export function createInitialEconomicsState(cfg: Record<string, unknown>): Econo
   };
 }
 
-export function evaluateEconomicsCondition(state: EconomicsLabState, expectedCondition: string): boolean {
-  const trimmed = expectedCondition.trim();
+function evalSingleEconomicsCondition(state: EconomicsLabState, atom: string): boolean {
+  const trimmed = atom.trim();
   if (!trimmed) return false;
-  if (trimmed.includes("&&")) {
-    return trimmed.split("&&").every((part) => evaluateEconomicsCondition(state, part.trim()));
-  }
-  if (trimmed.includes("||")) {
-    return trimmed.split("||").some((part) => evaluateEconomicsCondition(state, part.trim()));
-  }
   const [kind, rawArg = ""] = trimmed.split(":");
   const sd = computeSupplyDemand(state.demandShift, state.supplyShift);
   const gt = computeGameTheory(state);
@@ -196,4 +192,10 @@ export function evaluateEconomicsCondition(state: EconomicsLabState, expectedCon
     );
   }
   return false;
+}
+
+export function evaluateEconomicsCondition(state: EconomicsLabState, expectedCondition: string): boolean {
+  return evaluateConditionExpression(expectedCondition, (atom) =>
+    evalSingleEconomicsCondition(state, atom),
+  );
 }

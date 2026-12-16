@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { validateConditionForLab } from "../labs/condition-catalog.ts";
+import { getLabManifest } from "../labs/manifests.ts";
 import { CurriculumBundleSchema, type CurriculumBundle } from "./importer.ts";
 import {
   validateDagNoCycles,
@@ -103,15 +104,37 @@ export function mapMarbleSubjectToLab(
 
   if (!subject) return "general-ink";
 
-  if (/^(mathematics|math|maths)\b/.test(subject)) return "visual-math";
+  if (/^(mathematics|math|maths)\b/.test(subject)) {
+    const haystack = `${domain} ${title}`;
+    if (/(probability|bayes|bayesian|conditional probability|false positive|base rate)/.test(haystack)) {
+      return "probability-bayes";
+    }
+    return "visual-math";
+  }
   if (/^(computing|computer science|computer|programming|coding|informatics|cs)\b/.test(subject)) {
     return "python-trace";
   }
-  if (/^(physics|physical science)\b/.test(subject)) return "physics-motion";
+  if (/^(physics|physical science)\b/.test(subject)) {
+    const haystack = `${domain} ${title}`;
+    if (/(optics|lens|light|refraction|reflection|focal|ray)/.test(haystack)) return "ray-optics";
+    if (/(circuit|electric|current|resistance|ohm|voltage|logic gate)/.test(haystack)) {
+      return "electronics-circuit";
+    }
+    return "physics-motion";
+  }
   if (/^science\b/.test(subject) || /^general science\b/.test(subject)) {
     const haystack = `${domain} ${title}`;
+    if (/(chemistry|molarity|dilution|titration|\bph\b|acid|base|solution)/.test(haystack)) {
+      return "chemistry-bench";
+    }
+    if (/(optics|lens|light|refraction|reflection|focal|ray)/.test(haystack)) return "ray-optics";
     if (
-      /(physics|force|motion|energy|wave|sound|light|electric|magnet|gravity|speed|velocity|friction|pendulum|circuit|projectile|collision)/.test(
+      /(circuit|electric|current|resistance|ohm|voltage|logic gate|digital logic)/.test(haystack)
+    ) {
+      return "electronics-circuit";
+    }
+    if (
+      /(physics|force|motion|energy|wave|sound|magnet|gravity|speed|velocity|friction|pendulum|projectile|collision)/.test(
         haystack,
       )
     ) {
@@ -151,198 +174,13 @@ export function getMarbleLabDefaults(labId: LabId): {
   assessmentCondition: string;
   quickChecks: QuickCheck[];
 } {
-  switch (labId) {
-    case "visual-math":
-      return {
-        initialLabConfig: {
-          mode: "circle-slice",
-          slices: 8,
-          radius: 3,
-          slope: 1,
-          intercept: 0,
-          angleDeg: 45,
-          curveA: 1,
-          pointX: 1,
-          rectangles: 8,
-        },
-        assessmentCondition: "slices_gte:32",
-        quickChecks: [
-          {
-            id: "marble_slices_16",
-            prompt: "Increase the circle slices to at least 16 and watch the unrolled wedges straighten.",
-            expectedCondition: "slices_gte:16",
-            hint: "Drag the slice-count slider toward the right.",
-          },
-          {
-            id: "marble_slices_32",
-            prompt: "Raise the circle slice count to 32 so the approximation approaches a rectangle.",
-            expectedCondition: "slices_gte:32",
-            hint: "Increase the slice count until the rough edges nearly disappear.",
-          },
-        ],
-      };
-    case "physics-motion":
-      return {
-        initialLabConfig: {
-          mode: "projectile",
-          speed: 25,
-          angleDeg: 30,
-          gravity: 9.8,
-          lengthM: 1.5,
-          releaseDeg: 35,
-          freq1: 1,
-          freq2: 1,
-          phaseDeg: 0,
-          simTime: 0.5,
-        },
-        assessmentCondition: "angle_near:45,4&&range_gte:50",
-        quickChecks: [
-          {
-            id: "marble_launch_angle",
-            prompt: "Set the launch angle near 45 degrees to maximize projectile range.",
-            expectedCondition: "angle_near:45,4",
-            hint: "Adjust the launch angle until the arc's landing point is furthest away.",
-          },
-          {
-            id: "marble_range_50",
-            prompt: "Tune the projectile so its range reaches at least 50 meters.",
-            expectedCondition: "range_gte:50",
-            hint: "Balance launch speed and angle.",
-          },
-        ],
-      };
-    case "electronics-circuit":
-      return {
-        initialLabConfig: {
-          mode: "dc",
-          voltage: 9,
-          r1: 10,
-          r2: 20,
-          r3: 30,
-          topology: "series",
-          switchClosed: true,
-          gate: "AND",
-          inputA: true,
-          inputB: true,
-        },
-        assessmentCondition: "mode_is:dc&&current_gte:0.2",
-        quickChecks: [
-          {
-            id: "marble_dc_mode",
-            prompt: "Switch the circuit lab to DC series/parallel mode.",
-            expectedCondition: "mode_is:dc",
-            hint: "Choose the DC circuit mode tab.",
-          },
-          {
-            id: "marble_current_02",
-            prompt: "Adjust the voltage or resistances until the current is at least 0.2 A.",
-            expectedCondition: "current_gte:0.2",
-            hint: "Use Ohm's law: increase voltage or lower resistance.",
-          },
-        ],
-      };
-    case "stats-data":
-      return {
-        initialLabConfig: { mode: "normal", mu: 0, sigma: 1, z: 1 },
-        assessmentCondition: "z_gte:1.96&&right_tail_lte:0.05",
-        quickChecks: [
-          {
-            id: "marble_normal_mode",
-            prompt: "Open the normal distribution view in the Statistics & Data lab.",
-            expectedCondition: "mode_is:normal",
-            hint: "Switch to the normal distribution mode.",
-          },
-          {
-            id: "marble_z_196",
-            prompt: "Move the z-score to about 1.96 standard deviations.",
-            expectedCondition: "z_gte:1.96",
-            hint: "Drag the z-score slider right until it reaches the 95% critical value.",
-          },
-        ],
-      };
-    case "music-theory":
-      return {
-        initialLabConfig: { selectedNote: "C4", selectedKey: "C" },
-        assessmentCondition: "interval_semitones:7",
-        quickChecks: [
-          {
-            id: "marble_key_c",
-            prompt: "Select C major as the active key on the Circle of Fifths.",
-            expectedCondition: "key_is:C",
-            hint: "Click the C major key on the Circle of Fifths wheel.",
-          },
-          {
-            id: "marble_perfect_fifth",
-            prompt: "Play an interval of 7 semitones (a perfect fifth).",
-            expectedCondition: "interval_semitones:7",
-            hint: "Select a root note and then play the interval seven semitones above it.",
-          },
-        ],
-      };
-    case "economics-sim":
-      return {
-        initialLabConfig: { mode: "supply-demand", demandShift: 0, supplyShift: 0 },
-        assessmentCondition: "mode_is:supply-demand&&price_gte:26",
-        quickChecks: [
-          {
-            id: "marble_econ_mode",
-            prompt: "Open the supply-and-demand market simulator.",
-            expectedCondition: "mode_is:supply-demand",
-            hint: "Choose the supply & demand mode.",
-          },
-          {
-            id: "marble_price_26",
-            prompt: "Shift demand or supply until the equilibrium price is at least 26.",
-            expectedCondition: "price_gte:26",
-            hint: "Try shifting demand to the right.",
-          },
-        ],
-      };
-    case "general-ink":
-      return {
-        initialLabConfig: { reflection: "" },
-        assessmentCondition: "reflection_written",
-        quickChecks: [
-          {
-            id: "marble_reflection_20",
-            prompt: "Write at least 20 characters explaining the idea in your own words.",
-            expectedCondition: "reflection_gte:20",
-            hint: "Start with a sentence that describes what the idea means.",
-          },
-          {
-            id: "marble_reflection_80",
-            prompt: "Expand your reflection to 80+ characters with an example.",
-            expectedCondition: "reflection_gte:80",
-            hint: "Add a concrete example from everyday life.",
-          },
-        ],
-      };
-    case "python-trace":
-    default:
-      return {
-        initialLabConfig: {
-          code: "x = 1\nx = x + 1\nprint(x)",
-          targetLine: 3,
-        },
-        assessmentCondition: "var_equals:x=2&&stdout_contains:2",
-        quickChecks: [
-          {
-            id: "marble_python_rebind",
-            prompt: "Step through the code until x is rebound to 2.",
-            expectedCondition: "var_equals:x=2",
-            hint: "Step forward past the line x = x + 1.",
-          },
-          {
-            id: "marble_python_stdout",
-            prompt: "Run to the print line and confirm stdout contains 2.",
-            expectedCondition: "stdout_contains:2",
-            hint: "Step to the final print line.",
-          },
-        ],
-      };
-  }
+  const manifest = getLabManifest(labId);
+  return {
+    initialLabConfig: { ...manifest.defaultConfig },
+    assessmentCondition: manifest.defaultAssessmentCondition,
+    quickChecks: manifest.defaultQuickChecks.map((check) => ({ ...check })),
+  };
 }
-
 function resolveAgeRange(raw: Record<string, unknown>): [number, number] {
   let start = typeof raw.ageRangeStart === "number" ? raw.ageRangeStart : undefined;
   let end = typeof raw.ageRangeEnd === "number" ? raw.ageRangeEnd : undefined;

@@ -1,7 +1,7 @@
 # InkLab Lab Expansion Plan
 
 **Date:** 16 December 2026  
-**Status:** Proposed — awaiting approval; no implementation started  
+**Status:** Implemented — approved and Wave 1 (M0–M4) landed + verified 16 December 2026 (see §13)  
 **Scope:** Expand InkLab from 8 to 11 deterministic labs, harden the lab platform so future labs are cheaper and safer, and make existing labs discoverable in the default curriculum.  
 **Inputs:** `roadmap_spec.md`, `security_spec.md`, the current codebase, the research report at `docs/research/2026-12-16-lab-expansion-research.md`, and primary-source verification performed 16 December 2026. Research citations are in §12.  
 **Verification baseline (run 16 Dec 2026):** `npx tsc --noEmit` clean; `npx vitest run` = 22 files / 184 tests passed; built main JS chunk = 2,287.2 KB raw. Workspace is not a git repository.
@@ -368,3 +368,30 @@ Baseline: 22 test files / 184 tests pass; `tsc` clean; main bundle 2,287.2 KB ra
 - [R9] Nand2Tetris: https://www.nand2tetris.org/
 - [R10] sql.js npm metadata (`1.17.0`, MIT, unpackedSize 31,669,184): https://registry.npmjs.org/sql.js/latest
 - [R11] Research report references for active learning, prediction, cognitive load, and competitive teardown: `docs/research/2026-12-16-lab-expansion-research.md` §10 (66 sources).
+
+---
+
+## 13. Implementation outcome (16 December 2026)
+
+The user approved the recommended decisions ("ok proceed it with the best decision"): 3-lab Wave 1, 4-topic backfill, platform hardening, SQL deferred, self-learner audience. M0–M4 are complete.
+
+### Delivered
+- **Platform (M0):** shared condition parser `src/labs/condition-expression.ts` used by all 11 labs; manifest single source of truth `src/labs/manifests.ts`; `React.lazy` + `Suspense` lab loading in `LearnWorkspacePage`; shared `PredictionGate` + `LabControls` (`NumericSlider`/stepper, `ToggleGroup`); prompt-coverage and cache prompt-version guards.
+- **Backfill & navigation (M1):** seed topics for `electronics-circuit`, `stats-data`, `music-theory`, `economics-sim`; subject tabs renamed; manifest-derived labels; builder copy; Marble mappings; `firestore.rules` allowlist + `security_spec.md` updated to all 11 `LAB_IDS`.
+- **New labs (M2–M4):**
+  - `chemistry-bench` — ideal dilution, strong acid/base pH, strong/strong titration; accessible beaker/pH-scale/titration-curve views with text tables and assumptions note; 3 seed topics.
+  - `ray-optics` — paraxial thin lens, real/virtual images, magnification, infinity edge case, ±0.5 cm screen focus; ray diagram + table; 2 seed topics.
+  - `probability-bayes` — Bayes tree, 10×10 frequency grid, confusion matrix, deterministic seeded `mulberry32` simulation; 2 seed topics.
+- **Seed DAG:** 22 topics / 15 dependency edges / 0 cycles; all 10 specialized labs covered; `general-ink` has no seed topic; every assessment and quick-check condition validates, and target states for all 11 new/backfilled topics are proven reachable in `tests/labs/seed-satisfiability.test.ts`.
+
+### Verification results
+- `npx tsc --noEmit` — clean.
+- `npx vitest run` — **29 test files / 229 tests passed** (baseline: 22 / 184).
+- `npm run build` — succeeds with separate lazy chunks for all 11 labs:
+  - Entry JS `dist/assets/index-B-mb5Hfz.js` **1,578.64 KB raw** (gzip 429.50 KB) vs baseline 2,287.2 KB raw.
+  - ChemistryBenchLab 26.37 KB, RayOpticsLab 18.62 KB, ProbabilityBayesLab 30.92 KB raw.
+- No new runtime dependencies added (`package.json` unchanged); SQL stays deferred; Wave 2 (Linear Algebra Transform Lab, Genetics & Pedigree Lab) remains gated on usage/content review.
+
+### Notes / deviations
+- Interactive labs were verified via deterministic logic tests, source accessibility review, typecheck, tests, and production build; live manual browser keyboard/screen-reader acceptance remains a release-checklist step for a browser session.
+- `.npm-cache/` was accidentally tracked in the baseline commit; it is now ignored in `.gitignore`.

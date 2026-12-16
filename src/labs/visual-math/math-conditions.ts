@@ -1,3 +1,5 @@
+import { evaluateConditionExpression } from "../condition-expression.ts";
+
 export type VisualMathMode = "circle-slice" | "linear-slope" | "unit-circle" | "calculus";
 
 export interface VisualMathState {
@@ -105,8 +107,5 @@ function evalSingleMathCondition(state: VisualMathState, cond: string): boolean 
 }
 
 export function evaluateMathCondition(state: VisualMathState, condition: string): boolean {
-  if (!condition.trim()) return false;
-  return condition
-    .split("&&")
-    .every((part) => evalSingleMathCondition(state, part.trim()));
+  return evaluateConditionExpression(condition, (atom) => evalSingleMathCondition(state, atom));
 }

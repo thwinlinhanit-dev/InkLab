@@ -1,6 +1,7 @@
 import type { Topic } from "../../curriculum/schema.ts";
 import { BeatTimelineSchema, type BeatTimeline } from "../../engine/beat-schema.ts";
 import type { LabStateSnapshot } from "../../labs/registry.ts";
+import { LAB_MANIFESTS } from "../../labs/manifests.ts";
 import { generateStructuredJson } from "../llm.ts";
 
 const COORD = { type: "number", minimum: 0, maximum: 1000 };
@@ -114,6 +115,26 @@ export const BEAT_TIMELINE_JSON_SCHEMA: Record<string, unknown> = {
                   degrees: { type: "array", items: { type: "number" } },
                   reflection: { type: "string" },
                   code: { type: "string" },
+                  stockMolarity: { type: "number" },
+                  stockVolumeMl: { type: "number" },
+                  finalVolumeMl: { type: "number" },
+                  solutionKind: { type: "string" },
+                  phMolarity: { type: "number" },
+                  analyteMolarity: { type: "number" },
+                  analyteVolumeMl: { type: "number" },
+                  titrantMolarity: { type: "number" },
+                  titrantVolumeMl: { type: "number" },
+                  lensType: { type: "string" },
+                  focalLengthCm: { type: "number" },
+                  objectDistanceCm: { type: "number" },
+                  objectHeightCm: { type: "number" },
+                  screenDistanceCm: { type: "number" },
+                  raysVisible: { type: "boolean" },
+                  prior: { type: "number" },
+                  sensitivity: { type: "number" },
+                  falsePositive: { type: "number" },
+                  samples: { type: "number" },
+                  seed: { type: "number" },
                 },
               },
             },
@@ -135,6 +156,8 @@ export const BEAT_TIMELINE_JSON_SCHEMA: Record<string, unknown> = {
   required: ["lessonTitle", "beats"],
 };
 
+const LAB_COMMAND_GUIDE = LAB_MANIFESTS.map((manifest) => `  - ${manifest.commandGuide}`).join("\n");
+
 export const EXPLAIN_SYSTEM_INSTRUCTION = `You are InkLab's visual STEM tutor. Generate a concise 3-to-5 beat BeatTimeline JSON response synchronized with animated ink diagrams on a 1000x600 virtual canvas.
 
 Rules:
@@ -155,14 +178,7 @@ Rules:
   - Never emit background_image: the learner may already have uploaded their own backdrop image that fills the 1000x600 canvas, and your arrows/highlights/circles are drawn directly over it in the same normalized 1000x600 coordinates.
 - Omit optional keys entirely when unused. Never emit null for labCommand, pauseForLearner, wordTimings, audioBase64, or audioMimeType.
 - Optional "pauseForLearner" with prompt and expectedCondition (only use condition verbs supported by the active lab), and optional "labCommand" to drive the active lab:
-  - python-trace: "step_to_line" {line}, "run_trace" {}, "restore_snapshot" {snapshot}.
-  - visual-math: "set_slices" {slices}, "set_slope" {slope}, "set_intercept" {intercept}, "set_angle" {angleDeg}, "set_function" {curveA?}, "set_point" {pointX}, "set_rectangles" {rectangles}, "set_mode" {mode}.
-  - physics-motion: "set_angle" {angleDeg}, "set_speed" {speed}, "set_gravity" {gravity}, "set_length" {lengthM}, "set_phase" {phaseDeg}, "set_masses" {m1, m2} or "set_restitution" {restitution}, "set_mode" {mode}.
-  - electronics-circuit: "set_mode" {mode}, "set_voltage" {voltage}, "set_r1"|"set_r2"|"set_r3" {ohms}, "set_topology" {topology}, "toggle_switch" {}, "set_gate" {gate}, "set_input_a"|"set_input_b" {value}.
-  - stats-data: "set_mode" {mode}, "set_mu" {mu}, "set_sigma" {sigma}, "set_z" {z}, "add_outlier" {}, "reset_points" {}.
-  - music-theory: "select_note" {note}, "select_key" {key}, "play_interval" {root?, semitones?}, "play_triad" {root?, quality?}, "play_progression" {key?, degrees}.
-  - economics-sim: "set_mode" {mode}, "set_demand_shift" {shift}, "set_supply_shift" {shift}.
-  - general-ink: "set_reflection" {reflection}.
+${LAB_COMMAND_GUIDE}
 - Address known misconceptions directly and ground your explanation in the learner's live lab state. If the learner asks about a specific source line, reference that exact line text and the locals/heap summary provided.`;
 
 export async function generateExplainBeats(params: {

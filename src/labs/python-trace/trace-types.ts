@@ -1,3 +1,5 @@
+import { evaluateConditionExpression } from "../condition-expression.ts";
+
 export interface HeapObject {
   id: string;
   type: string;
@@ -118,36 +120,8 @@ function evalSinglePythonCondition(step: TraceStep | undefined, cond: string): b
   return false;
 }
 
-function stripWrappingParens(value: string): string {
-  let result = value.trim();
-  while (result.startsWith("(") && result.endsWith(")")) {
-    let depth = 0;
-    let wrapsWholeExpression = true;
-    for (let i = 0; i < result.length; i += 1) {
-      if (result[i] === "(") depth += 1;
-      else if (result[i] === ")") depth -= 1;
-      if (depth === 0 && i < result.length - 1) {
-        wrapsWholeExpression = false;
-        break;
-      }
-    }
-    if (!wrapsWholeExpression || depth !== 0) break;
-    result = result.slice(1, -1).trim();
-  }
-  return result;
-}
-
 export function evaluatePythonCondition(step: TraceStep | undefined, condition: string): boolean {
-  if (!condition.trim()) return false;
-  // OR has lower precedence than AND: "(a&&b)||c" => (a && b) || c
-  const orParts = condition.split("||");
-  return orParts.some((orPart) => {
-    const normalizedOrPart = stripWrappingParens(orPart);
-    const andParts = normalizedOrPart
-      .split("&&")
-      .map((part) => stripWrappingParens(part))
-      .filter(Boolean);
-    if (andParts.length === 0) return false;
-    return andParts.every((part) => evalSinglePythonCondition(step, part));
-  });
+  return evaluateConditionExpression(condition, (atom) =>
+    evalSinglePythonCondition(step, atom),
+  );
 }

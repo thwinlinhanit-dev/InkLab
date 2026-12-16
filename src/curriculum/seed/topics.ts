@@ -460,6 +460,733 @@ const RAW_TOPICS: Topic[] = [
       },
     ],
   },
+  {
+    id: "chem.solutions.dilution",
+    slug: "dilution-molarity",
+    title: "Dilution & Molarity (C1V1 = C2V2)",
+    subject: "science",
+    type: "procedural",
+    ageRange: [13, 99],
+    description:
+      "Dilute 2.00 M stock from 25.0 mL to 500.0 mL and watch the concentration drop by 20× while the moles of solute stay constant.",
+    labId: "chemistry-bench",
+    initialLabConfig: {
+      mode: "dilution",
+      stockMolarity: 2,
+      stockVolumeMl: 25,
+      finalVolumeMl: 25,
+      solutionKind: "strong-acid",
+    },
+    evidence: [
+      "Increase final volume to 500.0 mL so the dilution factor reaches 20× and the diluted concentration is 0.100 M.",
+      "Explain why adding solvent changes concentration without changing the moles of solute.",
+    ],
+    misconceptions: [
+      "Thinking moles of solute increase when solvent is added.",
+      "Multiplying concentration by the dilution factor instead of dividing by it.",
+    ],
+    assessmentPrompt:
+      "Dilute 2.00 M stock from 25.0 mL to 500.0 mL and verify the new concentration is near 0.100 M (dilution factor at least 19).",
+    assessmentCondition: "mode_is:dilution&&molarity_near:0.100,0.003&&dilution_factor_gte:19",
+    sampleQuestion: "Why does diluting 25 mL to 500 mL drop the concentration by a factor of 20?",
+    quickChecks: [
+      {
+        id: "dilute_to_500",
+        prompt: "Set the final volume V2 to 500.0 mL.",
+        expectedCondition: "dilution_factor_gte:19",
+        hint: "V2/V1 = 500.0/25.0 = 20.",
+      },
+      {
+        id: "diluted_molarity",
+        prompt: "Reach a diluted concentration near 0.100 M.",
+        expectedCondition: "molarity_near:0.100,0.003",
+        hint: "C2 = C1 × V1 / V2 = 2.00 × 25.0 / 500.0.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "You dilute 25.0 mL of 2.00 M stock to a total volume of 500.0 mL. What is the new concentration?",
+      options: ["0.100 M", "0.200 M", "2.00 M", "40.0 M"],
+      correctIndex: 0,
+      explanation:
+        "Moles stay constant (50.0 mmol), so C2 = 50.0 mmol / 500.0 mL = 0.100 M; volume increases 20× so concentration drops 20×.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Which statement best explains why C2 = C1V1 / V2 during ideal dilution?",
+      options: [
+        "The number of moles of solute is conserved while total volume changes.",
+        "Adding solvent increases the number of solute particles proportionally.",
+        "The molar mass of the solute decreases as volume increases.",
+        "Dilution raises the temperature so molecules move faster.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Only solvent is added, so moles n = C1V1 = C2V2 remain constant while V2 changes.",
+    },
+  },
+  {
+    id: "chem.acids.strong_ph",
+    slug: "strong-acid-ph",
+    title: "Strong Acid pH & the Logarithmic Scale",
+    subject: "science",
+    type: "conceptual",
+    ageRange: [13, 99],
+    description:
+      "Use the ideal strong-acid pH bench to see how a tenfold dilution shifts pH by one unit on the logarithmic scale.",
+    labId: "chemistry-bench",
+    initialLabConfig: {
+      mode: "ph",
+      solutionKind: "strong-acid",
+      phMolarity: 0.1,
+    },
+    evidence: [
+      "Set the strong acid concentration to 0.010 M and verify pH is near 2.00.",
+      "Explain why a tenfold decrease in [H+] raises pH by exactly 1.00 unit.",
+    ],
+    misconceptions: [
+      "Thinking strong acids always have pH 0 or 1 regardless of concentration.",
+      "Confusing the logarithmic pH scale with a linear concentration scale.",
+    ],
+    assessmentPrompt:
+      "Choose the strong-acid bench with concentration 0.010 M and check that pH is near 2.00.",
+    assessmentCondition: "mode_is:ph&&solution_kind_is:strong-acid&&ph_near:2.00,0.05",
+    sampleQuestion: "Why is the pH of 0.010 M strong acid equal to 2.00 rather than 1.00?",
+    quickChecks: [
+      {
+        id: "choose_acid_kind",
+        prompt: "Choose strong acid as the solution kind.",
+        expectedCondition: "solution_kind_is:strong-acid",
+        hint: "Use the Solution kind toggle in pH mode.",
+      },
+      {
+        id: "set_0010_m",
+        prompt: "Set the concentration to 0.010 M and check pH ≈ 2.00.",
+        expectedCondition: "ph_near:2.00,0.05",
+        hint: "pH = −log10(0.010) = 2.00.",
+      },
+    ],
+    predictionCheck: {
+      question: "A 0.010 M strong monoprotic acid solution at 25 °C has a pH closest to:",
+      options: ["1.00", "2.00", "7.00", "12.00"],
+      correctIndex: 1,
+      explanation:
+        "A strong acid fully dissociates, so [H+] = 0.010 M and pH = −log10(0.010) = 2.00.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question:
+        "For a strong monoprotic acid at 25 °C, how does changing concentration from 0.10 M to 0.010 M change pH?",
+      options: [
+        "pH increases by 1, from 1.00 to 2.00.",
+        "pH decreases by 1, from 2.00 to 1.00.",
+        "pH stays the same because strong acids fully dissociate.",
+        "pH increases by 10, from 1.00 to 11.00.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "A tenfold dilution lowers [H+] by a factor of 10, so pH increases by log10(10) = 1.",
+    },
+  },
+  {
+    id: "chem.acids.titration",
+    slug: "strong-base-titration",
+    title: "Strong Acid–Strong Base Titration Curve",
+    subject: "science",
+    type: "procedural",
+    ageRange: [14, 99],
+    description:
+      "Titrate 25.0 mL of 0.100 M strong acid with 0.100 M strong base and find the exact equivalence point at 25.00 mL on the pH curve.",
+    labId: "chemistry-bench",
+    initialLabConfig: {
+      mode: "titration",
+      analyteMolarity: 0.1,
+      analyteVolumeMl: 25,
+      titrantMolarity: 0.1,
+      titrantVolumeMl: 0,
+    },
+    evidence: [
+      "Add base with 0.01 mL precision until the equivalence point at 25.00 mL, where pH is 7.00.",
+      "Explain why the pH changes slowly far from equivalence and steeply near equivalence.",
+    ],
+    misconceptions: [
+      "Thinking the equivalence point means equal volumes rather than equal moles.",
+      "Believing pH stays neutral the whole time because both reactants are strong.",
+    ],
+    assessmentPrompt:
+      "Add strong base to the 25.0 mL 0.100 M acid analyte until equivalence is reached and pH is near 7.00.",
+    assessmentCondition: "mode_is:titration&&equivalence_reached&&ph_near:7.00,0.20",
+    sampleQuestion: "Why does the titration curve jump steeply around 25.00 mL?",
+    quickChecks: [
+      {
+        id: "half_equivalent",
+        prompt: "Add base to about 12.5 mL and observe the still-acidic pH near 1.48.",
+        expectedCondition: "mode_is:titration&&ph_lte:2",
+        hint: "At 12.5 mL the acid is only half-neutralized; excess H+ remains.",
+      },
+      {
+        id: "reach_equivalence",
+        prompt: "Find the equivalence volume where pH is 7.00.",
+        expectedCondition: "equivalence_reached&&ph_near:7.00,0.20",
+        hint: "Veq = Ca·Va / Cb = (0.100 × 25.0) / 0.100 = 25.00 mL; use the numeric input for 0.01 mL precision.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "25.00 mL of 0.100 M strong acid is titrated with 0.100 M strong base. What is the pH at the equivalence point (25 °C)?",
+      options: ["pH 1.00", "pH 7.00", "pH 9.30", "pH 12.36"],
+      correctIndex: 1,
+      explanation:
+        "Equal moles of strong acid and strong base neutralize completely to water and spectator ions; the ideal pH is 7.00.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question:
+        "Near 25.00 mL in this strong acid–strong base titration, why does pH change so steeply after adding only 0.02 mL more base?",
+      options: [
+        "The excess H+ or OH− switches sign, and near neutral the tiny leftover concentration divided by total volume makes pH very sensitive.",
+        "The base suddenly turns into a weak acid at 25 mL.",
+        "The total solution volume drops sharply at equivalence.",
+        "The base stops dissociating once 25 mL has been added.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "At equivalence the leftover acid/base is near zero; adding a tiny excess leaves a small concentration (around 2×10^-5 M) whose negative log gives pH about 4.7 or 9.3.",
+    },
+  },
+  {
+    id: "phys.optics.thin_lens",
+    slug: "thin-lens-image-formation",
+    title: "Thin Lens Image Formation",
+    subject: "science",
+    type: "procedural",
+    ageRange: [13, 99],
+    description:
+      "Move the object and screen around a convex lens to test 1/f = 1/do + 1/di, magnification, and where a real image focuses.",
+    labId: "ray-optics",
+    initialLabConfig: {
+      lensType: "convex",
+      focalLengthCm: 10,
+      objectDistanceCm: 30,
+      objectHeightCm: 4,
+      screenDistanceCm: 15,
+      raysVisible: true,
+    },
+    evidence: [
+      "Move the object to 20 cm from the 10 cm convex lens and observe the real image at 20 cm with magnification −1.",
+      "Place the screen at the image distance (within ±0.5 cm) so the real image is in focus.",
+    ],
+    misconceptions: [
+      "Thinking the image always forms at the focal point.",
+      "Assuming a real image is always upright or larger than the object.",
+    ],
+    assessmentPrompt:
+      "With a convex lens of focal length 10 cm, move the object to 20 cm and focus the screen at the real image (di ≈ 20 cm, m ≈ −1).",
+    assessmentCondition:
+      "lens_type_is:convex&&image_distance_near:20,1&&magnification_near:-1,0.1&&image_real_is:true&&screen_focused",
+    sampleQuestion: "Why does moving the object closer to a convex lens move the real image farther away?",
+    quickChecks: [
+      {
+        id: "object_at_20",
+        prompt: "Move the object to 20.0 cm from the convex lens.",
+        expectedCondition: "object_distance_near:20,0.5",
+        hint: "Set object distance dₒ to 20.0 cm.",
+      },
+      {
+        id: "focus_screen",
+        prompt: "Place the screen where the projected real image is in focus.",
+        expectedCondition: "screen_focused",
+        hint: "A real image is in focus when the screen sits at dᵢ = 20 cm.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "An object sits 30.0 cm from a convex lens with focal length 10.0 cm. Where does the real image form?",
+      options: [
+        "15.0 cm on the opposite side of the lens",
+        "20.0 cm on the opposite side of the lens",
+        "10.0 cm on the same side as the object",
+        "At infinity",
+      ],
+      correctIndex: 0,
+      explanation:
+        "1/f = 1/do + 1/di gives 1/10 = 1/30 + 1/di, so di = 15.0 cm; the image is real and inverted with m = −0.5.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question:
+        "What happens if the object distance equals the focal length of a convex lens (do = f)?",
+      options: [
+        "Outgoing rays are parallel and no finite image forms on the screen.",
+        "The image forms at the focal point on the opposite side.",
+        "The image is virtual, upright, and magnified.",
+        "The lens stops refracting light.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "When do = f, 1/do = 1/f, so 1/di = 0 and di is infinite; the refracted rays are parallel.",
+    },
+  },
+  {
+    id: "phys.optics.magnifier",
+    slug: "magnifying-glass-virtual-image",
+    title: "Magnifying Glass & Virtual Images",
+    subject: "science",
+    type: "conceptual",
+    ageRange: [13, 99],
+    description:
+      "Place an object inside the focal point of a convex lens and see why the magnifying-glass image is virtual, upright, and magnified.",
+    labId: "ray-optics",
+    initialLabConfig: {
+      lensType: "convex",
+      focalLengthCm: 10,
+      objectDistanceCm: 20,
+      objectHeightCm: 4,
+      screenDistanceCm: 20,
+      raysVisible: true,
+    },
+    evidence: [
+      "Move the object to 5.0 cm (inside the 10 cm focal length) and observe di = −10 cm with m = +2.",
+      "Explain why a virtual image cannot be focused on a screen.",
+    ],
+    misconceptions: [
+      "Thinking virtual images are always inverted and smaller than the object.",
+      "Assuming a magnified image must be real and projectable.",
+    ],
+    assessmentPrompt:
+      "With a convex lens of focal length 10 cm, move the object to 5.0 cm so the image is virtual at −10 cm with magnification +2.",
+    assessmentCondition:
+      "lens_type_is:convex&&object_distance_near:5,0.2&&image_distance_near:-10,1&&magnification_near:2,0.1&&image_real_is:false",
+    sampleQuestion: "Why can't the virtual image from a magnifying glass be projected onto a screen?",
+    quickChecks: [
+      {
+        id: "inside_focal",
+        prompt: "Move the object inside the focal point to 5.0 cm.",
+        expectedCondition: "object_distance_near:5,0.2",
+        hint: "Set dₒ = 5.0 cm, which is less than f = 10 cm.",
+      },
+      {
+        id: "check_virtual",
+        prompt: "Verify the image is virtual and magnified (m ≈ +2).",
+        expectedCondition: "image_real_is:false&&magnification_near:2,0.1",
+        hint: "At do = 5 cm, di = −10 cm and m = −di/do = +2.",
+      },
+    ],
+    predictionCheck: {
+      question: "A convex lens with f = 10 cm has an object at do = 5 cm. Which image forms?",
+      options: [
+        "Real, inverted, and reduced",
+        "Virtual, upright, and magnified (2×)",
+        "Real, inverted, and magnified",
+        "Virtual, inverted, and reduced",
+      ],
+      correctIndex: 1,
+      explanation:
+        "di = (do·f)/(do − f) = (5·10)/(5 − 10) = −10 cm, and m = −di/do = +2; the negative di means a virtual, upright, magnified image.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Which pair of statements about real and virtual images from thin lenses is correct?",
+      options: [
+        "Real images can be projected on a screen and are inverted for a single convex lens; virtual images are upright and cannot be projected.",
+        "Both real and virtual images can be projected on a screen.",
+        "Virtual images are always inverted and smaller than the object.",
+        "Real images are always virtual in a convex lens.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Real images form where outgoing rays actually meet (di > 0), can be projected, and are inverted; virtual images form from backward ray extensions (di < 0) and are upright.",
+    },
+  },
+  {
+    id: "math.prob.bayes_rare",
+    slug: "bayes-rare-disease",
+    title: "Base Rates & Bayes' Theorem",
+    subject: "math",
+    type: "conceptual",
+    ageRange: [14, 99],
+    description:
+      "See why a 99% sensitive test can still leave a positive result with only about a 17% chance of disease when prevalence is 1%.",
+    labId: "probability-bayes",
+    initialLabConfig: {
+      mode: "bayes",
+      prior: 0.1,
+      sensitivity: 0.9,
+      falsePositive: 0.2,
+      samples: 0,
+      seed: 42,
+    },
+    evidence: [
+      "Set prior 1%, sensitivity 99%, and false-positive rate 5% in Bayes mode.",
+      "Verify the posterior P(condition | positive) is near 0.167 (1/6).",
+    ],
+    misconceptions: [
+      "Confusing sensitivity P(+|D) with the posterior P(D|+).",
+      "Ignoring the base rate (prior) when interpreting a positive test.",
+    ],
+    assessmentPrompt:
+      "Set the rare-disease values: prior 1%, sensitivity 99%, false-positive rate 5%, and check that the posterior is near 0.167.",
+    assessmentCondition: "mode_is:bayes&&posterior_near:0.167,0.01",
+    sampleQuestion: "Why don't most positive test results mean the patient has the disease when prevalence is 1%?",
+    quickChecks: [
+      {
+        id: "rare_prior",
+        prompt: "Set the prior probability of the condition to 0.010 (1%).",
+        expectedCondition: "prior_near:0.01,0.005",
+        hint: "Use the rare disease preset or type 0.010 into the prior input.",
+      },
+      {
+        id: "posterior_rare",
+        prompt: "With prior 1%, sensitivity 99%, and false-positive rate 5%, check the posterior is near 0.167.",
+        expectedCondition: "mode_is:bayes&&posterior_near:0.167,0.01",
+        hint: "P(D|+) ≈ 1/6 ≈ 0.1667; most positive tests come from the 99% of people without the condition.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "A rare disease affects 1% of people. A test has 99% sensitivity and a 5% false-positive rate. If a person tests positive, what is the approximate probability they have the disease?",
+      options: ["About 17%", "About 50%", "About 95%", "About 99%"],
+      correctIndex: 0,
+      explanation:
+        "True-positive mass = 0.01 × 0.99 = 0.0099; false-positive mass = 0.99 × 0.05 = 0.0495; P(+) = 0.0594; posterior = 0.0099/0.0594 ≈ 1/6 ≈ 0.167.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question:
+        "Why is the posterior probability after a positive test much lower than the test's 99% sensitivity in the rare-disease case?",
+      options: [
+        "Because the condition is rare, many more healthy people exist, so even 5% false positives outnumber true positives.",
+        "Because sensitivity and false-positive rate are always equal.",
+        "Because the prior probability is larger than the sensitivity.",
+        "Because a positive test proves the condition is impossible.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Posterior depends on both sensitivity and base rate; here the healthy group is 99 times larger, producing 49.5 false positives per 1,000 versus 9.9 true positives.",
+    },
+  },
+  {
+    id: "math.prob.simulation_convergence",
+    slug: "bayes-simulation-convergence",
+    title: "Seeded Simulation & Convergence",
+    subject: "math",
+    type: "procedural",
+    ageRange: [14, 99],
+    description:
+      "Run deterministic seeded trials of the rare-disease test and watch observed frequencies converge toward the theoretical 5.94% positive rate.",
+    labId: "probability-bayes",
+    initialLabConfig: {
+      mode: "simulation",
+      prior: 0.01,
+      sensitivity: 0.99,
+      falsePositive: 0.05,
+      samples: 0,
+      seed: 42,
+    },
+    evidence: [
+      "Run at least 500 seeded trials with seed 42 and observe a positive rate near 0.059.",
+      "Compare observed and theoretical positive rates and posteriors as trial count grows.",
+    ],
+    misconceptions: [
+      "Expecting small samples to match theoretical probabilities exactly.",
+      "Thinking a new random seed should produce identical results for the same sample count.",
+    ],
+    assessmentPrompt:
+      "In simulation mode with seed 42, run at least 500 trials and check that the observed positive rate is near 0.059 (5.9%).",
+    assessmentCondition:
+      "mode_is:simulation&&samples_gte:500&&observed_positive_rate_near:0.059,0.015",
+    sampleQuestion: "Why do small simulated samples sometimes differ a lot from the theoretical 5.94% positive rate?",
+    quickChecks: [
+      {
+        id: "at_least_500",
+        prompt: "Run at least 500 simulated people with seed 42.",
+        expectedCondition: "mode_is:simulation&&samples_gte:500",
+        hint: "Press the Seed 42 · 500 trials preset or raise the trial count.",
+      },
+      {
+        id: "observed_rate",
+        prompt: "Check that the observed positive rate is near 0.059 (5.9%).",
+        expectedCondition: "observed_positive_rate_near:0.059,0.015",
+        hint: "With enough trials, the observed frequency approaches the theoretical 5.94%.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "With prior 1%, sensitivity 99%, false-positive rate 5%, and 500 or more seeded trials, what observed positive rate should the simulation approach?",
+      options: ["About 5.9%", "About 1.0%", "About 50%", "About 99%"],
+      correctIndex: 0,
+      explanation:
+        "P(+) = 0.99×0.01 + 0.05×0.99 = 0.0099 + 0.0495 = 0.0594, about 5.9%.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question:
+        "Why does the simulated posterior get closer to the theoretical posterior as the number of seeded trials increases?",
+      options: [
+        "The law of large numbers makes observed frequencies converge toward the probabilities encoded by the model.",
+        "Each trial's probability changes after every run.",
+        "The seed forces every trial to match the expected value exactly.",
+        "Increasing samples increases the prior probability.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Independent random trials vary less around their expected proportions as n grows, so frequency estimates converge to the theoretical probabilities.",
+    },
+  },
+  {
+    id: "elec.dc.ohm_law",
+    slug: "ohm-law-series-circuit",
+    title: "Ohm's Law in Series Circuits",
+    subject: "science",
+    type: "procedural",
+    ageRange: [12, 99],
+    description:
+      "Compare parallel and series resistor circuits with a 9 V source, then switch to series to see how equivalent resistance lowers the current.",
+    labId: "electronics-circuit",
+    initialLabConfig: {
+      mode: "dc",
+      voltage: 9,
+      r1: 10,
+      r2: 20,
+      r3: 30,
+      topology: "parallel",
+      switchClosed: true,
+    },
+    evidence: [
+      "Switch the circuit from parallel to series.",
+      "Verify the closed-circuit current is near 0.30 A through the series equivalent resistance of 30 Ω.",
+    ],
+    misconceptions: [
+      "Thinking adding resistors in series decreases total resistance.",
+      "Using the parallel formula for a series circuit.",
+    ],
+    assessmentPrompt:
+      "Switch the circuit to series topology and check that current is near 0.30 A with the switch closed.",
+    assessmentCondition: "topology_is:series&&current_near:0.3,0.02&&switch_closed",
+    sampleQuestion: "Why is the current smaller in series than in parallel for the same resistors?",
+    quickChecks: [
+      {
+        id: "switch_series",
+        prompt: "Change the circuit topology from parallel to series.",
+        expectedCondition: "topology_is:series",
+        hint: "Select the Series topology button.",
+      },
+      {
+        id: "current_03",
+        prompt: "With V = 9 V and a closed series circuit, check the current is near 0.30 A.",
+        expectedCondition: "current_near:0.3,0.02",
+        hint: "In this solver series R = R1 + R2 = 10 + 20 = 30 Ω, so I = 9/30 = 0.30 A.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "A 9 V battery drives a closed series circuit with R1 = 10 Ω and R2 = 20 Ω. What is the current?",
+      options: ["0.30 A", "0.90 A", "1.35 A", "3.00 A"],
+      correctIndex: 0,
+      explanation: "Series equivalent resistance is R1 + R2 = 30 Ω, so I = V/R = 9/30 = 0.30 A.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "What happens when a second resistor is added in series with an existing resistor at the same voltage?",
+      options: [
+        "Equivalent resistance increases, so current decreases.",
+        "Equivalent resistance decreases, so current increases.",
+        "Current stays exactly the same because voltage is fixed.",
+        "Current becomes zero whenever a second resistor is added.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Series resistances add: Req = R1 + R2 + …, so a larger Req gives a smaller current I = V/Req for the same voltage.",
+    },
+  },
+  {
+    id: "stats.normal.empirical_tail",
+    slug: "normal-z-score-tail",
+    title: "Normal Tails & the 95% Rule",
+    subject: "math",
+    type: "conceptual",
+    ageRange: [13, 99],
+    description:
+      "Move the z-score on a standard normal curve to 1.96 and watch the right-tail probability drop to about 0.025.",
+    labId: "stats-data",
+    initialLabConfig: {
+      mode: "normal",
+      mu: 0,
+      sigma: 1,
+      z: 0,
+    },
+    evidence: [
+      "Set z near 1.96 on a standard normal curve (mu = 0, sigma = 1).",
+      "Verify the right-tail probability is at most 0.05.",
+    ],
+    misconceptions: [
+      "Thinking 1.96 marks a 5% one-sided tail rather than a 2.5% tail.",
+      "Believing the central 95% interval leaves 95% in the tails.",
+    ],
+    assessmentPrompt:
+      "Set z near 1.96 on the standard normal distribution and confirm the right-tail probability is at most 0.05.",
+    assessmentCondition: "z_near:1.96,0.05&&right_tail_lte:0.05",
+    sampleQuestion: "Why is the critical z value for a two-sided 95% interval 1.96?",
+    quickChecks: [
+      {
+        id: "z_196",
+        prompt: "Move z to 1.96 on the standard normal curve.",
+        expectedCondition: "z_near:1.96,0.05",
+        hint: "Drag the z slider near 1.96 or type 1.96 into the numeric input.",
+      },
+      {
+        id: "tail_under_5",
+        prompt: "Check that the right-tail probability is at most 0.05.",
+        expectedCondition: "right_tail_lte:0.05",
+        hint: "At z = 1.96, about 2.5% of the distribution lies to the right.",
+      },
+    ],
+    predictionCheck: {
+      question: "For a standard normal distribution (mu = 0, sigma = 1), what is the right-tail probability P(Z > 1.96)?",
+      options: ["About 0.025 (2.5%)", "About 0.05 (5%)", "About 0.16 (16%)", "About 0.50 (50%)"],
+      correctIndex: 0,
+      explanation:
+        "The central 95% interval is |Z| ≤ 1.96, leaving 2.5% in each tail.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question:
+        "A z-score of 1.96 lies at the boundary of the central 95% of a normal distribution. What does that mean about the two tails together?",
+      options: [
+        "Each tail has probability about 2.5%, for a combined 5% outside the central interval.",
+        "Both tails together have probability 95%.",
+        "The left tail is 95% and the right tail is 5%.",
+        "The distribution is no longer symmetric.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "The normal curve is symmetric, so the remaining 5% splits evenly: 2.5% below −1.96 and 2.5% above +1.96.",
+    },
+  },
+  {
+    id: "music.intervals.perfect_fifth",
+    slug: "perfect-fifth-ear-training",
+    title: "Perfect Fifth: Seven Semitones",
+    subject: "general",
+    type: "procedural",
+    ageRange: [10, 99],
+    description:
+      "Select C4 in the ear-training lab, then play a perfect fifth seven semitones above it to connect interval size with sound.",
+    labId: "music-theory",
+    initialLabConfig: {
+      selectedNote: "C4",
+      selectedKey: "C",
+    },
+    evidence: [
+      "Select C4 as the root note and play the interval of 7 semitones.",
+      "Verify the interval is a perfect fifth and that notes were sent to audio playback.",
+    ],
+    misconceptions: [
+      "Counting five semitones instead of seven for a perfect fifth.",
+      "Confusing a perfect fifth with an octave (12 semitones).",
+    ],
+    assessmentPrompt:
+      "With C4 selected, play a perfect fifth (7 semitones) so the interval condition and note playback are satisfied.",
+    assessmentCondition: "interval_semitones:7&&has_notes",
+    sampleQuestion: "Why is a perfect fifth seven semitones wide?",
+    quickChecks: [
+      {
+        id: "select_c4",
+        prompt: "Select note C4 as the interval root.",
+        expectedCondition: "note_is:C4",
+        hint: "Click C4 on the piano keyboard.",
+      },
+      {
+        id: "play_fifth",
+        prompt: "Play a perfect fifth (7 semitones) above the selected note.",
+        expectedCondition: "interval_semitones:7&&has_notes",
+        hint: "Choose the Perfect 5th interval (7 semitones) and play it.",
+      },
+    ],
+    predictionCheck: {
+      question: "How many semitones wide is a perfect fifth?",
+      options: ["5 semitones", "7 semitones", "8 semitones", "12 semitones"],
+      correctIndex: 1,
+      explanation: "A perfect fifth spans 7 semitones, for example C up to G.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question: "Which interval name matches 7 semitones?",
+      options: ["Perfect fifth", "Perfect fourth", "Major sixth", "Octave"],
+      correctIndex: 0,
+      explanation:
+        "A perfect fourth is 5 semitones, a perfect fifth is 7 semitones, a major sixth is 9, and an octave is 12.",
+    },
+  },
+  {
+    id: "econ.markets.supply_demand",
+    slug: "supply-demand-equilibrium",
+    title: "Supply, Demand & Equilibrium Shifts",
+    subject: "general",
+    type: "conceptual",
+    ageRange: [13, 99],
+    description:
+      "Shift the demand curve in the market simulator and see equilibrium price and quantity move along the stationary supply curve.",
+    labId: "economics-sim",
+    initialLabConfig: {
+      mode: "supply-demand",
+      demandShift: 0,
+      supplyShift: 0,
+    },
+    evidence: [
+      "Increase demand shift to at least +10 while supply shift stays at 0.",
+      "Verify equilibrium price reaches at least 24.",
+    ],
+    misconceptions: [
+      "Shifting a demand curve right while assuming price stays fixed.",
+      "Confusing a shift of the demand curve with a movement along it.",
+    ],
+    assessmentPrompt:
+      "In supply-and-demand mode, shift demand right by at least 10 units (supply unchanged) until price is at least 24.",
+    assessmentCondition: "mode_is:supply-demand&&demand_shift_gte:10&&price_gte:24",
+    sampleQuestion: "Why does a rightward demand shift raise both equilibrium price and quantity?",
+    quickChecks: [
+      {
+        id: "shift_demand",
+        prompt: "Shift demand right by at least 10 units.",
+        expectedCondition: "demand_shift_gte:10",
+        hint: "Raise the demand shift slider to +10 or more.",
+      },
+      {
+        id: "price_24",
+        prompt: "With no supply shift, bring equilibrium price to at least 24.",
+        expectedCondition: "price_gte:24",
+        hint: "Price = (120 + demandShift − 10)/5; demandShift = +10 gives price 24.",
+      },
+    ],
+    predictionCheck: {
+      question:
+        "In this simulator, equilibrium price is P = (120 + demandShift − (10 + supplyShift)) / 5. If demand shifts right by +10 and supply is unchanged, what happens to price?",
+      options: [
+        "Price rises from 22 to 24.",
+        "Price falls from 22 to 20.",
+        "Price stays at 22.",
+        "Price rises from 10 to 20.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Initially P = (120 − 10)/5 = 22. With demandShift = +10, P = (130 − 10)/5 = 24.",
+    },
+    conceptualCheck: {
+      type: "multiple-choice",
+      question:
+        "What happens to equilibrium price and quantity when demand increases (shifts right) while supply is unchanged?",
+      options: [
+        "Both equilibrium price and quantity increase.",
+        "Price increases but quantity decreases.",
+        "Price decreases and quantity increases.",
+        "Both price and quantity decrease.",
+      ],
+      correctIndex: 0,
+      explanation:
+        "At every price buyers want more; the new intersection with the upward-sloping supply curve lies at both higher price and higher quantity.",
+    },
+  },
 ];
 
 const RAW_EDGES: DependencyEdge[] = [
@@ -516,6 +1243,42 @@ const RAW_EDGES: DependencyEdge[] = [
     prerequisiteId: "sci.phys.pendulum_energy",
     strength: "soft",
     reason: "Harmonic oscillation builds intuition for periodic wave phase and frequency.",
+  },
+  {
+    topicId: "chem.solutions.dilution",
+    prerequisiteId: "math.alg.linear_slope",
+    strength: "soft",
+    reason: "Proportional reasoning about linear relationships supports scaling concentration by volume ratio.",
+  },
+  {
+    topicId: "chem.acids.strong_ph",
+    prerequisiteId: "chem.solutions.dilution",
+    strength: "hard",
+    reason: "Reasoning about concentration changes builds on conserving solute moles during dilution.",
+  },
+  {
+    topicId: "chem.acids.titration",
+    prerequisiteId: "chem.acids.strong_ph",
+    strength: "hard",
+    reason: "Titration curves apply strong acid/base concentration and pH relationships near equivalence.",
+  },
+  {
+    topicId: "phys.optics.thin_lens",
+    prerequisiteId: "math.trig.unit_circle",
+    strength: "soft",
+    reason: "Ray geometry and slope reasoning support tracing principal rays through a thin lens.",
+  },
+  {
+    topicId: "phys.optics.magnifier",
+    prerequisiteId: "phys.optics.thin_lens",
+    strength: "hard",
+    reason: "Understanding virtual images inside the focal point builds directly on thin-lens image formation.",
+  },
+  {
+    topicId: "math.prob.simulation_convergence",
+    prerequisiteId: "math.prob.bayes_rare",
+    strength: "soft",
+    reason: "Simulation compares observed frequencies against the Bayes posterior learned in the rare-disease case.",
   },
 ];
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useMachine } from "@xstate/react";
 import type { User } from "firebase/auth";
 import {
@@ -28,6 +28,7 @@ import {
   X,
 } from "lucide-react";
 import { InsufficientCreditsError } from "../billing/credit-math.ts";
+import { PredictionGate } from "../components/PredictionGate.tsx";
 import {
   evaluateConceptualAnswerLocally,
   evaluateTwoStageMastery,
@@ -55,15 +56,7 @@ import {
   getEditorShortcutAction,
   type ShortcutLikeEvent,
 } from "../engine/shortcuts.ts";
-import { EconomicsSimLab } from "../labs/economics-sim/EconomicsSimLab.tsx";
-import { ElectronicsCircuitLab } from "../labs/electronics-circuit/ElectronicsCircuitLab.tsx";
-import { GeneralInkLab } from "../labs/general-ink/GeneralInkLab.tsx";
-import { MusicTheoryLab } from "../labs/music-theory/MusicTheoryLab.tsx";
-import { PhysicsMotionLab } from "../labs/physics-motion/PhysicsMotionLab.tsx";
-import { PythonTraceLab } from "../labs/python-trace/PythonTraceLab.tsx";
 import type { LabController, LabStateSnapshot } from "../labs/registry.ts";
-import { StatsDataLab } from "../labs/stats-data/StatsDataLab.tsx";
-import { VisualMathLab } from "../labs/visual-math/VisualMathLab.tsx";
 import {
   loadSavedLessonsForTopic,
   recordTopicAssessmentResult,
@@ -76,6 +69,47 @@ import {
 } from "../lib/image-annotation.ts";
 import { consumeSseStream } from "../lib/sse.ts";
 import { useLabStore } from "../store/useLabStore.ts";
+
+// Each lab is code-split so adding labs never grows the initial entry chunk.
+const PythonTraceLab = lazy(() =>
+  import("../labs/python-trace/PythonTraceLab.tsx").then((m) => ({ default: m.PythonTraceLab })),
+);
+const VisualMathLab = lazy(() =>
+  import("../labs/visual-math/VisualMathLab.tsx").then((m) => ({ default: m.VisualMathLab })),
+);
+const PhysicsMotionLab = lazy(() =>
+  import("../labs/physics-motion/PhysicsMotionLab.tsx").then((m) => ({ default: m.PhysicsMotionLab })),
+);
+const ElectronicsCircuitLab = lazy(() =>
+  import("../labs/electronics-circuit/ElectronicsCircuitLab.tsx").then((m) => ({
+    default: m.ElectronicsCircuitLab,
+  })),
+);
+const StatsDataLab = lazy(() =>
+  import("../labs/stats-data/StatsDataLab.tsx").then((m) => ({ default: m.StatsDataLab })),
+);
+const MusicTheoryLab = lazy(() =>
+  import("../labs/music-theory/MusicTheoryLab.tsx").then((m) => ({ default: m.MusicTheoryLab })),
+);
+const EconomicsSimLab = lazy(() =>
+  import("../labs/economics-sim/EconomicsSimLab.tsx").then((m) => ({ default: m.EconomicsSimLab })),
+);
+const GeneralInkLab = lazy(() =>
+  import("../labs/general-ink/GeneralInkLab.tsx").then((m) => ({ default: m.GeneralInkLab })),
+);
+const ChemistryBenchLab = lazy(() =>
+  import("../labs/chemistry-bench/ChemistryBenchLab.tsx").then((m) => ({
+    default: m.ChemistryBenchLab,
+  })),
+);
+const RayOpticsLab = lazy(() =>
+  import("../labs/ray-optics/RayOpticsLab.tsx").then((m) => ({ default: m.RayOpticsLab })),
+);
+const ProbabilityBayesLab = lazy(() =>
+  import("../labs/probability-bayes/ProbabilityBayesLab.tsx").then((m) => ({
+    default: m.ProbabilityBayesLab,
+  })),
+);
 
 function buildElementsBeforeBeat(beats: Beat[], targetIndex: number): CanvasElement[] {
   let acc: CanvasElement[] = [];
@@ -189,6 +223,18 @@ export function LearnWorkspacePage({
     message: string;
   } | null>(null);
   const [gradingConceptual, setGradingConceptual] = useState(false);
+
+  // Prediction-before-observation gate: per-topic UI state, never persisted.
+  const [predictionAnswers, setPredictionAnswers] = useState<Record<string, number>>({});
+  const predictionCheck = topic.predictionCheck;
+  const predictionAnswer = predictionCheck ? (predictionAnswers[topic.id] ?? null) : null;
+  const predictionUnlocked = !predictionCheck || predictionAnswer !== null;
+  const handlePredictionAnswer = useCallback(
+    (index: number) => {
+      setPredictionAnswers((prev) => ({ ...prev, [topic.id]: index }));
+    },
+    [topic.id],
+  );
 
   // Sharing + saving state
   const [sharing, setSharing] = useState(false);
@@ -312,7 +358,7 @@ export function LearnWorkspacePage({
 
       clearScheduledActions();
 
-      if (activeBeat.labCommand && labRef.current) {
+      if (activeBeat.labCommand && labRef.current && predictionUnlocked) {
         labRef.current.executeCommand(
           activeBeat.labCommand.action,
           activeBeat.labCommand.payload ?? {},
@@ -358,6 +404,7 @@ export function LearnWorkspacePage({
     snapshot.context.currentIndex,
     snapshot.context.playbackNonce,
     snapshot.context.isMuted,
+    predictionUnlocked,
   ]);
 
   // Automatically resume waiting_for_learner when the learner satisfies the lab condition
@@ -1099,6 +1146,7 @@ export function LearnWorkspacePage({
             setMobileTab("sketch");
           },
           onLabCommand: (action, payload) => {
+            if (!predictionUnlocked) return;
             labRef.current?.executeCommand(action, payload);
           },
           onTranscript: (text) => {
@@ -1126,7 +1174,13 @@ export function LearnWorkspacePage({
     const common = { ref: labRef, topic, onStateChange: handleLabSnapshot };
     switch (topic.labId) {
       case "python-trace":
-        return <PythonTraceLab {...common} onAskWhyLine={handleAskWhyLine} />;
+        return (
+          <PythonTraceLab
+            {...common}
+            predictionUnlocked={predictionUnlocked}
+            onAskWhyLine={handleAskWhyLine}
+          />
+        );
       case "visual-math":
         return <VisualMathLab {...common} />;
       case "physics-motion":
@@ -1139,6 +1193,12 @@ export function LearnWorkspacePage({
         return <MusicTheoryLab {...common} />;
       case "economics-sim":
         return <EconomicsSimLab {...common} />;
+      case "chemistry-bench":
+        return <ChemistryBenchLab {...common} predictionUnlocked={predictionUnlocked} />;
+      case "ray-optics":
+        return <RayOpticsLab {...common} predictionUnlocked={predictionUnlocked} />;
+      case "probability-bayes":
+        return <ProbabilityBayesLab {...common} predictionUnlocked={predictionUnlocked} />;
       case "general-ink":
       default:
         return <GeneralInkLab {...common} />;
@@ -1344,9 +1404,47 @@ export function LearnWorkspacePage({
 
       {/* Main 2-Zone Sandbox Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Zone: Active Deterministic Lab (all 8 labs) */}
+        {/* Left Zone: Active Deterministic Lab (all code-split labs) */}
         <section className={`lg:col-span-7 space-y-4 ${mobileTab !== "lab" ? "hidden lg:block" : ""}`}>
-          {renderLab()}
+          {predictionCheck ? (
+            <PredictionGate
+              check={predictionCheck}
+              answer={predictionAnswer}
+              onAnswer={handlePredictionAnswer}
+              eyebrow={
+                topic.labId === "python-trace" ? "Predict Before Running" : "Predict Before Exploring"
+              }
+              lockedHint={
+                topic.labId === "python-trace"
+                  ? "Pick an answer to unlock Run & Trace and stepping"
+                  : "Pick an answer to unlock the interactive lab"
+              }
+            />
+          ) : null}
+          <div
+            inert={!predictionUnlocked}
+            aria-hidden={!predictionUnlocked || undefined}
+            className={
+              predictionUnlocked
+                ? undefined
+                : "opacity-50 pointer-events-none select-none transition-opacity"
+            }
+          >
+            <Suspense
+              fallback={
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="flex items-center justify-center gap-2 border border-slate-200 rounded-xl bg-white p-10 text-sm text-slate-500"
+                >
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Loading lab...
+                </div>
+              }
+            >
+              {renderLab()}
+            </Suspense>
+          </div>
         </section>
 
         {/* Right Zone: Ink Canvas + Beat Controls + AI Tutor */}

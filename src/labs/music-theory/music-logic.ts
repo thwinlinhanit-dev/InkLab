@@ -1,3 +1,5 @@
+import { evaluateConditionExpression } from "../condition-expression.ts";
+
 export type ChordQuality = "major" | "minor" | "diminished" | "augmented";
 
 export interface MusicLabState {
@@ -148,15 +150,9 @@ export function createInitialMusicState(cfg: Record<string, unknown>): MusicLabS
   };
 }
 
-export function evaluateMusicCondition(state: MusicLabState, expectedCondition: string): boolean {
-  const trimmed = expectedCondition.trim();
+function evalSingleMusicCondition(state: MusicLabState, atom: string): boolean {
+  const trimmed = atom.trim();
   if (!trimmed) return false;
-  if (trimmed.includes("&&")) {
-    return trimmed.split("&&").every((part) => evaluateMusicCondition(state, part.trim()));
-  }
-  if (trimmed.includes("||")) {
-    return trimmed.split("||").some((part) => evaluateMusicCondition(state, part.trim()));
-  }
   const [kind, rawArg = ""] = trimmed.split(":");
   if (kind === "note_is") return state.selectedNote.toUpperCase() === rawArg.trim().toUpperCase();
   if (kind === "key_is") return canonicalPitchClass(state.selectedKey) === canonicalPitchClass(rawArg);
@@ -190,4 +186,10 @@ export function evaluateMusicCondition(state: MusicLabState, expectedCondition: 
   if (kind === "note_octave_gte") return Math.floor(noteToMidi(state.selectedNote) / 12) - 1 >= Number(rawArg);
   if (kind === "note_octave_lte") return Math.floor(noteToMidi(state.selectedNote) / 12) - 1 <= Number(rawArg);
   return false;
+}
+
+export function evaluateMusicCondition(state: MusicLabState, expectedCondition: string): boolean {
+  return evaluateConditionExpression(expectedCondition, (atom) =>
+    evalSingleMusicCondition(state, atom),
+  );
 }

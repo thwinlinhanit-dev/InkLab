@@ -9,29 +9,27 @@ import {
   mapMarbleSubjectToLab,
 } from "../../src/curriculum/marble-adapter.ts";
 import { CurriculumBundleSchema } from "../../src/curriculum/importer.ts";
-import { validateDagNoCycles, type LabId } from "../../src/curriculum/schema.ts";
+import { LAB_IDS, validateDagNoCycles, type LabId } from "../../src/curriculum/schema.ts";
 import { validateConditionForLab } from "../../src/labs/condition-catalog.ts";
 
-const ALL_LABS: LabId[] = [
-  "python-trace",
-  "visual-math",
-  "physics-motion",
-  "electronics-circuit",
-  "stats-data",
-  "music-theory",
-  "economics-sim",
-  "general-ink",
-];
+const ALL_LABS: LabId[] = [...LAB_IDS];
 
 describe("Marble subject mapping", () => {
   it("maps os-taxonomy subjects onto specialized labs and falls back to general-ink", () => {
     expect(mapMarbleSubjectToLab("Mathematics")).toBe("visual-math");
     expect(mapMarbleSubjectToLab("Math")).toBe("visual-math");
+    expect(mapMarbleSubjectToLab("Mathematics", "Probability", "Bayes' theorem")).toBe("probability-bayes");
+    expect(mapMarbleSubjectToLab("Math", "Statistics", "Conditional probability")).toBe("probability-bayes");
     expect(mapMarbleSubjectToLab("Computing")).toBe("python-trace");
     expect(mapMarbleSubjectToLab("Computer Science")).toBe("python-trace");
     expect(mapMarbleSubjectToLab("Physics")).toBe("physics-motion");
     expect(mapMarbleSubjectToLab("Science", "Physics / Forces", "Newton's laws")).toBe("physics-motion");
-    expect(mapMarbleSubjectToLab("Science", "Electricity", "Circuits")).toBe("physics-motion");
+    expect(mapMarbleSubjectToLab("Science", "Electricity", "Circuits")).toBe("electronics-circuit");
+    expect(mapMarbleSubjectToLab("Physics", "Electricity", "Ohm's law")).toBe("electronics-circuit");
+    expect(mapMarbleSubjectToLab("Science", "Optics", "Thin lens image formation")).toBe("ray-optics");
+    expect(mapMarbleSubjectToLab("Physics", "Optics", "Lenses")).toBe("ray-optics");
+    expect(mapMarbleSubjectToLab("Science", "Chemistry", "Molarity and dilution")).toBe("chemistry-bench");
+    expect(mapMarbleSubjectToLab("Science", "Acids and Bases", "pH scale")).toBe("chemistry-bench");
     expect(mapMarbleSubjectToLab("Science", "Biology", "Cells")).toBe("general-ink");
     expect(mapMarbleSubjectToLab("History", "World War II", "Causes")).toBe("general-ink");
     expect(mapMarbleSubjectToLab("Music", "Theory", "Intervals")).toBe("general-ink");
@@ -51,7 +49,7 @@ describe("Marble subject mapping", () => {
     expect(mapMarbleSubject("")).toBe("general");
   });
 
-  it("provides valid, lab-appropriate defaults for all eight labs", () => {
+  it("provides valid, lab-appropriate defaults for every lab in LAB_IDS", () => {
     for (const labId of ALL_LABS) {
       const defaults = getMarbleLabDefaults(labId);
       expect(defaults.initialLabConfig).toBeTypeOf("object");

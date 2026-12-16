@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { importCurriculumBundle, mergeTopicsAndEdges } from "../../src/curriculum/importer.ts";
 import {
+  LAB_IDS,
   computeTopicStatuses,
   findWeakPrerequisites,
   validateDagNoCycles,
@@ -9,13 +10,62 @@ import {
   type TopicMasteryRecord,
 } from "../../src/curriculum/schema.ts";
 import { SEED_DEPENDENCIES, SEED_TOPICS } from "../../src/curriculum/seed/topics.ts";
+import { validateConditionForLab } from "../../src/labs/condition-catalog.ts";
 
 describe("Curriculum Knowledge Tree DAG", () => {
-  it("validates seed DAG has 11 topics and 0 cycles", () => {
-    expect(SEED_TOPICS.length).toBe(11);
+  it("validates seed DAG has 22 topics and 0 cycles", () => {
+    expect(SEED_TOPICS.length).toBe(22);
+    expect(SEED_DEPENDENCIES.length).toBe(15);
     const result = validateDagNoCycles(SEED_TOPICS, SEED_DEPENDENCIES);
     expect(result.valid).toBe(true);
     expect(result.cyclePath).toBeUndefined();
+  });
+
+  it("validates every seed topic condition, quick check, and lab coverage", () => {
+    for (const topic of SEED_TOPICS) {
+      expect(topic.labId).toBeTruthy();
+      expect(LAB_IDS).toContain(topic.labId);
+      const assessment = validateConditionForLab(topic.labId, topic.assessmentCondition);
+      expect(
+        assessment.valid,
+        `${topic.id}: unknown=[${assessment.unknownVerbs.join(", ")}] malformed=[${assessment.malformedAtoms.join(", ")}]`,
+      ).toBe(true);
+      for (const check of topic.quickChecks ?? []) {
+        const valid = validateConditionForLab(topic.labId, check.expectedCondition);
+        expect(
+          valid.valid,
+          `${topic.id} quickCheck ${check.id}: unknown=[${valid.unknownVerbs.join(", ")}] malformed=[${valid.malformedAtoms.join(", ")}]`,
+        ).toBe(true);
+      }
+    }
+
+    const specializedLabs = LAB_IDS.filter((labId) => labId !== "general-ink");
+    expect(specializedLabs.length).toBe(10);
+    for (const labId of specializedLabs) {
+      const count = SEED_TOPICS.filter((topic) => topic.labId === labId).length;
+      expect(count, `${labId} has a seed topic`).toBeGreaterThanOrEqual(1);
+    }
+    expect(SEED_TOPICS.filter((topic) => topic.labId === "general-ink")).toHaveLength(0);
+
+    const newTopicIds = [
+      "chem.solutions.dilution",
+      "chem.acids.strong_ph",
+      "chem.acids.titration",
+      "phys.optics.thin_lens",
+      "phys.optics.magnifier",
+      "math.prob.bayes_rare",
+      "math.prob.simulation_convergence",
+      "elec.dc.ohm_law",
+      "stats.normal.empirical_tail",
+      "music.intervals.perfect_fifth",
+      "econ.markets.supply_demand",
+    ];
+    for (const id of newTopicIds) {
+      const topic = SEED_TOPICS.find((item) => item.id === id);
+      expect(topic, id).toBeDefined();
+      expect(topic?.predictionCheck, `${id} predictionCheck`).toBeDefined();
+      expect(topic?.conceptualCheck?.type, `${id} conceptualCheck`).toBe("multiple-choice");
+    }
   });
 
   it("detects cycles when a cyclic dependency is introduced", () => {

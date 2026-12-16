@@ -1,3 +1,5 @@
+import { evaluateConditionExpression } from "../condition-expression.ts";
+
 export type StatsLabMode = "normal" | "regression";
 
 export interface ScatterPoint {
@@ -137,15 +139,9 @@ function parsePair(raw: string): [number, number] {
   return [Number.isNaN(a) ? 0 : a, Number.isNaN(b) ? 0 : b];
 }
 
-export function evaluateStatsCondition(state: StatsLabState, expectedCondition: string): boolean {
-  const trimmed = expectedCondition.trim();
+function evalSingleStatsCondition(state: StatsLabState, atom: string): boolean {
+  const trimmed = atom.trim();
   if (!trimmed) return false;
-  if (trimmed.includes("&&")) {
-    return trimmed.split("&&").every((part) => evaluateStatsCondition(state, part.trim()));
-  }
-  if (trimmed.includes("||")) {
-    return trimmed.split("||").some((part) => evaluateStatsCondition(state, part.trim()));
-  }
   const [kind, rawArg = ""] = trimmed.split(":");
   const norm = computeNormalStats(state.mu, state.sigma, state.z);
   const reg = computeLinearRegression(state.points);
@@ -195,4 +191,10 @@ export function evaluateStatsCondition(state: StatsLabState, expectedCondition: 
     });
   }
   return false;
+}
+
+export function evaluateStatsCondition(state: StatsLabState, expectedCondition: string): boolean {
+  return evaluateConditionExpression(expectedCondition, (atom) =>
+    evalSingleStatsCondition(state, atom),
+  );
 }

@@ -1,3 +1,5 @@
+import { evaluateConditionExpression } from "../condition-expression.ts";
+
 export type ElectronicsMode = "dc" | "logic";
 export type CircuitTopology = "series" | "parallel" | "mixed";
 export type LogicGate = "AND" | "OR" | "XOR" | "NAND" | "HALF_ADDER";
@@ -77,18 +79,9 @@ export function createInitialElectronicsState(cfg: Record<string, unknown>): Ele
   };
 }
 
-export function evaluateElectronicsCondition(
-  state: ElectronicsLabState,
-  expectedCondition: string,
-): boolean {
-  const trimmed = expectedCondition.trim();
+function evalSingleElectronicsCondition(state: ElectronicsLabState, atom: string): boolean {
+  const trimmed = atom.trim();
   if (!trimmed) return false;
-  if (trimmed.includes("&&")) {
-    return trimmed.split("&&").every((part) => evaluateElectronicsCondition(state, part.trim()));
-  }
-  if (trimmed.includes("||")) {
-    return trimmed.split("||").some((part) => evaluateElectronicsCondition(state, part.trim()));
-  }
   const [kind, rawArg = ""] = trimmed.split(":");
   const dc = computeDcCircuit(state);
   const logic = evaluateLogicGate(state.gate, state.inputA, state.inputB);
@@ -119,4 +112,13 @@ export function evaluateElectronicsCondition(
   if (kind === "truth_table_complete") return state.verifiedTruthRows >= 4;
   if (kind === "truth_table_rows_gte") return state.verifiedTruthRows >= Number(rawArg);
   return false;
+}
+
+export function evaluateElectronicsCondition(
+  state: ElectronicsLabState,
+  expectedCondition: string,
+): boolean {
+  return evaluateConditionExpression(expectedCondition, (atom) =>
+    evalSingleElectronicsCondition(state, atom),
+  );
 }

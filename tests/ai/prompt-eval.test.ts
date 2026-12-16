@@ -230,6 +230,46 @@ describe("Deterministic generated-topic checks", () => {
     expect(conditionIssues[0].message).toContain("unknown verb");
   });
 
+  it("accepts static eval cases for every new and backfilled lab topic", () => {
+    const ids = [
+      "chem.solutions.dilution",
+      "chem.acids.strong_ph",
+      "chem.acids.titration",
+      "phys.optics.thin_lens",
+      "phys.optics.magnifier",
+      "math.prob.bayes_rare",
+      "math.prob.simulation_convergence",
+      "elec.dc.ohm_law",
+      "stats.normal.empirical_tail",
+      "music.intervals.perfect_fifth",
+      "econ.markets.supply_demand",
+    ];
+    for (const id of ids) {
+      const topic = SEED_TOPICS.find((item) => item.id === id);
+      expect(topic, id).toBeDefined();
+      expect(evaluateGeneratedTopic({ topic }), id).toEqual({ ok: true, issues: [] });
+    }
+  });
+
+  it("flags wrong-lab condition verbs on the new labs", () => {
+    const chemistry = SEED_TOPICS.find((item) => item.id === "chem.solutions.dilution");
+    expect(chemistry).toBeDefined();
+    const result = evaluateGeneratedTopic({
+      topic: {
+        ...(structuredClone(chemistry) as Topic),
+        assessmentCondition: "z_near:1.96,0.05",
+      },
+    });
+    expect(result.ok).toBe(false);
+    expect(result.issues).toEqual([
+      expect.objectContaining({
+        path: "topic.assessmentCondition",
+        code: "condition",
+        message: expect.stringContaining('lab "chemistry-bench"'),
+      }),
+    ]);
+  });
+
   it("flags out-of-range conceptual and prediction correctIndex values", () => {
     const topic = freshTopic({
       conceptualCheck: {
