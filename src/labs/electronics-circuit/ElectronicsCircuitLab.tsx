@@ -123,7 +123,7 @@ export function ElectronicsCircuitLab({ topic, ref, onStateChange }: Props) {
   const gateNode = (cx: number, value: string, active: boolean) => (
     <g>
       <rect x={cx - 70} y={90} width={140} height={90} rx={14} fill={active ? "#E0F2FE" : "#F8FAFC"} stroke="#334155" strokeWidth={2.5} />
-      <text x={cx} y={118} textAnchor="middle" className="fill-slate-500 text-[12px] font-mono">Gate</text>
+      <text x={cx} y={118} textAnchor="middle" className="fill-slate-500 text-xs font-mono">Gate</text>
       <text x={cx} y={155} textAnchor="middle" className="fill-slate-900 text-[22px] font-bold font-mono">{value}</text>
     </g>
   );
@@ -241,7 +241,7 @@ export function ElectronicsCircuitLab({ topic, ref, onStateChange }: Props) {
                   step={sl.step}
                   value={sl.value}
                   onChange={(e) => setState((s) => ({ ...s, [sl.key]: Number(e.target.value) }))}
-                  className="w-full accent-sky-600"
+                  className="w-full min-h-9 cursor-pointer accent-sky-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 />
               </div>
             ))}
@@ -370,7 +370,7 @@ export function ElectronicsCircuitLab({ topic, ref, onStateChange }: Props) {
               const passed = evaluateElectronicsCondition(state, qc.expectedCondition);
               return (
                 <div key={qc.id} className={`flex items-start gap-2 text-xs rounded-lg p-2 border ${passed ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-slate-200 bg-slate-50 text-slate-700"}`}>
-                  <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${passed ? "text-emerald-600" : "text-slate-300"}`} />
+                  <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${passed ? "text-success-700" : "text-slate-500"}`} />
                   <div><span className="font-medium">{qc.prompt}</span>{passed ? <span className="ml-1.5 font-semibold text-emerald-700">Passed</span> : null}</div>
                 </div>
               );

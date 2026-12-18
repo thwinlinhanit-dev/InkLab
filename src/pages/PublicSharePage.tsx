@@ -180,9 +180,9 @@ export function PublicSharePage({ shareId, onNavigate }: PublicSharePageProps) {
             <button
               type="button"
               onClick={() => onNavigate("/tree")}
-              className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-slate-900"
+              className="inline-flex min-h-8 items-center gap-1 rounded-sm font-medium text-slate-700 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               InkLab
             </button>
             <span aria-hidden="true">·</span>
@@ -215,7 +215,7 @@ export function PublicSharePage({ shareId, onNavigate }: PublicSharePageProps) {
           Loading shared replay...
         </div>
       ) : loadError || !share ? (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-950 space-y-2">
+        <div className="rounded-xl border border-warning-200 bg-warning-50 p-6 text-sm text-warning-950 space-y-2">
           <p className="font-semibold">This share link is unavailable.</p>
           <p>{loadError || "The link may have been revoked by its owner."}</p>
         </div>

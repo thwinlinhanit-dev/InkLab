@@ -277,7 +277,7 @@ export function DigitalLogicLab({ topic, ref, onStateChange, predictionUnlocked 
                 setLastAction(`preset:${option.value}`);
               }}
               disabled={!predictionUnlocked}
-              className="min-h-9 px-2.5 py-1.5 text-[11px] font-medium rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="min-h-9 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
             >
               {option.label}
             </button>
@@ -290,7 +290,7 @@ export function DigitalLogicLab({ topic, ref, onStateChange, predictionUnlocked 
               setLastAction("clear_circuit");
             }}
             disabled={!predictionUnlocked}
-            className="inline-flex items-center gap-1 min-h-9 px-2.5 py-1.5 text-[11px] font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            className="inline-flex items-center gap-1 min-h-9 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             Clear
@@ -368,7 +368,7 @@ export function DigitalLogicLab({ topic, ref, onStateChange, predictionUnlocked 
               setLastAction("verify_truth_table");
             }}
             disabled={!predictionUnlocked}
-            className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 text-xs font-medium rounded-lg bg-primary-700 text-white hover:bg-primary-800 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
           >
             <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
             Verify truth table
@@ -398,7 +398,7 @@ export function DigitalLogicLab({ topic, ref, onStateChange, predictionUnlocked 
                     </button>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <label className="text-[11px] text-slate-600">
+                    <label className="text-xs text-slate-600">
                       <span className="sr-only">Gate {gate.id} kind</span>
                       <select
                         aria-label={`Gate ${gate.id} kind`}
@@ -415,7 +415,7 @@ export function DigitalLogicLab({ topic, ref, onStateChange, predictionUnlocked 
                             }),
                           })
                         }
-                        className="min-h-8 rounded-md border border-slate-200 bg-white px-1.5 py-1 text-[11px]"
+                        className="min-h-8 rounded-md border border-slate-200 bg-white px-1.5 py-1 text-xs"
                       >
                         {GATE_KINDS.map((kind) => (
                           <option key={kind} value={kind}>
@@ -425,7 +425,7 @@ export function DigitalLogicLab({ topic, ref, onStateChange, predictionUnlocked 
                       </select>
                     </label>
                     {gate.inputs.map((input, inputIndex) => (
-                      <label key={inputIndex} className="text-[11px] text-slate-600">
+                      <label key={inputIndex} className="text-xs text-slate-600">
                         <span className="sr-only">Gate {gate.id} input {inputIndex + 1}</span>
                         <select
                           aria-label={`Gate ${gate.id} input ${inputIndex + 1}`}
@@ -442,7 +442,7 @@ export function DigitalLogicLab({ topic, ref, onStateChange, predictionUnlocked 
                               }),
                             })
                           }
-                          className="min-h-8 rounded-md border border-slate-200 bg-white px-1.5 py-1 text-[11px]"
+                          className="min-h-8 rounded-md border border-slate-200 bg-white px-1.5 py-1 text-xs"
                         >
                           {sourceOptions.map((option) => (
                             <option key={option.value} value={option.value}>
@@ -462,11 +462,11 @@ export function DigitalLogicLab({ topic, ref, onStateChange, predictionUnlocked 
 
       <section className="border border-slate-200 rounded-xl bg-white p-3">
         <table className="w-full text-xs text-left">
-          <caption className="text-left text-[11px] font-semibold text-slate-700 mb-1.5">
+          <caption className="text-left text-xs font-semibold text-slate-700 mb-1.5">
             Truth table for the current circuit
           </caption>
           <thead>
-            <tr className="text-[10px] uppercase tracking-wide text-slate-500">
+            <tr className="text-xs uppercase tracking-wide text-slate-500">
               <th scope="col" className="py-1 pr-2 font-semibold">Row</th>
               <th scope="col" className="py-1 pr-2 font-semibold">Out</th>
               <th scope="col" className="py-1 pr-2 font-semibold">Carry</th>
@@ -487,7 +487,7 @@ export function DigitalLogicLab({ topic, ref, onStateChange, predictionUnlocked 
         </table>
       </section>
 
-      <p className="text-[11px] text-slate-500 leading-relaxed">
+      <p className="text-xs text-slate-500 leading-relaxed">
         Scope note: combinational circuits only (no clocks, flip-flops, or timing); up to {MAX_GATES} gates with inputs A and B,
         acyclic wiring only. Out and carry wires are evaluated for the selected inputs; the truth table shows all four rows.
       </p>

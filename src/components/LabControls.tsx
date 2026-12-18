@@ -36,7 +36,7 @@ export function NumericSlider({
   unit,
   decimals = 2,
   disabled = false,
-  accentClass = "accent-indigo-600",
+  accentClass = "accent-primary-600",
   hint,
 }: NumericSliderProps) {
   const id = useId();
@@ -65,9 +65,9 @@ export function NumericSlider({
             step={numberStep ?? step}
             disabled={disabled}
             onChange={(event) => apply(event.target.value)}
-            className="w-28 min-h-9 px-2 py-1 text-xs font-mono text-right rounded-md border border-slate-200 bg-white text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60"
+            className="w-28 min-h-9 px-2 py-1 text-xs font-mono text-right rounded-md border border-slate-200 bg-white text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
           />
-          {unit ? <span className="text-xs text-slate-500 min-w-8">{unit}</span> : null}
+          {unit ? <span className="text-xs text-slate-600 min-w-8">{unit}</span> : null}
         </div>
       </div>
       <input
@@ -80,9 +80,9 @@ export function NumericSlider({
         disabled={disabled}
         aria-valuetext={`${display}${unit ? ` ${unit}` : ""}`}
         onChange={(event) => apply(event.target.value)}
-        className={`w-full min-h-9 cursor-pointer ${accentClass} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60`}
+        className={`w-full min-h-9 cursor-pointer ${accentClass} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60`}
       />
-      {hint ? <p className="text-[11px] text-slate-500">{hint}</p> : null}
+      {hint ? <p className="text-xs text-slate-600">{hint}</p> : null}
     </div>
   );
 }
@@ -125,7 +125,7 @@ export function ToggleGroup<T extends string>({
               aria-pressed={active}
               disabled={disabled}
               onClick={() => onChange(option.value)}
-              className={`min-h-9 px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60 ${
+              className={`min-h-9 px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60 ${
                 active
                   ? "bg-white text-slate-900 shadow-xs ring-1 ring-slate-200"
                   : "text-slate-600 hover:text-slate-900"

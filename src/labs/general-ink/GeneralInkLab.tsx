@@ -118,7 +118,7 @@ export function GeneralInkLab({ topic, ref, onStateChange }: GeneralInkLabProps)
           aria-label="Reflection notes"
           className="w-full text-sm leading-relaxed px-3 py-2.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 resize-y"
         />
-        <div className="flex items-center justify-between text-[11px] text-slate-500">
+        <div className="flex items-center justify-between text-xs text-slate-500">
           <span>{state.reflection.trim().length} characters written</span>
           <span className="font-mono">{topic.assessmentCondition}</span>
         </div>

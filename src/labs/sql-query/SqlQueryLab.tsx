@@ -198,10 +198,10 @@ export function SqlQueryLab({ topic, ref, onStateChange, predictionUnlocked = tr
                 <summary className="cursor-pointer font-mono font-semibold text-slate-800">
                   {table.name} ({table.rows.length} rows)
                 </summary>
-                <table className="w-full text-[11px] text-left mt-2">
+                <table className="w-full text-xs text-left mt-2">
                   <caption className="sr-only">{table.name} columns and sample rows</caption>
                   <thead>
-                    <tr className="text-[10px] uppercase tracking-wide text-slate-500">
+                    <tr className="text-xs uppercase tracking-wide text-slate-500">
                       {table.columns.map((column) => (
                         <th key={column.name} scope="col" className="py-1 pr-2 font-semibold">{column.name}</th>
                       ))}
@@ -225,7 +225,7 @@ export function SqlQueryLab({ topic, ref, onStateChange, predictionUnlocked = tr
         <section className="border border-slate-200 rounded-xl bg-white p-3 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-slate-800">Query editor</h3>
-            <span className="text-[11px] text-slate-500">
+            <span className="text-xs text-slate-500">
               {state.query.length}/{SQL_LIMITS.maxQueryChars} chars · {state.queryCount} run(s)
             </span>
           </div>
@@ -243,7 +243,7 @@ export function SqlQueryLab({ topic, ref, onStateChange, predictionUnlocked = tr
               type="button"
               onClick={() => runQuery()}
               disabled={!predictionUnlocked || pendingRun}
-              className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 text-xs font-medium rounded-lg bg-primary-700 text-white hover:bg-primary-800 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
             >
               <Play className="w-3.5 h-3.5" aria-hidden="true" />
               {pendingRun ? "Running…" : "Run query"}
@@ -261,7 +261,7 @@ export function SqlQueryLab({ topic, ref, onStateChange, predictionUnlocked = tr
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               Reset query
             </button>
-            <span className="text-[11px] font-mono text-slate-500">
+            <span className="text-xs font-mono text-slate-500">
               {[flags.usesWhere && "WHERE", flags.usesJoin && "JOIN", flags.usesGroupBy && "GROUP BY", flags.usesHaving && "HAVING", flags.usesOrderBy && "ORDER BY", flags.usesSelectStar && "SELECT *"]
                 .filter(Boolean)
                 .join(" · ") || "no clause flags"}
@@ -306,11 +306,11 @@ export function SqlQueryLab({ topic, ref, onStateChange, predictionUnlocked = tr
         {state.columns.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <caption className="text-left text-[11px] font-semibold text-slate-700 mb-1.5">
+              <caption className="text-left text-xs font-semibold text-slate-700 mb-1.5">
                 Actual query result ({state.rowCount} row(s))
               </caption>
               <thead>
-                <tr className="text-[10px] uppercase tracking-wide text-slate-500">
+                <tr className="text-xs uppercase tracking-wide text-slate-500">
                   {state.columns.map((column, index) => (
                     <th key={`${column}-${index}`} scope="col" className="py-1 pr-2 font-semibold">{column}</th>
                   ))}
@@ -344,11 +344,11 @@ export function SqlQueryLab({ topic, ref, onStateChange, predictionUnlocked = tr
               )}
             </div>
             <table className="w-full text-xs text-left">
-              <caption className="text-left text-[11px] font-semibold text-slate-700 mb-1.5">
+              <caption className="text-left text-xs font-semibold text-slate-700 mb-1.5">
                 Expected result {expected.orderMatters ? "(row order matters)" : "(row order does not matter)"}
               </caption>
               <thead>
-                <tr className="text-[10px] uppercase tracking-wide text-slate-500">
+                <tr className="text-xs uppercase tracking-wide text-slate-500">
                   {expected.columns.map((column, index) => (
                     <th key={`${column}-${index}`} scope="col" className="py-1 pr-2 font-semibold">{column}</th>
                   ))}
@@ -368,7 +368,7 @@ export function SqlQueryLab({ topic, ref, onStateChange, predictionUnlocked = tr
         ) : null}
       </section>
 
-      <p className="text-[11px] text-slate-500 leading-relaxed">
+      <p className="text-xs text-slate-500 leading-relaxed">
         Scope note: one SELECT/WITH statement against a fixed read-only in-memory database ({SQL_LIMITS.maxRows} row /{" "}
         {SQL_LIMITS.maxColumns} column limits). Query runs in a local worker; only its local WASM asset is loaded, with no network requests or writes.
       </p>

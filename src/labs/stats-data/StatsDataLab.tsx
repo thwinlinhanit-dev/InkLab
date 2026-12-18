@@ -275,7 +275,7 @@ export function StatsDataLab({ topic, ref, onStateChange }: Props) {
                     setState((s) => ({ ...s, [sl.key]: next }));
                     setLastAction(`drag_${sl.key}`);
                   }}
-                  className="w-full accent-sky-600"
+                  className="w-full min-h-9 cursor-pointer accent-sky-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 />
               </div>
             ))}
@@ -440,7 +440,7 @@ export function StatsDataLab({ topic, ref, onStateChange }: Props) {
               const passed = evaluateStatsCondition(state, qc.expectedCondition);
               return (
                 <div key={qc.id} className={`flex items-start gap-2 text-xs rounded-lg p-2 border ${passed ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-slate-200 bg-slate-50 text-slate-700"}`}>
-                  <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${passed ? "text-emerald-600" : "text-slate-300"}`} />
+                  <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${passed ? "text-success-700" : "text-slate-500"}`} />
                   <div><span className="font-medium">{qc.prompt}</span>{passed ? <span className="ml-1.5 font-semibold text-emerald-700">Passed</span> : null}</div>
                 </div>
               );

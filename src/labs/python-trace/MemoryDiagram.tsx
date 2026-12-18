@@ -126,7 +126,7 @@ export function MemoryDiagram({ step }: MemoryDiagramProps) {
 
   if (!step || frames.length === 0) {
     return (
-      <div className="border border-slate-200 rounded-xl bg-slate-50/70 p-6 text-center text-sm text-slate-500">
+      <div className="border border-slate-200 rounded-xl bg-slate-50/70 p-6 text-center text-sm text-slate-600">
         Run or step through code to inspect stack frames and heap object references.
       </div>
     );
@@ -189,7 +189,7 @@ export function MemoryDiagram({ step }: MemoryDiagramProps) {
       <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
         {/* Stack Frames Column */}
         <div>
-          <div className="text-xs font-semibold text-slate-500 mb-2">
+          <div className="text-xs font-semibold text-slate-600 mb-2">
             Call Stack ({frames.length} {frames.length === 1 ? "frame" : "frames"})
           </div>
           <div className="space-y-2.5">
@@ -203,14 +203,14 @@ export function MemoryDiagram({ step }: MemoryDiagramProps) {
                 }`}
                 style={{ marginLeft: `${Math.min(frameIdx * 8, 24)}px` }}
               >
-                <div className="flex items-center justify-between text-[11px] mb-1.5">
+                <div className="flex items-center justify-between text-xs mb-1.5">
                   <span className="font-mono font-semibold text-slate-800">
                     {frame.fnName}()
                   </span>
-                  <span className="font-mono text-slate-500">line {frame.line}</span>
+                  <span className="font-mono text-slate-600">line {frame.line}</span>
                 </div>
                 {Object.keys(frame.locals).length === 0 ? (
-                  <div className="text-[11px] text-slate-400 italic">no local variables</div>
+                  <div className="text-xs text-slate-600 italic">no local variables</div>
                 ) : (
                   <div className="space-y-1.5">
                     {Object.entries(frame.locals).map(([varName, heapId]) => {
@@ -229,7 +229,7 @@ export function MemoryDiagram({ step }: MemoryDiagramProps) {
                           }`}
                         >
                           <span className="font-semibold">{varName}</span>
-                          <span className="text-[10px] text-slate-500 tabular-nums">{heapId}</span>
+                          <span className="text-xs text-slate-600 tabular-nums">{heapId}</span>
                         </div>
                       );
                     })}
@@ -242,7 +242,7 @@ export function MemoryDiagram({ step }: MemoryDiagramProps) {
 
         {/* Heap Column */}
         <div>
-          <div className="text-xs font-semibold text-slate-500 mb-2">
+          <div className="text-xs font-semibold text-slate-600 mb-2">
             Heap Memory ({heapObjects.length} objects)
           </div>
           <div className="space-y-2.5">
@@ -264,7 +264,7 @@ export function MemoryDiagram({ step }: MemoryDiagramProps) {
                         : "border-sky-200 bg-sky-50/50"
                   }`}
                 >
-                  <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                  <div className="flex items-center justify-between text-xs text-slate-600 mb-1">
                     <span className="font-mono">
                       {obj.type} @ {obj.id}
                     </span>
@@ -288,10 +288,10 @@ export function MemoryDiagram({ step }: MemoryDiagramProps) {
                             ref={(el) => {
                               nestedRefs.current[`${obj.id}:${idx}`] = el;
                             }}
-                            className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${
+                            className={`text-xs font-mono px-1.5 py-0.5 rounded border ${
                               isNestedContainer
                                 ? "border-violet-300 bg-white text-violet-800"
-                                : "border-slate-200 bg-white/70 text-slate-500"
+                                : "border-slate-200 bg-white/70 text-slate-600"
                             }`}
                           >
                             {isNestedContainer ? `→ ${childId}` : child?.repr ?? childId}

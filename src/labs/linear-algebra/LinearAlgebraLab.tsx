@@ -97,8 +97,10 @@ export function LinearAlgebraLab({
   }, [topic.id, topic.initialLabConfig]);
 
   const derived = useMemo(() => computeLinearAlgebraDerived(state), [state]);
-  const activeMatrix: Matrix2x2 =
-    state.mode === "compose" ? derived.composition : matrixFromState(state);
+  const activeMatrix = useMemo<Matrix2x2>(
+    () => (state.mode === "compose" ? derived.composition : matrixFromState(state)),
+    [derived.composition, state],
+  );
   const activeDerived = useMemo(() => {
     const det = activeMatrix.m00 * activeMatrix.m11 - activeMatrix.m01 * activeMatrix.m10;
     const trace = activeMatrix.m00 + activeMatrix.m11;
@@ -347,7 +349,7 @@ export function LinearAlgebraLab({
                 />
               </div>
             ) : (
-              <p className="text-[11px] text-slate-500 border-t border-slate-100 pt-2">
+              <p className="text-xs text-slate-500 border-t border-slate-100 pt-2">
                 Compose mode lets you multiply M by a second matrix N and compare MN with NM.
               </p>
             )}
@@ -358,7 +360,7 @@ export function LinearAlgebraLab({
                 checked={showEigenvectors}
                 disabled={!predictionUnlocked}
                 onChange={(event) => setShowEigenvectors(event.target.checked)}
-                className="h-4 w-4 accent-indigo-600 disabled:opacity-60"
+                className="h-6 w-6 accent-indigo-600 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               />
               Show real eigenvector directions
             </label>
@@ -460,7 +462,7 @@ export function LinearAlgebraLab({
                 Dashed square = original unit square; colored polygon = transformed unit square
               </text>
             </svg>
-            <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-600">
+            <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
               <span>e1&apos; = first column of active matrix (solid green)</span>
               <span>e2&apos; = second column (dashed amber)</span>
               <span>Dotted violet = real eigenvector directions</span>
@@ -473,7 +475,7 @@ export function LinearAlgebraLab({
             className="border border-indigo-200 rounded-xl bg-indigo-50/70 p-3 text-xs text-indigo-950 leading-relaxed"
           >
             <div className="font-semibold text-indigo-900 mb-0.5">Current result</div>
-            <div className="font-mono text-[11px] mb-1">
+            <div className="font-mono text-xs mb-1">
               det(M) = {fmt(derived.determinant, 3)} · trace(M) = {fmt(derived.trace, 3)} · |det| area scale ={" "}
               {fmt(derived.unitSquareArea, 3)}
             </div>
@@ -488,11 +490,11 @@ export function LinearAlgebraLab({
 
           <div className="border border-slate-200 rounded-xl bg-white p-3 overflow-x-auto space-y-3">
             <table className="w-full text-xs text-left">
-              <caption className="text-left text-[11px] font-semibold text-slate-700 mb-1.5">
+              <caption className="text-left text-xs font-semibold text-slate-700 mb-1.5">
                 Matrix values and transform properties (text alternative to the plane diagram)
               </caption>
               <thead>
-                <tr className="text-[10px] uppercase tracking-wide text-slate-500">
+                <tr className="text-xs uppercase tracking-wide text-slate-500">
                   <th scope="col" className="py-1 pr-2 font-semibold">Quantity</th>
                   <th scope="col" className="py-1 pr-2 font-semibold">Value</th>
                   <th scope="col" className="py-1 font-semibold">Meaning</th>
@@ -542,11 +544,11 @@ export function LinearAlgebraLab({
 
             {state.mode === "compose" ? (
               <table className="w-full text-xs text-left">
-                <caption className="text-left text-[11px] font-semibold text-slate-700 mb-1.5">
+                <caption className="text-left text-xs font-semibold text-slate-700 mb-1.5">
                   Composition matrices for order {state.order}
                 </caption>
                 <thead>
-                  <tr className="text-[10px] uppercase tracking-wide text-slate-500">
+                  <tr className="text-xs uppercase tracking-wide text-slate-500">
                     <th scope="col" className="py-1 pr-2 font-semibold">Matrix</th>
                     <th scope="col" className="py-1 pr-2 font-semibold">Row 1</th>
                     <th scope="col" className="py-1 font-semibold">Row 2</th>
@@ -581,7 +583,7 @@ export function LinearAlgebraLab({
         </div>
       </div>
 
-      <p className="text-[11px] text-slate-500 leading-relaxed">
+      <p className="text-xs text-slate-500 leading-relaxed">
         Scope note: 2×2 real matrices acting on R². det, trace, unit-square area, independence, and eigenvalue reality
         always refer to matrix M; compose mode applies N first for order MN (M·N) or M first for order NM (N·M).
         Real eigenvalues can repeat, in which case one eigendirection is shown. The signed area scale of the active

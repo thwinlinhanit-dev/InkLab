@@ -281,7 +281,7 @@ export function EconomicsSimLab({ topic, ref, onStateChange }: Props) {
                     setState((s) => ({ ...s, [sl.key]: next }));
                     setLastAction(`drag_${sl.key}`);
                   }}
-                  className={`w-full ${sl.color}`}
+                  className={`min-h-9 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${sl.color}`}
                 />
               </div>
             ))}
@@ -350,13 +350,13 @@ export function EconomicsSimLab({ topic, ref, onStateChange }: Props) {
                               <span className="font-mono font-bold text-slate-900">
                                 ({gt.rowPayoffs[row][col]}, {gt.colPayoffs[row][col]})
                               </span>
-                              {isNash ? <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-semibold">Nash</span> : null}
+                              {isNash ? <span className="px-1.5 py-0.5 rounded bg-success-700 text-white text-xs font-semibold">Nash</span> : null}
                             </div>
-                            <div className="flex flex-wrap gap-1 text-[10px]">
-                              <span className={`px-1.5 py-0.5 rounded border ${rowBRHere ? "border-sky-300 bg-sky-50 text-sky-800 font-semibold" : "border-slate-200 bg-white text-slate-400"}`}>
+                            <div className="flex flex-wrap gap-1 text-xs">
+                              <span className={`px-1.5 py-0.5 rounded border ${rowBRHere ? "border-sky-300 bg-sky-50 text-sky-800 font-semibold" : "border-slate-200 bg-white text-slate-600"}`}>
                                 Row BR {rowBRHere ? "✓" : "—"}
                               </span>
-                              <span className={`px-1.5 py-0.5 rounded border ${colBRHere ? "border-amber-300 bg-amber-50 text-amber-800 font-semibold" : "border-slate-200 bg-white text-slate-400"}`}>
+                              <span className={`px-1.5 py-0.5 rounded border ${colBRHere ? "border-amber-300 bg-amber-50 text-amber-800 font-semibold" : "border-slate-200 bg-white text-slate-600"}`}>
                                 Col BR {colBRHere ? "✓" : "—"}
                               </span>
                             </div>
@@ -374,14 +374,14 @@ export function EconomicsSimLab({ topic, ref, onStateChange }: Props) {
             {[0, 1].flatMap((row) =>
               [0, 1].map((col) => (
                 <div key={`${row}-${col}`} className="border border-slate-100 rounded-lg p-2.5 space-y-1.5">
-                  <div className="text-[11px] font-semibold text-slate-700">
+                  <div className="text-xs font-semibold text-slate-700">
                     ({ROW_ACTIONS[row]}, {COL_ACTIONS[col]})
                   </div>
                   {(["row", "col"] as const).map((player) => {
                     const key = player === "col" ? COL_PAYOFF_KEYS[row][col] : ROW_PAYOFF_KEYS[row][col];
                     const value = state[key];
                     return (
-                      <div key={player} className="flex items-center gap-2 text-[11px]">
+                      <div key={player} className="flex items-center gap-2 text-xs">
                         <label htmlFor={`payoff-${player}-${row}-${col}`} className="w-9 text-slate-500 capitalize">{player}</label>
                         <input
                           id={`payoff-${player}-${row}-${col}`}
@@ -395,7 +395,7 @@ export function EconomicsSimLab({ topic, ref, onStateChange }: Props) {
                             setState((s) => ({ ...s, [key]: next }));
                             setLastAction("drag_payoff");
                           }}
-                          className="flex-1 accent-slate-700"
+                          className="min-h-9 flex-1 cursor-pointer accent-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         />
                         <span className="w-9 text-right font-mono font-semibold text-slate-900 tabular-nums">{value}</span>
                       </div>
@@ -431,7 +431,7 @@ export function EconomicsSimLab({ topic, ref, onStateChange }: Props) {
               const passed = evaluateEconomicsCondition(state, qc.expectedCondition);
               return (
                 <div key={qc.id} className={`flex items-start gap-2 text-xs rounded-lg p-2 border ${passed ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-slate-200 bg-slate-50 text-slate-700"}`}>
-                  <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${passed ? "text-emerald-600" : "text-slate-300"}`} />
+                  <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${passed ? "text-success-700" : "text-slate-500"}`} />
                   <div><span className="font-medium">{qc.prompt}</span>{passed ? <span className="ml-1.5 font-semibold text-emerald-700">Passed</span> : null}</div>
                 </div>
               );

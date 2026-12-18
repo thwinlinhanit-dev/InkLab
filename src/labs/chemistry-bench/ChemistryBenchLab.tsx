@@ -279,7 +279,7 @@ export function ChemistryBenchLab({
                     ? "pH scale and dominant ions"
                     : "Titration curve (strong acid + strong base)"}
               </figcaption>
-              <span className="text-[11px] font-mono text-slate-500">ideal, 25 °C</span>
+              <span className="text-xs font-mono text-slate-500">ideal, 25 °C</span>
             </div>
 
             {state.mode === "dilution" ? (
@@ -498,7 +498,7 @@ export function ChemistryBenchLab({
             <div className="flex flex-wrap items-center gap-2 mb-1">
               <span className="font-semibold text-emerald-900">Current result</span>
               {phCategory ? (
-                <span className="inline-block px-2 py-0.5 text-[11px] font-semibold rounded border border-emerald-300 bg-white text-emerald-950">
+                <span className="inline-block px-2 py-0.5 text-xs font-semibold rounded border border-emerald-300 bg-white text-emerald-950">
                   Solution status: {phCategory}
                 </span>
               ) : null}
@@ -508,7 +508,7 @@ export function ChemistryBenchLab({
 
           <div className="border border-slate-200 rounded-xl bg-white p-3 overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <caption className="text-left text-[11px] font-semibold text-slate-700 mb-1.5">
+              <caption className="text-left text-xs font-semibold text-slate-700 mb-1.5">
                 Current readings (text alternative to the diagram)
               </caption>
               <tbody className="divide-y divide-slate-100">
@@ -760,7 +760,7 @@ export function ChemistryBenchLab({
             ) : null}
           </div>
 
-          <p className="text-[11px] text-slate-500 leading-relaxed">
+          <p className="text-xs text-slate-500 leading-relaxed">
             Scope note: this bench models ideal aqueous strong monoprotic acids and bases at 25 °C
             with complete dissociation. It does not include weak-acid equilibria, buffers, activity
             coefficients, precipitation, or indicator colors.

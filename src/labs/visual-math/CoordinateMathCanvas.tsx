@@ -110,19 +110,19 @@ export function CoordinateMathCanvas({
 
         <div className="grid grid-cols-3 gap-3 text-center">
           <div className="border border-slate-200 rounded-lg bg-slate-50 px-3 py-2">
-            <div className="text-[11px] text-slate-500">Equation</div>
+            <div className="text-xs text-slate-500">Equation</div>
             <div className="font-mono text-sm font-semibold text-slate-900 tabular-nums">
               y = {slope.toFixed(1)}x {intercept >= 0 ? "+" : "-"} {Math.abs(intercept).toFixed(1)}
             </div>
           </div>
           <div className="border border-slate-200 rounded-lg bg-slate-50 px-3 py-2">
-            <div className="text-[11px] text-slate-500">Slope Direction</div>
+            <div className="text-xs text-slate-500">Slope Direction</div>
             <div className="text-sm font-semibold text-slate-900">
               {slope > 0 ? "Rising" : slope < 0 ? "Falling" : "Horizontal"}
             </div>
           </div>
           <div className="border border-slate-200 rounded-lg bg-slate-50 px-3 py-2">
-            <div className="text-[11px] text-slate-500">X-Intercept</div>
+            <div className="text-xs text-slate-500">X-Intercept</div>
             <div className="font-mono text-sm font-semibold text-slate-900 tabular-nums">
               {xIntercept}
             </div>
@@ -204,19 +204,19 @@ export function CoordinateMathCanvas({
 
       <div className="grid grid-cols-3 gap-3 text-center">
         <div className="border border-sky-200 rounded-lg bg-sky-50 px-3 py-2">
-          <div className="text-[11px] text-sky-700">cos(θ) (X)</div>
+          <div className="text-xs text-sky-700">cos(θ) (X)</div>
           <div className="font-mono text-sm font-semibold text-sky-950 tabular-nums">
             {cosVal.toFixed(3)}
           </div>
         </div>
         <div className="border border-emerald-200 rounded-lg bg-emerald-50 px-3 py-2">
-          <div className="text-[11px] text-emerald-700">sin(θ) (Y)</div>
+          <div className="text-xs text-emerald-700">sin(θ) (Y)</div>
           <div className="font-mono text-sm font-semibold text-emerald-950 tabular-nums">
             {sinVal.toFixed(3)}
           </div>
         </div>
         <div className="border border-slate-200 rounded-lg bg-slate-50 px-3 py-2">
-          <div className="text-[11px] text-slate-500">Region</div>
+          <div className="text-xs text-slate-500">Region</div>
           <div className="text-xs font-semibold text-slate-900 pt-0.5">{quadrant}</div>
         </div>
       </div>

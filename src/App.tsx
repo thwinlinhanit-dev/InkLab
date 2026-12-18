@@ -108,7 +108,8 @@ export default function App() {
       window.history.pushState({}, "", normalized);
     }
     setCurrentPath(normalized);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
   }, []);
 
   useEffect(() => {
@@ -225,6 +226,7 @@ export default function App() {
       <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900">
         <Header
           currentPath={currentPath}
+          topics={topics}
           onNavigate={navigate}
           user={user}
           authReady={authReady}
@@ -236,29 +238,22 @@ export default function App() {
           }}
         />
 
-        <div className="flex-1">{renderPage()}</div>
+        <div id="app-content" className="flex flex-1 flex-col">
+          <div className="flex-1">{renderPage()}</div>
 
-        <footer className="border-t border-slate-200 bg-white mt-12">
-          <div className="max-w-[1360px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
-            <span>InkLab · Tactile STEM Simulations &amp; Synchronized Sketching</span>
-            <div className="flex items-center gap-4">
+          <footer className="mt-12 border-t border-slate-200 bg-white">
+            <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-4 py-4 text-xs text-slate-600 sm:px-6">
+              <span>InkLab · Tactile STEM Simulations &amp; Synchronized Sketching</span>
               <button
                 type="button"
                 onClick={() => navigate("/tree")}
-                className="hover:text-slate-900"
+                className="inline-flex min-h-8 items-center rounded-sm hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 Knowledge Tree
               </button>
-              <button
-                type="button"
-                onClick={() => navigate("/dev/beat-playground")}
-                className="hover:text-slate-900"
-              >
-                Beat Studio
-              </button>
             </div>
-          </div>
-        </footer>
+          </footer>
+        </div>
 
         <CreditLedgerModal
           open={ledgerOpen}

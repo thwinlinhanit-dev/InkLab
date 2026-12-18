@@ -88,7 +88,7 @@ export function PhysicsMotionCanvas({ state }: PhysicsMotionCanvasProps) {
                   x={gx}
                   y={groundY + 20}
                   textAnchor="middle"
-                  className="fill-slate-400 text-[11px] font-mono"
+                  className="fill-slate-600 text-[11px] font-mono"
                 >
                   {meters}m
                 </text>

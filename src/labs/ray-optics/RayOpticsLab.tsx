@@ -442,7 +442,7 @@ export function RayOpticsLab({
                 </text>
               )}
             </svg>
-            <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-500">
+            <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
               <span>Blue solid arrow: object</span>
               <span>Solid arrow: real image</span>
               <span>Dashed arrow: virtual image</span>
@@ -461,7 +461,7 @@ export function RayOpticsLab({
 
           <div className="border border-slate-200 rounded-xl bg-white p-3 overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <caption className="text-left text-[11px] font-semibold text-slate-700 mb-1.5">
+              <caption className="text-left text-xs font-semibold text-slate-700 mb-1.5">
                 Image data (text alternative to the ray diagram)
               </caption>
               <tbody className="divide-y divide-slate-100">
@@ -656,7 +656,7 @@ export function RayOpticsLab({
             </div>
           </div>
 
-          <p className="text-[11px] text-slate-500 leading-relaxed">
+          <p className="text-xs text-slate-500 leading-relaxed">
             Scope note: paraxial thin-lens model only (ignores lens thickness, spherical aberration,
             and dispersion). Screen focus tolerance is ±0.5 cm; real images are inverted, virtual
             images are upright.

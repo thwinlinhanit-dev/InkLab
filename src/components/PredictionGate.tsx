@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { PredictionCheck } from "../curriculum/schema.ts";
 
 interface PredictionGateProps {
@@ -23,28 +24,34 @@ export function PredictionGate({
 }: PredictionGateProps) {
   const answered = answer !== null;
   const isCorrect = answer === check.correctIndex;
+  const uid = useId();
+  const statusId = `${uid}-status`;
+  const explanationId = `${uid}-explanation`;
   return (
     <section
-      className="border border-violet-200 rounded-xl bg-violet-50/70 p-4 space-y-2.5"
+      className="space-y-3 rounded-xl border border-primary-200 bg-primary-50/70 p-4 sm:p-5"
       aria-label={eyebrow}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xs font-semibold text-violet-950">{eyebrow}</h2>
+        <h2 className="text-sm font-semibold text-primary-950">{eyebrow}</h2>
         {answered ? (
           <span
+            id={statusId}
             role="status"
             aria-live="polite"
-            className={`text-xs font-semibold ${isCorrect ? "text-emerald-700" : "text-amber-800"}`}
+            className={`text-xs font-semibold ${
+              isCorrect ? "text-success-700" : "text-warning-800"
+            }`}
           >
             {isCorrect
               ? "Prediction confirmed - lab unlocked"
               : "Prediction recorded - test it in the lab to see why"}
           </span>
         ) : (
-          <span className="text-[11px] text-violet-700">{lockedHint}</span>
+          <span className="text-xs font-medium text-primary-800">{lockedHint}</span>
         )}
       </div>
-      <p className="text-sm text-slate-800">{check.question}</p>
+      <p className="text-sm leading-relaxed text-slate-900">{check.question}</p>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Prediction options">
         {check.options.map((option, idx) => {
           const isPicked = answer === idx;
@@ -55,16 +62,19 @@ export function PredictionGate({
               type="button"
               disabled={answered}
               aria-pressed={isPicked}
+              aria-describedby={
+                answered ? `${statusId}${check.explanation ? ` ${explanationId}` : ""}` : undefined
+              }
               onClick={() => onAnswer(idx)}
-              className={`min-h-9 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors motion-reduce:transition-none text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 ${
+              className={`min-h-10 max-w-full rounded-lg border px-3 py-2 text-left text-xs font-medium leading-relaxed transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none ${
                 answered && isAnswer
-                  ? "border-emerald-300 bg-emerald-50 text-emerald-900"
+                  ? "border-success-300 bg-success-50 text-success-950"
                   : answered && isPicked
-                    ? "border-amber-300 bg-amber-50 text-amber-900"
-                    : "border-violet-200 bg-white text-slate-800 hover:border-violet-400 disabled:opacity-70"
+                    ? "border-warning-300 bg-warning-50 text-warning-950"
+                    : "border-primary-200 bg-white text-slate-800 hover:border-primary-400 disabled:opacity-80"
               }`}
             >
-              <span className="font-semibold mr-1" aria-hidden="true">
+              <span className="mr-1 font-semibold" aria-hidden="true">
                 {String.fromCharCode(65 + idx)}.
               </span>
               {option}
@@ -75,7 +85,9 @@ export function PredictionGate({
         })}
       </div>
       {answered && check.explanation ? (
-        <p className="text-xs text-violet-900/80">{check.explanation}</p>
+        <p id={explanationId} className="text-xs leading-relaxed text-primary-900">
+          {check.explanation}
+        </p>
       ) : null}
     </section>
   );

@@ -9,6 +9,8 @@ interface InkCanvasProps {
   isPlaying?: boolean;
   emptyHeadline?: string;
   emptySubtitle?: string;
+  /** Removes the bottom radius/border so playback controls can attach flush below. */
+  attachedFooter?: boolean;
 }
 
 function AnimatedStrokePath({
@@ -123,6 +125,7 @@ export function InkCanvas({
   isPlaying,
   emptyHeadline = "Visual Chalkboard Ready",
   emptySubtitle = "Play a guided explanation or ask a question below to sketch step-by-step diagrams synchronized with voice.",
+  attachedFooter = false,
 }: InkCanvasProps) {
   const fontSizeClass = useMemo(
     () => ({
@@ -134,23 +137,27 @@ export function InkCanvas({
   );
 
   return (
-    <div className="relative flex flex-col w-full h-full min-h-[340px] bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+    <div
+      className={`relative flex h-full w-full min-h-[340px] flex-col overflow-hidden border border-slate-200 bg-white shadow-xs ${
+        attachedFooter ? "rounded-t-xl border-b-0" : "rounded-xl"
+      }`}
+    >
       {/* Subtle stage bar */}
-      <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-100 bg-slate-50/70">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-xs font-medium text-slate-500 whitespace-nowrap">
+      <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-2.5">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="whitespace-nowrap text-xs font-medium text-slate-600">
             Sketch Stage
           </span>
           {lessonTitle ? (
             <>
-              <span className="text-slate-300" aria-hidden="true">·</span>
-              <span className="text-xs font-semibold text-slate-800 truncate">
+              <span className="text-slate-400" aria-hidden="true">·</span>
+              <span className="truncate text-xs font-semibold text-slate-800">
                 {lessonTitle}
               </span>
             </>
           ) : null}
         </div>
-        <span className="text-xs text-slate-400 font-mono tabular-nums whitespace-nowrap">
+        <span className="whitespace-nowrap font-mono text-xs tabular-nums text-slate-600">
           1000 × 600
         </span>
       </div>

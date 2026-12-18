@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="InkLab">
+  <rect width="64" height="64" rx="14" fill="#0369a1"/>
+  <path d="M20 45c8-2 11-10 13-22 2 9 6 13 11 15-6 1-11 5-13 10-3-2-7-3-11-3Z" fill="#ffffff"/>
+  <circle cx="45" cy="21" r="4" fill="#7dd3fc"/>
+</svg>

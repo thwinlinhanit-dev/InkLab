@@ -170,7 +170,7 @@ export function BeatPlaygroundPage() {
     <main className="max-w-[1120px] mx-auto px-6 py-8 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-          <p className="text-xs font-medium text-sky-700">
+          <p className="text-xs font-medium text-primary-700">
             Beat Synchronization Studio · Zero-API Verification
           </p>
           <h1 className="font-display text-2xl font-bold text-slate-900 mt-1">
@@ -197,15 +197,15 @@ export function BeatPlaygroundPage() {
       />
 
       {machineState === "waiting_for_learner" && activeBeat?.pauseForLearner ? (
-        <div className="border border-amber-300 bg-amber-50 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="text-sm text-amber-950">
+        <div className="border border-warning-300 bg-warning-50 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="text-sm text-warning-950">
             <span className="font-semibold">Learner Checkpoint: </span>
             {activeBeat.pauseForLearner.prompt}
           </div>
           <button
             type="button"
             onClick={() => send({ type: "LEARNER_CHECK_PASSED" })}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-primary-700 text-white hover:bg-primary-800 whitespace-nowrap"
           >
             <CheckCircle2 className="w-4 h-4" />
             Verify &amp; Continue
@@ -248,9 +248,10 @@ export function BeatPlaygroundPage() {
             type="button"
             onClick={handleReplayBeat}
             disabled={!snapshot.context.timeline}
+            aria-describedby={!snapshot.context.timeline ? "beat-playback-hint" : undefined}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 whitespace-nowrap"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             Replay Beat
           </button>
 
@@ -258,9 +259,14 @@ export function BeatPlaygroundPage() {
             type="button"
             onClick={() => send({ type: "SKIP" })}
             disabled={machineState === "idle" || machineState === "completed"}
+            aria-describedby={
+              machineState === "idle" || machineState === "completed"
+                ? "beat-playback-hint"
+                : undefined
+            }
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 whitespace-nowrap"
           >
-            <SkipForward className="w-3.5 h-3.5" />
+            <SkipForward className="w-3.5 h-3.5" aria-hidden="true" />
             Skip Beat
           </button>
         </div>
@@ -283,6 +289,17 @@ export function BeatPlaygroundPage() {
           )}
         </button>
       </div>
+      {!snapshot.context.timeline ||
+      machineState === "idle" ||
+      machineState === "completed" ? (
+        <p id="beat-playback-hint" className="text-xs text-slate-600">
+          {!snapshot.context.timeline
+            ? "Play the 3-beat demo or load a lesson timeline to enable beat controls."
+            : machineState === "completed"
+              ? "Playback finished. Choose Play 3-Beat Demo to restart the timeline."
+              : "Start playback to enable Replay Beat and Skip Beat."}
+        </p>
+      ) : null}
     </main>
   );
 }

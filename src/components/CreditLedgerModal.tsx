@@ -105,7 +105,7 @@ export function CreditLedgerModal({
                         <td className="py-2 px-3 text-slate-500 truncate max-w-[140px]">
                           {row.topicId}
                         </td>
-                        <td className="py-2 px-3 font-mono text-[11px]">
+                        <td className="py-2 px-3 font-mono text-xs">
                           {row.status}
                         </td>
                         <td className="py-2 px-3 text-right font-mono tabular-nums">

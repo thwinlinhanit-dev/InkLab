@@ -268,7 +268,7 @@ export function GeneticsLab({ topic, ref, onStateChange, predictionUnlocked = tr
                   onChange={(parent1) => updateState({ parent1 }, "set_parent1")}
                   disabled={!predictionUnlocked}
                 />
-                <p className="text-[11px] text-slate-500 -mt-1">
+                <p className="text-xs text-slate-500 -mt-1">
                   Parent 1: {genotypeLabel(state.parent1)} ({state.parent1})
                 </p>
                 <ToggleGroup
@@ -278,7 +278,7 @@ export function GeneticsLab({ topic, ref, onStateChange, predictionUnlocked = tr
                   onChange={(parent2) => updateState({ parent2 }, "set_parent2")}
                   disabled={!predictionUnlocked}
                 />
-                <p className="text-[11px] text-slate-500 -mt-1">
+                <p className="text-xs text-slate-500 -mt-1">
                   Parent 2: {genotypeLabel(state.parent2)} ({state.parent2})
                 </p>
                 <ToggleGroup
@@ -327,7 +327,7 @@ export function GeneticsLab({ topic, ref, onStateChange, predictionUnlocked = tr
                         seed: (prev.seed + 1) % (GENETICS_RANGES.seed.max + 1),
                       }));
                     }}
-                    className="min-h-9 px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60"
+                    className="min-h-9 px-3 py-1.5 text-xs font-medium rounded-lg bg-primary-700 text-white hover:bg-primary-800 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60"
                   >
                     Simulate with next seed
                   </button>
@@ -352,7 +352,7 @@ export function GeneticsLab({ topic, ref, onStateChange, predictionUnlocked = tr
                   }
                   disabled={!predictionUnlocked}
                 />
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs text-slate-500">
                   Use the pedigree evidence on the right. Select the hypothesis that can explain an affected child
                   born to two unaffected parents.
                 </p>
@@ -532,7 +532,7 @@ export function GeneticsLab({ topic, ref, onStateChange, predictionUnlocked = tr
                 className="border border-emerald-200 rounded-xl bg-emerald-50/60 p-3 text-xs text-emerald-950 leading-relaxed"
               >
                 <div className="font-semibold text-emerald-900 mb-0.5">Current result</div>
-                <div className="font-mono text-[11px] mb-1">
+                <div className="font-mono text-xs mb-1">
                   {state.parent1} × {state.parent2} → AA {derived.genotypeCounts.AA} · Aa{" "}
                   {derived.genotypeCounts.Aa} · aa {derived.genotypeCounts.aa} · phenotype ratio {ratioText} ·
                   carrier probability {carrierText}
@@ -542,11 +542,11 @@ export function GeneticsLab({ topic, ref, onStateChange, predictionUnlocked = tr
 
               <div className="border border-slate-200 rounded-xl bg-white p-3 overflow-x-auto space-y-3">
                 <table className="w-full text-xs text-left">
-                  <caption className="text-left text-[11px] font-semibold text-slate-700 mb-1.5">
+                  <caption className="text-left text-xs font-semibold text-slate-700 mb-1.5">
                     Punnett square genotypes and probabilities (text alternative to the diagram)
                   </caption>
                   <thead>
-                    <tr className="text-[10px] uppercase tracking-wide text-slate-500">
+                    <tr className="text-xs uppercase tracking-wide text-slate-500">
                       <th scope="col" className="py-1 pr-2 font-semibold">Genotype</th>
                       <th scope="col" className="py-1 pr-2 font-semibold">Outcome count</th>
                       <th scope="col" className="py-1 pr-2 font-semibold">Probability</th>
@@ -573,11 +573,11 @@ export function GeneticsLab({ topic, ref, onStateChange, predictionUnlocked = tr
                 </table>
 
                 <table className="w-full text-xs text-left">
-                  <caption className="text-left text-[11px] font-semibold text-slate-700 mb-1.5">
+                  <caption className="text-left text-xs font-semibold text-slate-700 mb-1.5">
                     Simulated offspring counts and rates (text alternative to the bar)
                   </caption>
                   <thead>
-                    <tr className="text-[10px] uppercase tracking-wide text-slate-500">
+                    <tr className="text-xs uppercase tracking-wide text-slate-500">
                       <th scope="col" className="py-1 pr-2 font-semibold">Category</th>
                       <th scope="col" className="py-1 pr-2 font-semibold text-right">Count</th>
                       <th scope="col" className="py-1 font-semibold text-right">Observed rate</th>
@@ -683,7 +683,7 @@ export function GeneticsLab({ topic, ref, onStateChange, predictionUnlocked = tr
                 className="border border-emerald-200 rounded-xl bg-emerald-50/60 p-3 text-xs text-emerald-950 leading-relaxed"
               >
                 <div className="font-semibold text-emerald-900 mb-0.5">Current result</div>
-                <div className="font-mono text-[11px] mb-1">
+                <div className="font-mono text-xs mb-1">
                   Selected hypothesis: {state.inheritanceMode === "autosomal_recessive" ? "autosomal recessive" : "autosomal dominant"}
                 </div>
                 <p>{describeGeneticsState(state)}</p>
@@ -702,11 +702,11 @@ export function GeneticsLab({ topic, ref, onStateChange, predictionUnlocked = tr
 
               <div className="border border-slate-200 rounded-xl bg-white p-3 overflow-x-auto">
                 <table className="w-full text-xs text-left">
-                  <caption className="text-left text-[11px] font-semibold text-slate-700 mb-1.5">
+                  <caption className="text-left text-xs font-semibold text-slate-700 mb-1.5">
                     Pedigree individuals and evidence (text alternative to the diagram)
                   </caption>
                   <thead>
-                    <tr className="text-[10px] uppercase tracking-wide text-slate-500">
+                    <tr className="text-xs uppercase tracking-wide text-slate-500">
                       <th scope="col" className="py-1 pr-2 font-semibold">Individual</th>
                       <th scope="col" className="py-1 pr-2 font-semibold">Sex</th>
                       <th scope="col" className="py-1 pr-2 font-semibold">Parents</th>
@@ -734,7 +734,7 @@ export function GeneticsLab({ topic, ref, onStateChange, predictionUnlocked = tr
         </div>
       </div>
 
-      <p className="text-[11px] text-slate-500 leading-relaxed">
+      <p className="text-xs text-slate-500 leading-relaxed">
         Scope note: single-gene autosomal Mendelian traits with complete dominance (autosomal recessive and autosomal
         dominant models only). Sex-linked traits, epistasis, and mutation are out of scope. Simulated offspring use a
         seeded deterministic PRNG, so identical controls always produce identical counts. Carrier probability is

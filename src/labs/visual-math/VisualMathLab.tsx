@@ -313,7 +313,7 @@ export function VisualMathLab({ topic, ref, onStateChange }: VisualMathLabProps)
                   setState((s) => ({ ...s, slices: Number(e.target.value) }));
                   setLastAction("drag_slices");
                 }}
-                className="w-full accent-sky-600"
+                className="w-full min-h-9 cursor-pointer accent-sky-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               />
             </div>
 
@@ -337,7 +337,7 @@ export function VisualMathLab({ topic, ref, onStateChange }: VisualMathLabProps)
                   setState((s) => ({ ...s, radius: Number(e.target.value) }));
                   setLastAction("drag_radius");
                 }}
-                className="w-full accent-emerald-600"
+                className="w-full min-h-9 cursor-pointer accent-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               />
             </div>
           </>
@@ -365,7 +365,7 @@ export function VisualMathLab({ topic, ref, onStateChange }: VisualMathLabProps)
                   setState((s) => ({ ...s, slope: Number(e.target.value) }));
                   setLastAction("drag_slope");
                 }}
-                className="w-full accent-sky-600"
+                className="w-full min-h-9 cursor-pointer accent-sky-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               />
             </div>
 
@@ -389,7 +389,7 @@ export function VisualMathLab({ topic, ref, onStateChange }: VisualMathLabProps)
                   setState((s) => ({ ...s, intercept: Number(e.target.value) }));
                   setLastAction("drag_intercept");
                 }}
-                className="w-full accent-emerald-600"
+                className="w-full min-h-9 cursor-pointer accent-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               />
             </div>
           </>
@@ -417,7 +417,7 @@ export function VisualMathLab({ topic, ref, onStateChange }: VisualMathLabProps)
                   setState((s) => ({ ...s, curveA: Number(e.target.value) }));
                   setLastAction("drag_curve_a");
                 }}
-                className="w-full accent-violet-600"
+                className="w-full min-h-9 cursor-pointer accent-violet-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -440,7 +440,7 @@ export function VisualMathLab({ topic, ref, onStateChange }: VisualMathLabProps)
                   setState((s) => ({ ...s, pointX: Number(e.target.value) }));
                   setLastAction("drag_point_x");
                 }}
-                className="w-full accent-amber-600"
+                className="w-full min-h-9 cursor-pointer accent-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -463,7 +463,7 @@ export function VisualMathLab({ topic, ref, onStateChange }: VisualMathLabProps)
                   setState((s) => ({ ...s, rectangles: Number(e.target.value) }));
                   setLastAction("drag_rectangles");
                 }}
-                className="w-full accent-sky-600"
+                className="w-full min-h-9 cursor-pointer accent-sky-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               />
             </div>
           </>
@@ -490,7 +490,7 @@ export function VisualMathLab({ topic, ref, onStateChange }: VisualMathLabProps)
                 setState((s) => ({ ...s, angleDeg: Number(e.target.value) }));
                 setLastAction("drag_angle");
               }}
-              className="w-full accent-sky-600"
+              className="w-full min-h-9 cursor-pointer accent-sky-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             />
           </div>
         ) : null}
@@ -514,7 +514,7 @@ export function VisualMathLab({ topic, ref, onStateChange }: VisualMathLabProps)
                 >
                   <CheckCircle2
                     className={`w-4 h-4 shrink-0 mt-0.5 ${
-                      passed ? "text-emerald-600" : "text-slate-300"
+                      passed ? "text-success-700" : "text-slate-500"
                     }`}
                   />
                   <div>

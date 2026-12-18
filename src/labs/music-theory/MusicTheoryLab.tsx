@@ -256,15 +256,15 @@ export function MusicTheoryLab({ topic, ref, onStateChange }: Props) {
     <div className="flex flex-col gap-4 w-full">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs">
-          <Volume2 className={`w-4 h-4 ${audioUnlocked ? "text-emerald-600" : "text-slate-400"}`} />
+          <Volume2 className={`w-4 h-4 ${audioUnlocked ? "text-success-700" : "text-slate-500"}`} />
           <span className="font-semibold text-slate-800">Music Theory &amp; Ear Training</span>
-          <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${audioUnlocked ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-600"}`}>
+          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${audioUnlocked ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-600"}`}>
             {audioUnlocked ? "Web Audio unlocked" : "Click any key to enable audio"}
           </span>
         </div>
         <div className="flex items-center gap-2">
           {nowPlayingLabel ? (
-            <span className="text-[11px] font-mono text-sky-700 bg-sky-50 border border-sky-200 rounded-md px-2 py-1">{nowPlayingLabel}</span>
+            <span className="text-xs font-mono text-sky-700 bg-sky-50 border border-sky-200 rounded-md px-2 py-1">{nowPlayingLabel}</span>
           ) : null}
           <button
             type="button"
@@ -303,7 +303,7 @@ export function MusicTheoryLab({ topic, ref, onStateChange }: Props) {
                     setState((s) => ({ ...s, selectedNote: key.note }));
                     setLastAction(`piano:${key.note}`);
                   }}
-                  className={`relative flex-1 rounded-b-md border border-slate-300 pt-1 text-[10px] font-mono font-semibold transition-colors flex items-end justify-center pb-1.5 ${
+                  className={`relative flex-1 rounded-b-md border border-slate-300 pt-1 text-xs font-mono font-semibold transition-colors flex items-end justify-center pb-1.5 ${
                     selected ? "bg-sky-200 text-sky-950" : "bg-white text-slate-500 hover:bg-slate-100"
                   }`}
                 >
@@ -326,11 +326,13 @@ export function MusicTheoryLab({ topic, ref, onStateChange }: Props) {
                     setLastAction(`piano:${key.note}`);
                   }}
                   style={{ left: `${key.leftPct}%` }}
-                  className={`absolute top-0 z-10 h-[62%] w-[5.6%] -translate-x-1/2 rounded-b-md border border-slate-700 text-[9px] font-mono flex items-end justify-center pb-1 ${
-                    selected ? "bg-sky-500 text-white" : "bg-slate-900 text-slate-300 hover:bg-slate-700"
+                  className={`absolute top-0 z-10 h-[62%] w-[5.6%] -translate-x-1/2 rounded-b-md border border-slate-700 pb-1 font-mono text-xs leading-none flex items-end justify-center ${
+                    selected ? "bg-primary-700 text-white" : "bg-slate-900 text-slate-300 hover:bg-slate-700"
                   }`}
                 >
-                  {key.note}
+                  <span className="hidden sm:inline" aria-hidden="true">
+                    {key.note}
+                  </span>
                 </button>
               );
             })}
@@ -349,7 +351,7 @@ export function MusicTheoryLab({ topic, ref, onStateChange }: Props) {
             <div className="absolute inset-[20%] rounded-full border border-dashed border-slate-300 flex items-center justify-center text-center">
               <div>
                 <div className="text-2xl font-display font-bold text-slate-900">{state.selectedKey}</div>
-                <div className="text-[10px] text-slate-500">major · {scaleNotes.length} notes</div>
+                <div className="text-xs text-slate-500">major · {scaleNotes.length} notes</div>
               </div>
             </div>
             {CIRCLE_OF_FIFTHS.map((key, idx) => {
@@ -369,7 +371,7 @@ export function MusicTheoryLab({ topic, ref, onStateChange }: Props) {
                     left: `${50 + 41 * Math.cos(angle)}%`,
                     top: `${50 + 41 * Math.sin(angle)}%`,
                   }}
-                  className={`absolute -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full text-[11px] font-mono font-semibold border transition-colors ${
+                  className={`absolute -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full text-xs font-mono font-semibold border transition-colors ${
                     active
                       ? "bg-slate-900 text-white border-slate-900"
                       : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
@@ -411,7 +413,7 @@ export function MusicTheoryLab({ topic, ref, onStateChange }: Props) {
                   }));
                   setLastAction(`triad:${quality}`);
                 }}
-                className={`px-2 py-1.5 text-[11px] font-medium rounded-lg border capitalize whitespace-nowrap ${
+                className={`px-2 py-1.5 text-xs font-medium rounded-lg border capitalize whitespace-nowrap ${
                   state.lastTriadQuality === quality && canonicalPitchClass(state.lastTriadRoot ?? "") === canonicalPitchClass(state.selectedKey)
                     ? "border-slate-900 bg-slate-900 text-white"
                     : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
@@ -446,7 +448,7 @@ export function MusicTheoryLab({ topic, ref, onStateChange }: Props) {
                 }));
                 setLastAction(`interval:${iv.semitones}`);
               }}
-              className={`px-2.5 py-1 text-[11px] font-medium rounded-md border whitespace-nowrap ${
+              className={`px-2.5 py-1 text-xs font-medium rounded-md border whitespace-nowrap ${
                 state.lastIntervalSemitones === iv.semitones
                   ? "border-slate-900 bg-slate-900 text-white"
                   : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
@@ -496,7 +498,7 @@ export function MusicTheoryLab({ topic, ref, onStateChange }: Props) {
               const passed = evaluateMusicCondition(state, qc.expectedCondition);
               return (
                 <div key={qc.id} className={`flex items-start gap-2 text-xs rounded-lg p-2 border ${passed ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-slate-200 bg-slate-50 text-slate-700"}`}>
-                  <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${passed ? "text-emerald-600" : "text-slate-300"}`} />
+                  <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${passed ? "text-success-700" : "text-slate-500"}`} />
                   <div><span className="font-medium">{qc.prompt}</span>{passed ? <span className="ml-1.5 font-semibold text-emerald-700">Passed</span> : null}</div>
                 </div>
               );

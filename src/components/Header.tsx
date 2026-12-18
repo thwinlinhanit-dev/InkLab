@@ -1,10 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { User } from "firebase/auth";
-import { Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { formatCredits } from "../billing/credits.ts";
+import type { Topic } from "../curriculum/schema.ts";
+import { ALL_LAB_IDS, LAB_METADATA, labShortLabel } from "../labs/registry.ts";
+import { Button } from "./ui/Button.tsx";
 
 interface HeaderProps {
   currentPath: string;
+  topics: Topic[];
   onNavigate: (path: string) => void;
   user: User | null;
   authReady: boolean;
@@ -15,6 +20,7 @@ interface HeaderProps {
 
 export function Header({
   currentPath,
+  topics,
   onNavigate,
   user,
   authReady,
@@ -23,152 +29,388 @@ export function Header({
   onOpenLedger,
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [labsMenuOpen, setLabsMenuOpen] = useState(false);
 
-  const navItems = [
-    { label: "Knowledge Tree", path: "/tree" },
-    { label: "Python Lab", path: "/learn/python-list-aliasing" },
-    { label: "Math Lab", path: "/learn/circle-area-unrolling" },
-    { label: "Physics Lab", path: "/learn/projectile-motion-range" },
-    { label: "Beat Studio", path: "/dev/beat-playground" },
-  ];
+  const mobileTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const mobileCloseRef = useRef<HTMLButtonElement | null>(null);
+  const mobileDialogRef = useRef<HTMLDivElement | null>(null);
+  const wasMobileOpenRef = useRef(false);
 
-  const isActive = (path: string) => {
-    if (path === "/tree") return currentPath === "/" || currentPath === "/tree";
-    return currentPath === path;
-  };
+  const labsMenuRef = useRef<HTMLDivElement | null>(null);
+  const labsTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  const labLinks = ALL_LAB_IDS.map((labId) => {
+    const representative = topics.find((topic) => topic.labId === labId);
+    if (!representative) return null;
+    return {
+      id: labId,
+      label: LAB_METADATA[labId].name,
+      shortLabel: labShortLabel(labId),
+      path: `/learn/${representative.slug}`,
+    };
+  }).filter((item): item is NonNullable<typeof item> => item !== null);
+
+  let currentSlug = "";
+  if (currentPath.startsWith("/learn/")) {
+    try {
+      currentSlug = decodeURIComponent(currentPath.slice("/learn/".length));
+    } catch {
+      currentSlug = "";
+    }
+  }
+  const activeTopic = currentSlug ? topics.find((topic) => topic.slug === currentSlug) : undefined;
+  const activeLab = activeTopic ? labLinks.find((lab) => lab.id === activeTopic.labId) : undefined;
+  const isTreeActive = currentPath === "/tree" || currentPath === "/";
+  // Keep the active lab pointing at the lesson the learner is actually on,
+  // instead of the lab's representative topic.
+  const pathForLab = (lab: (typeof labLinks)[number]) =>
+    activeLab && lab.id === activeLab.id && currentPath.startsWith("/learn/") ? currentPath : lab.path;
 
   useEffect(() => {
     setMobileMenuOpen(false);
+    setLabsMenuOpen(false);
   }, [currentPath]);
 
+  // Close the desktop labs popover on outside click or Escape.
   useEffect(() => {
-    if (!mobileMenuOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileMenuOpen(false);
+    if (!labsMenuOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !labsMenuRef.current?.contains(event.target)) {
+        setLabsMenuOpen(false);
+      }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setLabsMenuOpen(false);
+        labsTriggerRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [labsMenuOpen]);
+
+  // Make the rest of the app inert while the mobile navigation dialog is open.
+  useEffect(() => {
+    const appContent = document.getElementById("app-content");
+    if (!appContent) return;
+    if (mobileMenuOpen) {
+      appContent.setAttribute("inert", "");
+    } else {
+      appContent.removeAttribute("inert");
+    }
+    return () => appContent.removeAttribute("inert");
   }, [mobileMenuOpen]);
 
-  return (
-    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 md:gap-8">
-        {/* Zone 1: Single text wordmark */}
-        <a
-          href="/tree"
-          onClick={(e) => {
-            e.preventDefault();
-            setMobileMenuOpen(false);
-            onNavigate("/tree");
-          }}
-          className="font-display text-xl font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
-        >
-          InkLab
-        </a>
+  // Move focus into the drawer, trap Tab, close on Escape, and restore focus.
+  useEffect(() => {
+    if (!mobileMenuOpen) {
+      if (wasMobileOpenRef.current) {
+        wasMobileOpenRef.current = false;
+        mobileTriggerRef.current?.focus();
+      }
+      return;
+    }
 
-        {/* Zone 2: Clean single-line text nav links (desktop) */}
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
-          {navItems.map((item) => (
+    wasMobileOpenRef.current = true;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const focusFrame = requestAnimationFrame(() => mobileCloseRef.current?.focus());
+
+    const getFocusable = () =>
+      Array.from(
+        mobileDialogRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]):not([tabindex="-1"]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((element) => element.getClientRects().length > 0);
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMobileMenuOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusables = getFocusable();
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (!mobileDialogRef.current?.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      } else if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    const onFocusIn = (event: FocusEvent) => {
+      if (
+        event.target instanceof Node &&
+        mobileDialogRef.current &&
+        !mobileDialogRef.current.contains(event.target)
+      ) {
+        mobileCloseRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("focusin", onFocusIn);
+    return () => {
+      cancelAnimationFrame(focusFrame);
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("focusin", onFocusIn);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [mobileMenuOpen]);
+
+  const closeMenusAndNavigate = (path: string) => {
+    setLabsMenuOpen(false);
+    setMobileMenuOpen(false);
+    onNavigate(path);
+  };
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
+      <div
+        className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6 md:gap-6"
+        inert={mobileMenuOpen ? true : undefined}
+      >
+          {/* Zone 1: Wordmark */}
+          <a
+            href="/tree"
+            onClick={(event) => {
+              event.preventDefault();
+              closeMenusAndNavigate("/tree");
+            }}
+            className="shrink-0 whitespace-nowrap font-display text-xl font-bold tracking-tight text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            InkLab
+          </a>
+
+          {/* Zone 2: Primary navigation derived from the live topic inventory */}
+          <nav
+            aria-label="Primary"
+            className="hidden items-center gap-5 text-sm font-medium text-slate-600 md:flex"
+          >
             <a
-              key={item.path}
-              href={item.path}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate(item.path);
+              href="/tree"
+              onClick={(event) => {
+                event.preventDefault();
+                closeMenusAndNavigate("/tree");
               }}
-              className={`whitespace-nowrap shrink-0 py-1 transition-colors hover:text-slate-900 ${
-                isActive(item.path)
-                  ? "text-slate-900 underline underline-offset-8 decoration-2 decoration-sky-600"
+              aria-current={isTreeActive ? "page" : undefined}
+              className={`inline-flex min-h-8 shrink-0 items-center whitespace-nowrap rounded-sm py-1 transition-colors hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+                isTreeActive
+                  ? "font-semibold text-slate-900 underline decoration-primary-600 decoration-2 underline-offset-8"
                   : ""
               }`}
             >
-              {item.label}
+              Knowledge Tree
             </a>
-          ))}
-        </nav>
 
-        {/* Zone 3: Single primary action + mobile menu trigger */}
-        <div className="flex items-center gap-2 shrink-0">
-          {!authReady ? (
-            <span className="text-xs text-slate-400 whitespace-nowrap">Loading...</span>
-          ) : user ? (
-            <button
-              type="button"
-              onClick={onOpenLedger}
-              className="px-3 sm:px-4 py-2 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 tabular-nums"
-            >
-              {formatCredits(creditBalanceMillicredits)} Credits
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onSignIn}
-              className="px-3 sm:px-4 py-2 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
-            >
-              Sign in with Google
-            </button>
-          )}
+            {activeLab ? (
+              <a
+                href={pathForLab(activeLab)}
+                title={activeLab.label}
+                onClick={(event) => {
+                  event.preventDefault();
+                  closeMenusAndNavigate(pathForLab(activeLab));
+                }}
+                aria-current="page"
+                className="inline-flex min-h-8 shrink-0 items-center whitespace-nowrap rounded-sm py-1 font-semibold text-slate-900 underline decoration-primary-600 decoration-2 underline-offset-8 transition-colors hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                {activeLab.shortLabel}
+              </a>
+            ) : null}
 
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((open) => !open)}
-            className="md:hidden inline-flex items-center justify-center p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
-            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-navigation-drawer"
-          >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-        </div>
+            <div ref={labsMenuRef} className="relative">
+              <button
+                ref={labsTriggerRef}
+                type="button"
+                aria-expanded={labsMenuOpen}
+                aria-controls={labsMenuOpen ? "labs-nav-menu" : undefined}
+                aria-haspopup="true"
+                onClick={() => setLabsMenuOpen((open) => !open)}
+                className="inline-flex min-h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-sm py-1 font-medium text-slate-600 transition-colors hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                All Labs
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform motion-reduce:transition-none ${
+                    labsMenuOpen ? "rotate-180" : ""
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {labsMenuOpen ? (
+                <div
+                  id="labs-nav-menu"
+                  className="absolute right-0 top-full z-50 mt-2 max-h-[min(32rem,calc(100vh-5.5rem))] w-[min(38rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-lg"
+                >
+                  <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+                    {labLinks.map((lab) => {
+                      const active = activeLab?.id === lab.id;
+                      return (
+                        <a
+                          key={lab.id}
+                          href={pathForLab(lab)}
+                          aria-current={active ? "page" : undefined}
+                          onClick={(event) => {
+                            event.preventDefault();
+                            closeMenusAndNavigate(pathForLab(lab));
+                          }}
+                          className={`rounded-lg px-3 py-2 text-left text-sm transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+                            active
+                              ? "bg-primary-50 font-semibold text-primary-900"
+                              : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                          }`}
+                        >
+                          {lab.label}
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          </nav>
+
+          {/* Zone 3: Account action + mobile menu trigger */}
+          <div className="flex shrink-0 items-center gap-2">
+            {!authReady ? (
+              <span className="whitespace-nowrap text-xs text-slate-600">Loading…</span>
+            ) : user ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={onOpenLedger}
+                className="tabular-nums"
+              >
+                {formatCredits(creditBalanceMillicredits)} Credits
+              </Button>
+            ) : (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={onSignIn}
+                aria-label="Sign in with Google"
+              >
+                <span className="sm:hidden">Sign in</span>
+                <span className="hidden sm:inline">Sign in with Google</span>
+              </Button>
+            )}
+
+            <button
+              ref={mobileTriggerRef}
+              type="button"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:hidden"
+              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={mobileMenuOpen}
+              aria-controls={mobileMenuOpen ? "mobile-navigation-drawer" : undefined}
+            >
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
       </div>
 
-      {/* Responsive mobile navigation drawer */}
-      {mobileMenuOpen ? (
-        <div className="md:hidden fixed inset-0 top-16 z-40" role="dialog" aria-modal="true" aria-label="Navigation menu">
-          <button
-            type="button"
+      {/* Responsive mobile navigation dialog. Rendered in a portal because the
+          sticky header uses backdrop-filter, which would otherwise become the
+          containing block for position: fixed. */}
+      {mobileMenuOpen && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              ref={mobileDialogRef}
+              className="fixed inset-0 z-50 md:hidden"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Navigation menu"
+            >
+          <div
             className="absolute inset-0 bg-slate-950/35 backdrop-blur-xs"
-            onClick={() => setMobileMenuOpen(false)}
-            aria-label="Close navigation menu"
+            aria-hidden="true"
+            onMouseDown={() => setMobileMenuOpen(false)}
           />
           <aside
             id="mobile-navigation-drawer"
-            className="absolute right-0 top-0 h-full w-72 max-w-[85vw] bg-white border-l border-slate-200 shadow-xl flex flex-col"
+            className="absolute right-0 top-0 flex h-full w-80 max-w-[88vw] flex-col border-l border-slate-200 bg-white shadow-xl"
           >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-3.5">
               <span className="font-display text-base font-bold text-slate-900">Navigate</span>
               <button
+                ref={mobileCloseRef}
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 aria-label="Close navigation menu"
               >
-                <X className="w-4 h-4" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
-            <nav className="flex flex-col p-3 gap-1 text-sm font-medium text-slate-700" aria-label="Mobile navigation">
-              {navItems.map((item) => (
-                <a
-                  key={item.path}
-                  href={item.path}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setMobileMenuOpen(false);
-                    onNavigate(item.path);
-                  }}
-                  className={`px-3 py-2.5 rounded-lg transition-colors ${
-                    isActive(item.path)
-                      ? "bg-sky-50 text-sky-900 font-semibold"
-                      : "hover:bg-slate-50 hover:text-slate-900"
-                  }`}
-                >
-                  {item.label}
-                </a>
-              ))}
+
+            <nav
+              aria-label="Mobile navigation"
+              className="flex-1 space-y-1 overflow-y-auto p-3 text-sm font-medium text-slate-700"
+            >
+              <a
+                href="/tree"
+                aria-current={isTreeActive ? "page" : undefined}
+                onClick={(event) => {
+                  event.preventDefault();
+                  closeMenusAndNavigate("/tree");
+                }}
+                className={`flex min-h-10 items-center rounded-lg px-3 py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+                  isTreeActive
+                    ? "bg-primary-50 font-semibold text-primary-900"
+                    : "hover:bg-slate-50 hover:text-slate-900"
+                }`}
+              >
+                Knowledge Tree
+              </a>
+
+              <p className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Interactive Labs
+              </p>
+              {labLinks.map((lab) => {
+                const active = activeLab?.id === lab.id;
+                return (
+                  <a
+                    key={lab.id}
+                    href={pathForLab(lab)}
+                    aria-current={active ? "page" : undefined}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      closeMenusAndNavigate(pathForLab(lab));
+                    }}
+                    className={`flex min-h-10 items-center rounded-lg px-3 py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+                      active
+                        ? "bg-primary-50 font-semibold text-primary-900"
+                        : "hover:bg-slate-50 hover:text-slate-900"
+                    }`}
+                  >
+                    {lab.label}
+                  </a>
+                );
+              })}
             </nav>
           </aside>
-        </div>
-      ) : null}
+            </div>,
+            document.body,
+          )
+        : null}
     </header>
   );
 }

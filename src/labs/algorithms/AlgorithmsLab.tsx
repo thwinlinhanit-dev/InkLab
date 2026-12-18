@@ -166,7 +166,7 @@ export function AlgorithmsLab({ topic, ref, onStateChange, predictionUnlocked = 
               setLastAction("run_to_completion");
             }}
             disabled={!predictionUnlocked || state.found}
-            className="inline-flex items-center gap-1 min-h-9 px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            className="inline-flex items-center gap-1 min-h-9 px-3 py-1.5 text-xs font-medium rounded-lg bg-primary-700 text-white hover:bg-primary-800 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
           >
             <Play className="w-3.5 h-3.5" aria-hidden="true" />
             Run
@@ -314,12 +314,12 @@ export function AlgorithmsLab({ topic, ref, onStateChange, predictionUnlocked = 
                 ))}
               </div>
               {binaryDigest ? (
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs text-slate-500">
                   Full trace: {binaryDigest.found ? "found" : "not found"} in {binaryDigest.comparisons} comparison(s).
                 </p>
               ) : null}
               {bubbleDigest ? (
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs text-slate-500">
                   Sorted target: [{bubbleDigest.array.join(", ")}]; {bubbleDigest.swaps} swap(s), {bubbleDigest.comparisons} comparison(s).
                 </p>
               ) : null}
@@ -330,11 +330,11 @@ export function AlgorithmsLab({ topic, ref, onStateChange, predictionUnlocked = 
 
       <section className="border border-slate-200 rounded-xl bg-white p-3">
         <table className="w-full text-xs text-left">
-          <caption className="text-left text-[11px] font-semibold text-slate-700 mb-1.5">
+          <caption className="text-left text-xs font-semibold text-slate-700 mb-1.5">
             Trace summary
           </caption>
           <thead>
-            <tr className="text-[10px] uppercase tracking-wide text-slate-500">
+            <tr className="text-xs uppercase tracking-wide text-slate-500">
               <th scope="col" className="py-1 pr-2 font-semibold">Metric</th>
               <th scope="col" className="py-1 pr-2 font-semibold">Value</th>
               <th scope="col" className="py-1 font-semibold">Note</th>
@@ -350,7 +350,7 @@ export function AlgorithmsLab({ topic, ref, onStateChange, predictionUnlocked = 
         </table>
       </section>
 
-      <p className="text-[11px] text-slate-500 leading-relaxed">
+      <p className="text-xs text-slate-500 leading-relaxed">
         Scope note: deterministic traces over fixed fixtures (binary search on a sorted 10-element array, bubble sort on 5 elements,
         BFS on a 5-node graph). Complexity labels are worst-case growth classes; BFS finds shortest paths in unweighted graphs only.
       </p>

@@ -429,7 +429,7 @@ export function ProbabilityBayesLab({
                     );
                   })}
                 </svg>
-                <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-600">
+                <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
                   <span>C+ = condition &amp; test positive (true positive)</span>
                   <span>H+ = no condition &amp; test positive (false positive)</span>
                   <span>C− = condition &amp; test negative (false negative)</span>
@@ -443,7 +443,7 @@ export function ProbabilityBayesLab({
                 className="border border-emerald-200 rounded-xl bg-emerald-50/60 p-3 text-xs text-emerald-950 leading-relaxed"
               >
                 <div className="font-semibold text-emerald-900 mb-0.5">Current result</div>
-                <div className="font-mono text-[11px] mb-1">
+                <div className="font-mono text-xs mb-1">
                   P(condition | positive) = {bayes.jointTruePositive.toFixed(4)} / {bayes.positiveRate.toFixed(4)} ={" "}
                   {bayes.posterior.toFixed(4)} ({fmtPercent(bayes.posterior, 2)})
                 </div>
@@ -457,12 +457,12 @@ export function ProbabilityBayesLab({
 
               <div className="border border-slate-200 rounded-xl bg-white p-3 overflow-x-auto space-y-2">
                 <table className="w-full text-xs text-left">
-                  <caption className="text-left text-[11px] font-semibold text-slate-700 mb-1.5">
+                  <caption className="text-left text-xs font-semibold text-slate-700 mb-1.5">
                     Confusion matrix: natural frequencies per 1,000 people (text alternative to the tree
                     and grid)
                   </caption>
                   <thead>
-                    <tr className="text-[10px] uppercase tracking-wide text-slate-500">
+                    <tr className="text-xs uppercase tracking-wide text-slate-500">
                       <th scope="col" className="py-1 pr-2 font-semibold">Group</th>
                       <th scope="col" className="py-1 pr-2 font-semibold text-right">Test positive</th>
                       <th scope="col" className="py-1 pr-2 font-semibold text-right">Test negative</th>
@@ -492,7 +492,7 @@ export function ProbabilityBayesLab({
                     </tr>
                   </tbody>
                 </table>
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-[11px] border-t border-slate-100 pt-2">
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs border-t border-slate-100 pt-2">
                   <div>
                     <dt className="inline text-slate-600">Positive rate P(+) = </dt>
                     <dd className="inline font-mono text-slate-900">
@@ -599,7 +599,7 @@ export function ProbabilityBayesLab({
                     simulate with seed {state.seed}.
                   </div>
                 )}
-                <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-500">
+                <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
                   <span>TP = true positive</span>
                   <span>FP = false positive</span>
                   <span>FN = false negative</span>
@@ -623,11 +623,11 @@ export function ProbabilityBayesLab({
 
               <div className="border border-slate-200 rounded-xl bg-white p-3 overflow-x-auto">
                 <table className="w-full text-xs text-left">
-                  <caption className="text-left text-[11px] font-semibold text-slate-700 mb-1.5">
+                  <caption className="text-left text-xs font-semibold text-slate-700 mb-1.5">
                     Simulation counts and rates (text alternative to the chart)
                   </caption>
                   <thead>
-                    <tr className="text-[10px] uppercase tracking-wide text-slate-500">
+                    <tr className="text-xs uppercase tracking-wide text-slate-500">
                       <th scope="col" className="py-1 pr-2 font-semibold">Quantity</th>
                       <th scope="col" className="py-1 pr-2 font-semibold text-right">Observed</th>
                       <th scope="col" className="py-1 font-semibold text-right">Theoretical</th>
@@ -689,7 +689,7 @@ export function ProbabilityBayesLab({
           <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-4">
             <p className="text-xs text-slate-600">
               Bayes' theorem:{" "}
-              <span className="font-mono text-[11px]">
+              <span className="font-mono text-xs">
                 P(D|+) = P(+|D)P(D) / [P(+|D)P(D) + P(+|¬D)P(¬D)]
               </span>
               . Most positive tests can be false positives when the condition is rare.
@@ -835,14 +835,14 @@ export function ProbabilityBayesLab({
                 </div>
               </div>
             ) : (
-              <p className="text-[11px] text-slate-500">
+              <p className="text-xs text-slate-500">
                 Switch to <span className="font-medium text-slate-700">Seeded simulation</span> to
                 compare these theoretical probabilities with observed frequencies from seeded trials.
               </p>
             )}
           </div>
 
-          <p className="text-[11px] text-slate-500 leading-relaxed">
+          <p className="text-xs text-slate-500 leading-relaxed">
             Simulation note: each trial independently draws whether the simulated person has the
             condition (probability = prior) and whether the test is positive (probability =
             sensitivity if the condition is present, otherwise the false-positive rate). No

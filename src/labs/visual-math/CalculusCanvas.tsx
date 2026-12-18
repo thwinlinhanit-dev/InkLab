@@ -189,28 +189,28 @@ export function CalculusCanvas({ state }: CalculusCanvasProps) {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
         <div className="border border-violet-200 rounded-lg bg-violet-50 px-3 py-2">
-          <div className="text-[11px] text-violet-700">f(x) = {state.curveA.toFixed(1)}x²</div>
+          <div className="text-xs text-violet-700">f(x) = {state.curveA.toFixed(1)}x²</div>
           <div className="font-mono text-sm font-semibold text-violet-950 tabular-nums">
             f({pointX.toFixed(2)}) = {pointY.toFixed(3)}
           </div>
         </div>
         <div className="border border-amber-200 rounded-lg bg-amber-50 px-3 py-2">
-          <div className="text-[11px] text-amber-700">Tangent slope f&apos;(x) = 2ax</div>
+          <div className="text-xs text-amber-700">Tangent slope f&apos;(x) = 2ax</div>
           <div className="font-mono text-lg font-semibold text-amber-950 tabular-nums">
             {slope.toFixed(3)}
           </div>
         </div>
         <div className="border border-sky-200 rounded-lg bg-sky-50 px-3 py-2">
-          <div className="text-[11px] text-sky-700">Riemann sum (n={n})</div>
+          <div className="text-xs text-sky-700">Riemann sum (n={n})</div>
           <div className="font-mono text-sm font-semibold text-sky-950 tabular-nums">
             {approx.toFixed(4)}
           </div>
         </div>
         <div className="border border-emerald-200 rounded-lg bg-emerald-50 px-3 py-2">
-          <div className="text-[11px] text-emerald-700">Exact integral</div>
+          <div className="text-xs text-emerald-700">Exact integral</div>
           <div className="font-mono text-sm font-semibold text-emerald-950 tabular-nums">
             {exact.toFixed(4)}
-            <span className="ml-1 text-[10px] font-normal text-emerald-700">
+            <span className="ml-1 text-xs font-normal text-emerald-700">
               err {Math.abs(approx - exact).toFixed(4)}
             </span>
           </div>

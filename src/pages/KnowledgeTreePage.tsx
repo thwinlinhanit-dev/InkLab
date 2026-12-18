@@ -1,6 +1,22 @@
 import { useMemo, useState } from "react";
-import { ArrowRight, CheckCircle2, Clock, Download, Lock, Plus, RotateCcw, Sparkles, Upload, Unlock } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Download,
+  Lock,
+  Plus,
+  RotateCcw,
+  SearchX,
+  Sparkles,
+  Undo2,
+  Upload,
+  Unlock,
+} from "lucide-react";
 import { KnowledgeDagGraph } from "../components/KnowledgeDagGraph.tsx";
+import { Button } from "../components/ui/Button.tsx";
+import { ConfirmDialog } from "../components/ui/ConfirmDialog.tsx";
+import { TabStrip } from "../components/ui/TabStrip.tsx";
 import { importCurriculumBundle, mergeTopicsAndEdges } from "../curriculum/importer.ts";
 import {
   computeTopicStatuses,
@@ -22,6 +38,16 @@ const SUBJECT_TABS: ReadonlyArray<{ id: "all" | Topic["subject"]; label: string 
   { id: "science", label: "Science" },
   { id: "cs", label: "CS & Logic" },
   { id: "general", label: "General & Arts" },
+];
+
+const VIEW_TABS: ReadonlyArray<{ id: "cards" | "dag"; label: string }> = [
+  { id: "cards", label: "Cards" },
+  { id: "dag", label: "DAG Graph" },
+];
+
+const BUILDER_TABS: ReadonlyArray<{ id: "ai" | "json"; label: string }> = [
+  { id: "ai", label: "Generate with AI" },
+  { id: "json", label: "Import Taxonomy JSON" },
 ];
 
 interface KnowledgeTreePageProps {
@@ -53,6 +79,11 @@ export function KnowledgeTreePage({
   const [aiGenerating, setAiGenerating] = useState(false);
   const [importText, setImportText] = useState("");
   const [importStatus, setImportStatus] = useState<{ ok: boolean; message: string } | null>(null);
+  const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  const [resetUndo, setResetUndo] = useState<{
+    topics: Topic[];
+    dependencies: DependencyEdge[];
+  } | null>(null);
 
   const nodeStates = useMemo(
     () => computeTopicStatuses(topics, dependencies, masteryMap),
@@ -66,6 +97,8 @@ export function KnowledgeTreePage({
       return true;
     });
   }, [nodeStates, subjectFilter, labFilter]);
+
+  const hasActiveFilters = subjectFilter !== "all" || labFilter !== "all";
 
   const dueReviews = useMemo(
     () => getDueReviewTopics(topics, masteryMap, Date.now()),
@@ -119,6 +152,7 @@ export function KnowledgeTreePage({
         dependencies: generatedEdge ? [generatedEdge] : [],
       });
       setCurriculum(merged.topics, merged.edges);
+      setResetUndo(null);
       setImportStatus({
         ok: true,
         message: `Added "${generatedTopic.title}" to your personal Knowledge Tree.`,
@@ -169,6 +203,7 @@ export function KnowledgeTreePage({
       }
       const merged = mergeTopicsAndEdges(topics, dependencies, res.bundle);
       setCurriculum(merged.topics, merged.edges);
+      setResetUndo(null);
       setImportStatus({
         ok: true,
         message: `Imported ${res.bundle.topics.length} topic(s) and ${res.bundle.dependencies.length} prerequisite edge(s) with 0 cycles.`,
@@ -182,25 +217,50 @@ export function KnowledgeTreePage({
     }
   };
 
+  const handleConfirmReset = () => {
+    setResetUndo({ topics, dependencies });
+    resetCurriculum();
+    setImportStatus({
+      ok: true,
+      message: "Curriculum reset to the default starter topics. Your study notes are unchanged.",
+    });
+    setResetConfirmOpen(false);
+  };
+
+  const handleUndoReset = () => {
+    if (!resetUndo) return;
+    setCurriculum(resetUndo.topics, resetUndo.dependencies);
+    setResetUndo(null);
+    setImportStatus({
+      ok: true,
+      message: "Restored your previous curriculum.",
+    });
+  };
+
+  const clearFilters = () => {
+    setSubjectFilter("all");
+    setLabFilter("all");
+  };
+
   const renderNodeCard = (node: TopicNodeState) => {
     const isLocked = node.status === "locked";
     const isMastered = node.status === "mastered";
 
     return (
-      <div
+      <article
         key={node.topic.id}
-        className={`flex flex-col justify-between rounded-xl border p-5 transition-colors ${
+        className={`flex min-w-0 flex-col justify-between rounded-xl border p-4 sm:p-5 transition-colors ${
           isMastered
-            ? "border-emerald-200 bg-white"
+            ? "border-success-200 bg-white"
             : isLocked
               ? "border-slate-200 bg-slate-50/80"
-              : "border-slate-200 bg-white hover:border-sky-300"
+              : "border-slate-200 bg-white hover:border-primary-300"
         }`}
       >
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-1.5 text-slate-500">
-              <span className="font-medium text-slate-700 capitalize">
+        <div className="min-w-0 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-slate-600">
+              <span className="font-medium capitalize text-slate-700">
                 {node.topic.subject}
               </span>
               <span aria-hidden="true">·</span>
@@ -212,43 +272,53 @@ export function KnowledgeTreePage({
             </div>
 
             {isMastered ? (
-              <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold whitespace-nowrap">
-                <CheckCircle2 className="w-3.5 h-3.5" />
+              <span className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-success-700">
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                 Mastered
               </span>
             ) : isLocked ? (
-              <span className="inline-flex items-center gap-1 text-slate-500 font-medium whitespace-nowrap">
-                <Lock className="w-3.5 h-3.5" />
+              <span className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-slate-600">
+                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
                 Locked
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 text-sky-700 font-semibold whitespace-nowrap">
-                <Unlock className="w-3.5 h-3.5" />
+              <span className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-primary-700">
+                <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
                 Unlocked
               </span>
             )}
           </div>
 
-          <div>
-            <h3 className="font-display text-lg font-semibold text-slate-900">
+          <div className="min-w-0">
+            <h3 className="break-words font-display text-lg font-semibold text-slate-900">
               {node.topic.title}
             </h3>
-            <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+            <p className="mt-1.5 break-words text-sm leading-relaxed text-slate-600">
               {node.topic.description}
             </p>
           </div>
 
           {node.hardPrereqs.length > 0 || node.softPrereqs.length > 0 ? (
-            <div className="pt-2 border-t border-slate-100 text-xs text-slate-500 space-y-1">
+            <div className="space-y-1.5 border-t border-slate-100 pt-2 text-xs text-slate-600">
               {node.hardPrereqs.map((edge) => {
                 const prereq = topics.find((t) => t.id === edge.prerequisiteId);
                 const prereqDone = masteryMap[edge.prerequisiteId]?.status === "mastered";
                 return (
-                  <div key={edge.prerequisiteId} className="flex items-center justify-between gap-2">
-                    <span className="truncate">
-                      Requires: <span className="font-medium text-slate-700">{prereq?.title}</span>
+                  <div
+                    key={edge.prerequisiteId}
+                    className="flex flex-wrap items-start justify-between gap-x-3 gap-y-0.5"
+                  >
+                    <span className="min-w-0 break-words">
+                      Requires:{" "}
+                      <span className="font-medium text-slate-800">{prereq?.title}</span>
                     </span>
-                    <span className={prereqDone ? "text-emerald-700 font-medium shrink-0" : "text-amber-700 font-medium shrink-0"}>
+                    <span
+                      className={
+                        prereqDone
+                          ? "shrink-0 font-medium text-success-700"
+                          : "shrink-0 font-medium text-warning-700"
+                      }
+                    >
                       {prereqDone ? "Done" : "Pending"}
                     </span>
                   </div>
@@ -257,7 +327,7 @@ export function KnowledgeTreePage({
               {node.softPrereqs.map((edge) => {
                 const prereq = topics.find((t) => t.id === edge.prerequisiteId);
                 return (
-                  <div key={edge.prerequisiteId} className="text-slate-400 truncate">
+                  <div key={edge.prerequisiteId} className="break-words text-slate-600">
                     Helpful background: {prereq?.title}
                   </div>
                 );
@@ -266,14 +336,15 @@ export function KnowledgeTreePage({
           ) : null}
         </div>
 
-        <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-          <span className="text-xs text-slate-500 tabular-nums">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+          <span className="text-xs tabular-nums text-slate-600">
             {node.topic.evidence.length} mastery checks
           </span>
 
           {isLocked ? (
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 const firstMissing = node.hardPrereqs.find(
                   (e) => masteryMap[e.prerequisiteId]?.status !== "mastered",
@@ -281,67 +352,141 @@ export function KnowledgeTreePage({
                 const target = topics.find((t) => t.id === firstMissing?.prerequisiteId);
                 if (target) onOpenTopic(target.slug);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 whitespace-nowrap"
             >
               Start prerequisite
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Button>
           ) : (
-            <button
-              type="button"
-              onClick={() => onOpenTopic(node.topic.slug)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800 whitespace-nowrap"
-            >
+            <Button variant="primary" size="sm" onClick={() => onOpenTopic(node.topic.slug)}>
               {isMastered ? "Review Lab" : "Open Lab"}
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Button>
           )}
         </div>
-      </div>
+      </article>
     );
   };
 
+  const resultsPanel = (
+    <div id="tree-results" role="tabpanel" aria-labelledby={`tree-subject-tab-${subjectFilter}`}>
+      <div
+        id="tree-view-panel"
+        role="tabpanel"
+        aria-labelledby={`tree-view-tab-${viewMode}`}
+        className="space-y-8"
+      >
+        {filtered.length === 0 ? (
+          <section className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+            <SearchX className="mx-auto h-8 w-8 text-slate-500" aria-hidden="true" />
+            <h2 className="mt-3 font-display text-xl font-semibold text-slate-900">
+              No topics match these filters
+            </h2>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600">
+              {labFilter !== "all"
+                ? `No ${LAB_METADATA[labFilter].name} topics are available for the selected subject.`
+                : "Try a different subject or lab filter to see available topics."}
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              <Button variant="primary" size="sm" onClick={clearFilters}>
+                Clear filters
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  clearFilters();
+                  setShowBuilder(true);
+                }}
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                Add a topic
+              </Button>
+            </div>
+          </section>
+        ) : viewMode === "dag" ? (
+          <KnowledgeDagGraph
+            nodes={filtered}
+            edges={filteredEdges}
+            onOpenTopic={onOpenTopic}
+          />
+        ) : (
+          <>
+            {foundationNodes.length > 0 ? (
+              <section className="space-y-4" aria-labelledby="foundations-heading">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h2
+                    id="foundations-heading"
+                    className="font-display text-lg font-semibold text-slate-900"
+                  >
+                    01. Core Foundations
+                  </h2>
+                  <span className="text-xs text-slate-600">Unlocked immediately</span>
+                </div>
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                  {foundationNodes.map(renderNodeCard)}
+                </div>
+              </section>
+            ) : null}
+
+            {dependentNodes.length > 0 ? (
+              <section className="space-y-4" aria-labelledby="dependent-heading">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h2
+                    id="dependent-heading"
+                    className="font-display text-lg font-semibold text-slate-900"
+                  >
+                    02. Dependent Concepts
+                  </h2>
+                  <span className="text-xs text-slate-600">
+                    Unlock by mastering hard prerequisites
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                  {dependentNodes.map(renderNodeCard)}
+                </div>
+              </section>
+            ) : null}
+          </>
+        )}
+      </div>
+    </div>
+  );
+
   return (
-    <main className="max-w-[1200px] mx-auto px-6 py-10 space-y-10">
+    <main className="mx-auto max-w-[1200px] space-y-8 px-4 py-8 sm:space-y-10 sm:px-6 sm:py-10">
       {/* Focused Hero */}
-      <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-slate-200 pb-8">
+      <section className="flex flex-col justify-between gap-6 border-b border-slate-200 pb-8 lg:flex-row lg:items-end">
         <div className="max-w-2xl space-y-3">
-          <p className="text-xs font-medium text-sky-700">
+          <p className="text-xs font-semibold text-primary-700">
             Knowledge Tree · Local-First Labs &amp; Synchronized Ink
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
             Learn by stepping through memory, geometry, and live ink sketches
           </h1>
-          <p className="text-base text-slate-600 leading-relaxed">
-            Every interactive lab runs deterministically in your browser at zero AI cost. Master foundations to unlock downstream concepts, or summon voice-synced ink explanations whenever you get stuck.
+          <p className="text-base leading-relaxed text-slate-600">
+            Every interactive lab runs deterministically in your browser at zero AI cost. Master
+            foundations to unlock downstream concepts, or summon voice-synced ink explanations
+            whenever you get stuck.
           </p>
         </div>
 
-        <div className="flex flex-col items-start lg:items-end gap-2.5 shrink-0">
-          <div className="text-sm font-medium text-slate-700 tabular-nums">
+        <div className="flex shrink-0 flex-col items-start gap-2.5 lg:items-end">
+          <div className="text-sm font-medium tabular-nums text-slate-700">
             {masteredCount} of {topics.length} topics mastered
-            <span className="mx-2 text-slate-300" aria-hidden="true">·</span>
+            <span className="mx-2 text-slate-400" aria-hidden="true">·</span>
             {savedNotesCount} {savedNotesCount === 1 ? "note" : "notes"} saved
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {savedNotesCount > 0 ? (
-              <button
-                type="button"
-                onClick={handleExportAllNotes}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 whitespace-nowrap"
-              >
-                <Download className="w-3.5 h-3.5" />
+              <Button variant="secondary" size="sm" onClick={handleExportAllNotes}>
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 Export Notes (.md)
-              </button>
+              </Button>
             ) : null}
             {!isSignedIn ? (
-              <button
-                type="button"
-                onClick={onSignIn}
-                className="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-800 hover:bg-slate-50 transition-colors whitespace-nowrap"
-              >
+              <Button variant="secondary" size="sm" onClick={onSignIn}>
                 Sync Progress with Google
-              </button>
+              </Button>
             ) : null}
           </div>
         </div>
@@ -350,16 +495,20 @@ export function KnowledgeTreePage({
       {/* Spaced-Repetition Review Queue */}
       {dueReviews.length > 0 ? (
         <section
-          aria-label="Due for 2-Min Refresh"
-          className="rounded-xl border border-amber-200 bg-amber-50/80 p-4 space-y-2.5"
+          aria-labelledby="due-review-heading"
+          className="space-y-2.5 rounded-xl border border-warning-200 bg-warning-50/80 p-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-950">
-              <Clock className="w-4 h-4" />
+            <h2
+              id="due-review-heading"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-warning-950"
+            >
+              <Clock className="h-4 w-4" aria-hidden="true" />
               Due for 2-Min Refresh
             </h2>
-            <span className="text-xs text-amber-800">
-              {dueReviews.length} mastered {dueReviews.length === 1 ? "topic is" : "topics are"} ready for a quick active-recall check
+            <span className="text-xs text-warning-800">
+              {dueReviews.length} mastered {dueReviews.length === 1 ? "topic is" : "topics are"}{" "}
+              ready for a quick active-recall check
             </span>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -368,9 +517,9 @@ export function KnowledgeTreePage({
                 key={due.id}
                 type="button"
                 onClick={() => onOpenTopic(due.slug)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-amber-300 bg-white text-amber-950 hover:bg-amber-100 whitespace-nowrap"
+                className="inline-flex min-h-9 max-w-full items-center gap-1.5 whitespace-normal rounded-lg border border-warning-300 bg-white px-3 py-1.5 text-left text-xs font-semibold text-warning-950 hover:bg-warning-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:whitespace-nowrap"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
+                <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 Refresh: {due.title}
               </button>
             ))}
@@ -379,221 +528,261 @@ export function KnowledgeTreePage({
       ) : null}
 
       {/* Filter & View Switcher Controls */}
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div className="flex items-center gap-3 flex-wrap">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
-            {SUBJECT_TABS.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setSubjectFilter(tab.id)}
-                className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                  subjectFilter === tab.id
-                    ? "bg-white text-slate-900 shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                {tab.id === "all" ? `${tab.label} (${topics.length})` : tab.label}
-              </button>
-            ))}
+      <section className="space-y-4" aria-label="Topic controls">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
+            <div className="max-w-full min-w-0 overflow-x-auto p-0.5 -m-0.5">
+              <TabStrip
+                idBase="tree-subject"
+                label="Filter topics by subject"
+                value={subjectFilter}
+                onChange={setSubjectFilter}
+                getPanelId={() => "tree-results"}
+                items={SUBJECT_TABS.map((tab) => ({
+                  id: tab.id,
+                  label: tab.id === "all" ? `${tab.label} (${topics.length})` : tab.label,
+                }))}
+              />
+            </div>
+
+            <select
+              value={labFilter}
+              onChange={(e) => setLabFilter(e.target.value as "all" | LabId)}
+              aria-label="Filter by interactive lab"
+              className="min-h-10 min-w-0 max-w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
+              <option value="all">All Labs ({ALL_LAB_IDS.length})</option>
+              {ALL_LAB_IDS.map((labId) => (
+                <option key={labId} value={labId}>
+                  {LAB_METADATA[labId].name}
+                </option>
+              ))}
+            </select>
+
+            <div className="max-w-full min-w-0 overflow-x-auto p-0.5 -m-0.5">
+              <TabStrip
+                idBase="tree-view"
+                label="Topic view"
+                value={viewMode}
+                onChange={setViewMode}
+                getPanelId={() => "tree-view-panel"}
+                items={VIEW_TABS}
+              />
+            </div>
           </div>
 
-          <select
-            value={labFilter}
-            onChange={(e) => setLabFilter(e.target.value as "all" | LabId)}
-            aria-label="Filter by interactive lab"
-            className="text-xs px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700"
+          <Button
+            variant="primary"
+            size="sm"
+            aria-expanded={showBuilder}
+            aria-controls={showBuilder ? "topic-builder-panel" : undefined}
+            onClick={() => setShowBuilder((s) => !s)}
           >
-            <option value="all">All Labs ({ALL_LAB_IDS.length})</option>
-            {ALL_LAB_IDS.map((labId) => (
-              <option key={labId} value={labId}>
-                {LAB_METADATA[labId].name}
-              </option>
-            ))}
-          </select>
-
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
-            <button
-              type="button"
-              onClick={() => setViewMode("cards")}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                viewMode === "cards"
-                  ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Cards
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("dag")}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                viewMode === "dag"
-                  ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              DAG Graph
-            </button>
-          </div>
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            {showBuilder ? "Close Topic Studio" : "Add or Generate Topic"}
+          </Button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowBuilder((s) => !s)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800 whitespace-nowrap"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          Add or Generate Topic
-        </button>
-      </div>
+        <p role="status" aria-live="polite" className="text-xs text-slate-600">
+          Showing {filtered.length} of {topics.length} {topics.length === 1 ? "topic" : "topics"}
+          {hasActiveFilters ? " with the current filters." : "."}
+        </p>
+      </section>
 
       {/* Collapsible Personal Topic Studio (AI Generator + Taxonomy JSON Importer) */}
       {showBuilder ? (
-        <section className="border border-slate-200 rounded-xl bg-white p-5 space-y-4">
+        <section
+          id="topic-builder-panel"
+          aria-label="Topic Studio"
+          className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
-              <button
-                type="button"
-                onClick={() => setBuilderTab("ai")}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                  builderTab === "ai"
-                    ? "bg-white text-slate-900 shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-sky-600" />
-                Generate with AI
-              </button>
-              <button
-                type="button"
-                onClick={() => setBuilderTab("json")}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                  builderTab === "json"
-                    ? "bg-white text-slate-900 shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                <Upload className="w-3.5 h-3.5" />
-                Import Taxonomy JSON
-              </button>
+            <div className="max-w-full min-w-0 overflow-x-auto p-0.5 -m-0.5">
+              <TabStrip
+                idBase="builder"
+                label="Add topics"
+                value={builderTab}
+                onChange={setBuilderTab}
+                getPanelId={() => "builder-tab-panel"}
+                items={BUILDER_TABS.map((tab) => ({
+                  id: tab.id,
+                  label: (
+                    <>
+                      {tab.id === "ai" ? (
+                        <Sparkles className="h-3.5 w-3.5 text-primary-700" aria-hidden="true" />
+                      ) : (
+                        <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      {tab.label}
+                    </>
+                  ),
+                }))}
+              />
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                resetCurriculum();
-                setImportStatus({ ok: true, message: "Reset curriculum to default starter topics." });
-              }}
-              className="text-xs font-medium text-slate-600 hover:text-slate-900"
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setResetConfirmOpen(true)}
+              className="text-danger-700 hover:bg-danger-50 hover:text-danger-800"
             >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Reset to Default
-            </button>
+            </Button>
           </div>
 
-          {builderTab === "ai" ? (
-            <form onSubmit={handleGenerateTopic} className="space-y-3">
-              <p className="text-xs text-slate-500">
-                Describe any Python, math, science, optics, chemistry, probability, or music concept you want to practice. InkLab picks from all {ALL_LAB_IDS.length} interactive labs and saves a tailored topic to your local Knowledge Tree.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-2.5">
-                <input
-                  type="text"
-                  value={aiPrompt}
-                  onChange={(e) => setAiPrompt(e.target.value)}
-                  placeholder="e.g., Python list mutation vs tuple safety, or low-gravity Moon projectiles"
-                  className="flex-1 text-xs px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
-                />
-                <select
-                  value={aiLabPref}
-                  onChange={(e) => setAiLabPref(e.target.value as "" | LabId)}
-                  className="text-xs px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700"
-                  aria-label="Preferred lab simulator"
-                >
-                  <option value="">Auto-choose Lab</option>
-                  {ALL_LAB_IDS.map((labId) => (
-                    <option key={labId} value={labId}>
-                      {LAB_METADATA[labId].name}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="submit"
-                  disabled={aiGenerating || aiPrompt.trim().length < 3}
-                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50 whitespace-nowrap"
-                >
-                  {aiGenerating ? "Generating..." : "Create Topic"}
-                </button>
+          <div
+            id="builder-tab-panel"
+            role="tabpanel"
+            aria-labelledby={`builder-tab-${builderTab}`}
+          >
+            {builderTab === "ai" ? (
+              <form onSubmit={handleGenerateTopic} className="space-y-3">
+                <p className="text-xs leading-relaxed text-slate-600">
+                  Describe any Python, math, science, optics, chemistry, probability, or music
+                  concept you want to practice. InkLab picks from all {ALL_LAB_IDS.length}{" "}
+                  interactive labs and saves a tailored topic to your local Knowledge Tree.
+                </p>
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end">
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <label
+                      htmlFor="ai-topic-prompt"
+                      className="block text-xs font-medium text-slate-700"
+                    >
+                      Topic prompt
+                    </label>
+                    <input
+                      id="ai-topic-prompt"
+                      type="text"
+                      value={aiPrompt}
+                      onChange={(e) => setAiPrompt(e.target.value)}
+                      placeholder="e.g., Python list mutation vs tuple safety, or low-gravity Moon projectiles"
+                      className="min-h-10 w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    />
+                  </div>
+                  <div className="min-w-0 space-y-1.5">
+                    <label
+                      htmlFor="ai-lab-preference"
+                      className="block text-xs font-medium text-slate-700"
+                    >
+                      Preferred lab simulator
+                    </label>
+                    <select
+                      id="ai-lab-preference"
+                      value={aiLabPref}
+                      onChange={(e) => setAiLabPref(e.target.value as "" | LabId)}
+                      className="min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:w-auto"
+                    >
+                      <option value="">Auto-choose Lab</option>
+                      {ALL_LAB_IDS.map((labId) => (
+                        <option key={labId} value={labId}>
+                          {LAB_METADATA[labId].name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="sm"
+                    disabled={aiGenerating || aiPrompt.trim().length < 3}
+                    className="min-h-10 sm:self-end"
+                  >
+                    {aiGenerating ? "Generating..." : "Create Topic"}
+                  </Button>
+                </div>
+                {aiGenerating ? (
+                  <p role="status" className="text-xs text-slate-600">
+                    Generating your topic. This can take a few seconds.
+                  </p>
+                ) : aiPrompt.trim().length < 3 ? (
+                  <p className="text-xs text-slate-600">
+                    Enter at least 3 characters to enable topic creation.
+                  </p>
+                ) : null}
+              </form>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-xs leading-relaxed text-slate-600">
+                  Paste JSON matching{" "}
+                  <code>&#123; &quot;topics&quot;: [...], &quot;dependencies&quot;: [...] &#125;</code>
+                  . Cycles are rejected automatically.
+                </p>
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="taxonomy-json"
+                    className="block text-xs font-medium text-slate-700"
+                  >
+                    Taxonomy JSON
+                  </label>
+                  <textarea
+                    id="taxonomy-json"
+                    value={importText}
+                    onChange={(e) => setImportText(e.target.value)}
+                    rows={4}
+                    placeholder='{ "topics": [...], "dependencies": [...] }'
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center justify-end gap-3">
+                  {!importText.trim() ? (
+                    <span className="text-xs text-slate-600">
+                      Paste a JSON bundle to enable import.
+                    </span>
+                  ) : null}
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={handleImportTaxonomy}
+                    disabled={!importText.trim()}
+                  >
+                    Validate &amp; Merge Topics
+                  </Button>
+                </div>
               </div>
-            </form>
-          ) : (
-            <div className="space-y-3">
-              <p className="text-xs text-slate-500">
-                Paste JSON matching <code>&#123; &quot;topics&quot;: [...], &quot;dependencies&quot;: [...] &#125;</code>. Cycles are rejected automatically.
-              </p>
-              <textarea
-                value={importText}
-                onChange={(e) => setImportText(e.target.value)}
-                rows={4}
-                placeholder='{ "topics": [...], "dependencies": [...] }'
-                className="w-full font-mono text-xs border border-slate-200 rounded-lg p-3 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
-              />
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={handleImportTaxonomy}
-                  disabled={!importText.trim()}
-                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50"
-                >
-                  Validate &amp; Merge Topics
-                </button>
-              </div>
-            </div>
-          )}
-
-          {importStatus ? (
-            <div className={`text-xs font-medium ${importStatus.ok ? "text-emerald-700" : "text-red-700"}`}>
-              {importStatus.message}
-            </div>
-          ) : null}
+            )}
+          </div>
         </section>
       ) : null}
 
-      {viewMode === "dag" ? (
-        <KnowledgeDagGraph
-          nodes={filtered}
-          edges={filteredEdges}
-          onOpenTopic={onOpenTopic}
-        />
-      ) : (
-        <>
-          <section className="space-y-4">
-            <div className="flex items-baseline justify-between">
-              <h2 className="font-display text-lg font-semibold text-slate-900">
-                01. Core Foundations
-              </h2>
-              <span className="text-xs text-slate-500">Unlocked immediately</span>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {foundationNodes.map(renderNodeCard)}
-            </div>
-          </section>
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className={
+          importStatus
+            ? `flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs font-medium ${
+                importStatus.ok
+                  ? "border-success-200 bg-success-50 text-success-800"
+                  : "border-danger-200 bg-danger-50 text-danger-800"
+              }`
+            : "sr-only"
+        }
+      >
+        {importStatus ? (
+          <>
+            <span>{importStatus.message}</span>
+            {resetUndo ? (
+              <Button variant="secondary" size="sm" onClick={handleUndoReset}>
+                <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Undo reset
+              </Button>
+            ) : null}
+          </>
+        ) : null}
+      </div>
 
-          {dependentNodes.length > 0 ? (
-            <section className="space-y-4">
-              <div className="flex items-baseline justify-between">
-                <h2 className="font-display text-lg font-semibold text-slate-900">
-                  02. Dependent Concepts
-                </h2>
-                <span className="text-xs text-slate-500">Unlock by mastering hard prerequisites</span>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {dependentNodes.map(renderNodeCard)}
-              </div>
-            </section>
-          ) : null}
-        </>
-      )}
+      {resultsPanel}
+
+      <ConfirmDialog
+        open={resetConfirmOpen}
+        title="Reset curriculum to defaults?"
+        description="This removes your custom and AI-generated topics and prerequisite edges, restoring the starter Knowledge Tree. Your study notes and mastery progress are kept. You can undo this right after resetting."
+        confirmLabel="Reset curriculum"
+        cancelLabel="Keep my curriculum"
+        onConfirm={handleConfirmReset}
+        onCancel={() => setResetConfirmOpen(false)}
+      />
     </main>
   );
 }

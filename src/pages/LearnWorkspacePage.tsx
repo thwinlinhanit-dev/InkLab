@@ -6,6 +6,7 @@ import {
   ArrowRight,
   BookmarkPlus,
   CheckCircle2,
+  ChevronDown,
   Copy,
   Download,
   HelpCircle,
@@ -28,6 +29,8 @@ import {
   X,
 } from "lucide-react";
 import { InsufficientCreditsError } from "../billing/credit-math.ts";
+import { Button } from "../components/ui/Button.tsx";
+import { TabStrip } from "../components/ui/TabStrip.tsx";
 import { PredictionGate } from "../components/PredictionGate.tsx";
 import {
   evaluateConceptualAnswerLocally,
@@ -223,7 +226,7 @@ export function LearnWorkspacePage({
   }
 
   const [mobileTab, setMobileTab] = useState<"lab" | "sketch" | "tutor">("lab");
-  const [rightCardTab, setRightCardTab] = useState<"tutor" | "notes">("tutor");
+  const [rightCardTab, setRightCardTab] = useState<"ask" | "check" | "notes">("ask");
   const [question, setQuestion] = useState(topic.sampleQuestion ?? "");
   const [hintResult, setHintResult] = useState<HintResponse | null>(null);
   const [hintLoading, setHintLoading] = useState(false);
@@ -328,6 +331,7 @@ export function LearnWorkspacePage({
     setConceptualFeedback(null);
     setShareInfo(null);
     setShareError(null);
+    setRightCardTab("ask");
     setAttachedImage(null);
     attachedImageRef.current = null;
     setLiveTranscript("");
@@ -1259,765 +1263,1068 @@ export function LearnWorkspacePage({
   };
 
   const checkIsMultipleChoice = conceptualCheck.type === "multiple-choice";
-  const canShare = Boolean(user && snapshot.context.timeline && !sharing);
+  const hasTimeline = Boolean(snapshot.context.timeline);
+  const timeline = snapshot.context.timeline;
+  const isStageOne = Boolean(predictionCheck && !predictionUnlocked);
+  const shareDisabledReason = !user
+    ? "Sign in to share a sketch link."
+    : !hasTimeline
+      ? "Preview a guided sketch first to enable sharing."
+      : null;
+  const playbackHint = !hasTimeline
+    ? "Preview a guided sketch to load beats and enable playback."
+    : machineState === "completed"
+      ? "All beats complete. Choose Replay to watch the sketch again."
+      : null;
+  const playbackDisabledReason = !hasTimeline || machineState === "completed" ? "playback-disabled-reason" : undefined;
+  const nextBeatNumber = timeline
+    ? Math.min(snapshot.context.currentIndex + 1, timeline.beats.length)
+    : 0;
+  const lessonStatusLabel = isStageOne
+    ? "Prediction pending"
+    : isMastered
+      ? "Mastered"
+      : "Active Lesson";
+
+  const predictionGate = predictionCheck ? (
+    <PredictionGate
+      check={predictionCheck}
+      answer={predictionAnswer}
+      onAnswer={handlePredictionAnswer}
+      eyebrow={
+        topic.labId === "python-trace" ? "Predict Before Running" : "Predict Before Exploring"
+      }
+      lockedHint={
+        topic.labId === "python-trace"
+          ? "Pick an answer to unlock Run & Trace and stepping"
+          : "Pick an answer to unlock the interactive lab"
+      }
+    />
+  ) : null;
 
   return (
-    <main className="max-w-[1360px] mx-auto px-4 sm:px-6 py-6 space-y-5">
-      {/* Single-Focus Header Strip */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-3 text-xs text-slate-500">
+    <main className="mx-auto max-w-[1360px] space-y-5 px-4 py-6 sm:px-6">
+      {/* Lesson header: stage-aware actions */}
+      <header className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-4 md:flex-row md:items-start">
+        <div className="min-w-0 space-y-2">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600"
+          >
             <button
               type="button"
               onClick={onBackToTree}
-              className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-slate-900"
+              className="inline-flex min-h-8 items-center gap-1 rounded-sm font-medium text-slate-700 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Knowledge Tree
             </button>
             <span aria-hidden="true">·</span>
             <span className="capitalize">{topic.subject}</span>
             <span aria-hidden="true">·</span>
-            <span className={isMastered ? "text-emerald-700 font-semibold" : "text-sky-700 font-medium"}>
-              {isMastered ? "Mastered" : "Active Lesson"}
+            <span
+              className={
+                isMastered
+                  ? "font-semibold text-success-700"
+                  : "font-medium text-primary-700"
+              }
+            >
+              {lessonStatusLabel}
             </span>
-          </div>
-          <h1 className="font-display text-2xl font-bold text-slate-900">
+          </nav>
+          <h1 className="break-words font-display text-2xl font-bold text-slate-900 sm:text-3xl">
             {topic.title}
           </h1>
-          <p className="text-sm text-slate-600 max-w-3xl">{topic.description}</p>
+          <p className="max-w-3xl break-words text-sm leading-relaxed text-slate-600">
+            {topic.description}
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={playPreviewSketch}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-800 hover:bg-slate-50 whitespace-nowrap"
-          >
-            <Play className="w-3.5 h-3.5 text-sky-600" />
-            Preview Guided Sketch
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleShareSketch()}
-            disabled={!canShare}
-            title={
-              !user
-                ? "Sign in to share a read-only sketch link"
-                : !snapshot.context.timeline
-                  ? "Generate or preview a sketch first"
-                  : "Publish a revocable read-only replay link"
-            }
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-800 hover:bg-slate-50 disabled:opacity-40 whitespace-nowrap"
-          >
-            {sharing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Share2 className="w-3.5 h-3.5 text-sky-600" />}
-            Share Sketch
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleCheckMastery()}
-            disabled={gradingConceptual}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-60 whitespace-nowrap"
-          >
-            {gradingConceptual ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <CheckCircle2 className="w-3.5 h-3.5" />
-            )}
-            {gradingConceptual ? "Grading..." : "Check Mastery"}
-          </button>
-        </div>
-      </div>
+        {!isStageOne ? (
+          <div className="flex shrink-0 flex-col items-start gap-1.5 md:items-end">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="secondary" size="sm" onClick={playPreviewSketch}>
+                <Play className="h-3.5 w-3.5 text-primary-700" aria-hidden="true" />
+                Preview Guided Sketch
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => void handleShareSketch()}
+                disabled={!user || !hasTimeline || sharing}
+                aria-describedby={shareDisabledReason ? "share-disabled-reason" : undefined}
+              >
+                {sharing ? (
+                  <Loader2
+                    className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Share2 className="h-3.5 w-3.5 text-primary-700" aria-hidden="true" />
+                )}
+                {sharing ? "Sharing..." : "Share Sketch"}
+              </Button>
+              <Button
+                variant={assessmentBanner?.passed ? "secondary" : "primary"}
+                size="sm"
+                onClick={() => void handleCheckMastery()}
+                disabled={gradingConceptual}
+              >
+                {gradingConceptual ? (
+                  <Loader2
+                    className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                {gradingConceptual ? "Grading..." : "Check Mastery"}
+              </Button>
+            </div>
+            {shareDisabledReason ? (
+              <p id="share-disabled-reason" className="text-xs text-slate-600">
+                {shareDisabledReason}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+      </header>
 
       {/* Share status / revoke */}
       {shareInfo || shareError ? (
-        <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs text-sky-950 space-y-2">
+        <section
+          aria-label="Share link"
+          className="space-y-2 rounded-xl border border-primary-200 bg-primary-50 px-4 py-3 text-xs text-primary-950"
+        >
           {shareInfo ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-semibold">Read-only share link (anyone with the link can view; your notes, email, credits, and uploaded images are never included):</span>
-              <input
-                type="text"
-                readOnly
-                value={shareInfo.url}
-                onFocus={(e) => e.currentTarget.select()}
-                className="flex-1 min-w-[240px] font-mono text-[11px] px-2.5 py-1.5 rounded-lg border border-sky-200 bg-white text-slate-800"
-                aria-label="Public share URL"
-              />
-              <button
-                type="button"
-                onClick={() => void navigator.clipboard?.writeText(shareInfo.url).catch(() => {})}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-sky-200 bg-white text-slate-700 hover:bg-sky-100"
-              >
-                <Copy className="w-3 h-3" />
-                Copy
-              </button>
-              <a
-                href={shareInfo.url}
-                target="_blank"
-                rel="noreferrer"
-                className="px-2.5 py-1.5 rounded-lg border border-sky-200 bg-white text-slate-700 hover:bg-sky-100"
-              >
-                Open
-              </a>
-              <button
-                type="button"
-                onClick={() => void handleRevokeShare()}
-                disabled={sharing}
-                className="px-2.5 py-1.5 rounded-lg bg-rose-700 text-white font-semibold hover:bg-rose-800 disabled:opacity-50"
-              >
-                Revoke link
-              </button>
+            <div className="space-y-2">
+              <p className="font-semibold leading-relaxed">
+                Read-only share link (anyone with the link can view; your notes, email, credits,
+                and uploaded images are never included):
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  readOnly
+                  value={shareInfo.url}
+                  onFocus={(e) => e.currentTarget.select()}
+                  className="min-h-9 min-w-0 flex-1 basis-52 rounded-lg border border-primary-200 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  aria-label="Public share URL"
+                />
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() =>
+                    void navigator.clipboard?.writeText(shareInfo.url).catch(() => {})
+                  }
+                >
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  Copy
+                </Button>
+                <a
+                  href={shareInfo.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-9 items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                >
+                  Open
+                </a>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  onClick={() => void handleRevokeShare()}
+                  disabled={sharing}
+                >
+                  {sharing ? "Revoking..." : "Revoke link"}
+                </Button>
+              </div>
             </div>
           ) : null}
-          {shareError ? <p className="text-rose-800">{shareError}</p> : null}
-        </div>
+          {shareError ? (
+            <p role="alert" className="font-medium text-danger-800">
+              {shareError}
+            </p>
+          ) : null}
+        </section>
       ) : null}
 
-      {/* Assessment Banner + Prerequisite Review CTA + Next Topic Stepper */}
+      {/* Assessment outcome banner + next-step CTA */}
       {assessmentBanner ? (
-        <div
-          className={`rounded-xl border px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-sm ${
+        <section
+          role="status"
+          aria-live="polite"
+          className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
             assessmentBanner.passed
-              ? "border-emerald-200 bg-emerald-50 text-emerald-950"
-              : "border-amber-200 bg-amber-50 text-amber-950"
+              ? "border-success-200 bg-success-50 text-success-950"
+              : "border-warning-200 bg-warning-50 text-warning-950"
           }`}
         >
-          <span className="max-w-2xl">{assessmentBanner.message}</span>
+          <p className="max-w-2xl leading-relaxed">{assessmentBanner.message}</p>
           <div className="flex flex-wrap items-center gap-2">
             {!assessmentBanner.passed && weakPrerequisites.length > 0 ? (
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => onOpenTopic(weakPrerequisites[0].slug)}
-                className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-900 text-white hover:bg-amber-800 whitespace-nowrap"
               >
                 Review Foundation: {weakPrerequisites[0].title}
-              </button>
+              </Button>
             ) : null}
             {assessmentBanner.passed ? (
               nextTopic ? (
-                <button
-                  type="button"
+                <Button
+                  variant="primary"
+                  size="sm"
                   onClick={() => onOpenTopic(nextTopic.slug)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-700 text-white hover:bg-emerald-800 whitespace-nowrap"
                 >
                   Continue to Next Unlocked Topic: {nextTopic.title}
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Button>
               ) : (
-                <span className="text-xs font-medium text-emerald-800">
+                <span className="text-xs font-medium text-success-800">
                   All unlocked topics in this track are mastered!
                 </span>
               )
             ) : null}
           </div>
-        </div>
+        </section>
       ) : null}
 
-      {/* Mobile/Tablet Segmented Tabs */}
-      <div className="flex lg:hidden items-center gap-1 p-1 bg-slate-100 rounded-lg">
-        {(
-          [
-            { id: "lab", label: "Interactive Lab" },
-            { id: "sketch", label: "Ink Sketch" },
-            { id: "tutor", label: "Tutor & Check" },
-          ] as const
-        ).map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setMobileTab(tab.id)}
-            className={`flex-1 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-              mobileTab === tab.id
-                ? "bg-white text-slate-900 shadow-xs"
-                : "text-slate-600"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Main 2-Zone Sandbox Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Zone: Active Deterministic Lab (all code-split labs) */}
-        <section className={`lg:col-span-7 space-y-4 ${mobileTab !== "lab" ? "hidden lg:block" : ""}`}>
-          {predictionCheck ? (
-            <PredictionGate
-              check={predictionCheck}
-              answer={predictionAnswer}
-              onAnswer={handlePredictionAnswer}
-              eyebrow={
-                topic.labId === "python-trace" ? "Predict Before Running" : "Predict Before Exploring"
-              }
-              lockedHint={
-                topic.labId === "python-trace"
-                  ? "Pick an answer to unlock Run & Trace and stepping"
-                  : "Pick an answer to unlock the interactive lab"
-              }
-            />
-          ) : null}
-          <div
-            inert={!predictionUnlocked}
-            aria-hidden={!predictionUnlocked || undefined}
-            className={
-              predictionUnlocked
-                ? undefined
-                : "opacity-50 pointer-events-none select-none transition-opacity motion-reduce:transition-none"
-            }
-          >
-            <Suspense
-              fallback={
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className="flex items-center justify-center gap-2 border border-slate-200 rounded-xl bg-white p-10 text-sm text-slate-500"
-                >
-                  <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" />
-                  Loading lab...
-                </div>
-              }
+      {isStageOne ? (
+        /* Stage 1: prediction is the single focal task before the lab unlocks */
+        <section
+          aria-labelledby="predict-stage-heading"
+          className="mx-auto max-w-2xl space-y-4 py-2"
+        >
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-primary-700">
+              Stage 1 · Predict
+            </p>
+            <h2
+              id="predict-stage-heading"
+              className="font-display text-2xl font-semibold text-slate-900"
             >
-              {renderLab()}
-            </Suspense>
+              Make a prediction before you explore
+            </h2>
+            <p className="text-sm leading-relaxed text-slate-600">
+              Choose an answer to unlock the interactive lab, Sketch Stage, and tutor tools. There
+              is no penalty for guessing — your prediction is only used to frame the lesson.
+            </p>
           </div>
+          {predictionGate}
         </section>
-
-        {/* Right Zone: Ink Canvas + Beat Controls + AI Tutor */}
-        <section className={`lg:col-span-5 space-y-4 ${mobileTab === "lab" ? "hidden lg:block" : ""}`}>
-          <div className={mobileTab === "tutor" ? "hidden lg:block" : ""}>
-            <InkCanvas
-              elements={elements}
-              activeSpeech={activeBeat?.speech}
-              lessonTitle={snapshot.context.timeline?.lessonTitle}
-              isPlaying={machineState === "playing_beat"}
-              emptyHeadline="Ink Stage Ready"
-              emptySubtitle='Click "Preview Guided Sketch" above for an instant local walkthrough, or ask a question below.'
+      ) : (
+        <>
+          {/* Mobile/Tablet panel switcher */}
+          <div className="lg:hidden">
+            <TabStrip
+              idBase="workspace-mobile"
+              label="Lesson panels"
+              value={mobileTab}
+              onChange={setMobileTab}
+              fullWidth
+              items={[
+                { id: "lab", label: "Interactive Lab" },
+                { id: "sketch", label: "Ink Sketch" },
+                { id: "tutor", label: "Tutor & Check" },
+              ]}
+              getPanelId={(id) => `workspace-panel-${id}`}
             />
-
-            {/* Beat Playback Bar */}
-            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-3.5 py-2.5">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {machineState === "playing_beat" ? (
-                  <button
-                    type="button"
-                    onClick={() => send({ type: "PAUSE" })}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap"
-                  >
-                    <Pause className="w-3.5 h-3.5" />
-                    Pause
-                  </button>
-                ) : machineState === "paused" ? (
-                  <button
-                    type="button"
-                    onClick={() => send({ type: "RESUME" })}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap"
-                  >
-                    <Play className="w-3.5 h-3.5" />
-                    Resume
-                  </button>
-                ) : null}
-
-                <button
-                  type="button"
-                  onClick={handleReplayBeat}
-                  disabled={!snapshot.context.timeline}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 whitespace-nowrap"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  Replay
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => send({ type: "SKIP" })}
-                  disabled={machineState === "idle" || machineState === "completed"}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 whitespace-nowrap"
-                >
-                  <SkipForward className="w-3.5 h-3.5" />
-                  Next
-                </button>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => send({ type: "TOGGLE_MUTE" })}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 whitespace-nowrap"
-                >
-                  {snapshot.context.isMuted ? (
-                    <>
-                      <VolumeX className="w-3.5 h-3.5" />
-                      Muted
-                    </>
-                  ) : (
-                    <>
-                      <Volume2 className="w-3.5 h-3.5" />
-                      Voice
-                    </>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void toggleLiveVoice()}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border whitespace-nowrap ${
-                    liveVoiceStatus === "live"
-                      ? "border-violet-300 bg-violet-100 text-violet-900 hover:bg-violet-200"
-                      : "border-slate-200 text-slate-700 hover:bg-slate-50"
-                  }`}
-                  title="Optional real-time voice conversation (interrupt mid-sentence to redirect the sketch)"
-                >
-                  {liveVoiceStatus === "connecting" ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : liveVoiceStatus === "live" ? (
-                    <PhoneOff className="w-3.5 h-3.5" />
-                  ) : (
-                    <Radio className="w-3.5 h-3.5" />
-                  )}
-                  {liveVoiceStatus === "connecting"
-                    ? "Connecting..."
-                    : liveVoiceStatus === "live"
-                      ? "End Live Mic"
-                      : "Live Mic"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleSaveReplay()}
-                  disabled={!user || !snapshot.context.timeline || savingReplay}
-                  title={user ? "Save this replay with its current lab state" : "Sign in to save replays"}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 whitespace-nowrap"
-                >
-                  {savingReplay ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Save className="w-3.5 h-3.5" />
-                  )}
-                  Save
-                </button>
-              </div>
-            </div>
-
-            {liveVoiceStatus === "live" ? (
-              <div className="mt-2 rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs text-violet-900 space-y-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold">
-                    Live voice active — interrupt anytime, e.g. &ldquo;Wait, why does b change too?&rdquo;
-                  </span>
-                  <button
-                    type="button"
-                    onClick={stopLiveVoice}
-                    className="px-2 py-0.5 rounded bg-violet-800 text-white font-semibold hover:bg-violet-900 whitespace-nowrap"
-                  >
-                    Stop
-                  </button>
-                </div>
-                {liveTranscript ? (
-                  <p className="text-violet-800/80 line-clamp-2">Tutor: {liveTranscript}</p>
-                ) : (
-                  <p className="text-violet-700/80">Listening… speak naturally to question the current lesson.</p>
-                )}
-              </div>
-            ) : liveVoiceStatus === "connecting" ? (
-              <div className="mt-2 rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs text-violet-900">
-                Requesting a short-lived live voice token from the server…
-              </div>
-            ) : null}
-
-            {explainCached ? (
-              <div className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-emerald-700">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                Instant replay from the server explanation cache (0 credits).
-              </div>
-            ) : null}
-
-            {snapshot.context.timeline && snapshot.context.timeline.beats.length > 0 ? (
-              <div className="mt-2 flex flex-wrap items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                <span className="text-[11px] font-medium text-slate-500 mr-1">Beats</span>
-                {snapshot.context.timeline.beats.map((beat, idx) => {
-                  const isCurrent =
-                    idx === snapshot.context.currentIndex &&
-                    machineState !== "idle" &&
-                    machineState !== "completed";
-                  const isCompletedBeat =
-                    machineState === "completed" || idx < snapshot.context.currentIndex;
-                  return (
-                    <button
-                      key={beat.beatId}
-                      type="button"
-                      onClick={() => handleJumpToBeat(idx)}
-                      className={`px-2.5 py-1 text-xs font-mono rounded-lg border transition-colors whitespace-nowrap ${
-                        isCurrent
-                          ? "border-slate-900 bg-slate-900 text-white font-semibold"
-                          : isCompletedBeat
-                            ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-                            : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
-                      }`}
-                    >
-                      {idx + 1}
-                    </button>
-                  );
-                })}
-                <span className="ml-auto text-[11px] font-mono text-slate-500">
-                  {machineState === "completed"
-                    ? "Completed"
-                    : `${Math.min(snapshot.context.currentIndex + 1, snapshot.context.timeline.beats.length)} / ${snapshot.context.timeline.beats.length}`}
-                </span>
-              </div>
-            ) : null}
-
-            {machineState === "waiting_for_learner" && activeBeat?.pauseForLearner ? (
-              <div className="mt-2.5 border border-amber-300 bg-amber-50 rounded-xl p-3.5 flex items-center justify-between gap-3">
-                <span className="text-xs text-amber-950 font-medium">
-                  {activeBeat.pauseForLearner.prompt}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => send({ type: "SKIP" })}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-900 text-white hover:bg-amber-800 whitespace-nowrap"
-                >
-                  Continue
-                </button>
-              </div>
-            ) : null}
           </div>
 
-          {/* Tutor Question, Socratic Hint & Personal Study Notes Card */}
-          <div className={`border border-slate-200 rounded-xl bg-white p-4 space-y-3.5 ${mobileTab === "sketch" ? "hidden lg:block" : ""}`}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
-                <button
-                  type="button"
-                  onClick={() => setRightCardTab("tutor")}
-                  className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                    rightCardTab === "tutor"
-                      ? "bg-white text-slate-900 shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  AI Sketch Tutor
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRightCardTab("notes")}
-                  className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                    rightCardTab === "notes"
-                      ? "bg-white text-slate-900 shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  Study Notes
-                </button>
-              </div>
-
-              {rightCardTab === "tutor" ? (
-                <button
-                  type="button"
-                  onClick={handleAskHint}
-                  disabled={hintLoading}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 disabled:opacity-50 whitespace-nowrap"
-                >
-                  <Lightbulb className="w-3.5 h-3.5" />
-                  {hintLoading ? "Thinking..." : "Ask for a Hint"}
-                </button>
-              ) : (
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const snap = labRef.current?.getSnapshot() ?? labSnapshot;
-                      if (!snap) return;
-                      const stamp = new Date().toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      });
-                      const entry = `[${stamp}] ${snap.summaryText}`;
-                      setTopicNote(
-                        topic.id,
-                        currentNote.trim() ? `${currentNote.trim()}\n${entry}` : entry,
-                      );
-                    }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+          {/* Main 2-zone workspace */}
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+            {/* Left zone: active deterministic lab */}
+            <section
+              id="workspace-panel-lab"
+              role="tabpanel"
+              aria-labelledby="workspace-mobile-tab-lab"
+              className={`min-w-0 space-y-4 lg:col-span-7 ${
+                mobileTab !== "lab" ? "hidden lg:block" : ""
+              }`}
+            >
+              {predictionGate}
+              <Suspense
+                fallback={
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white p-10 text-sm text-slate-600"
                   >
-                    <BookmarkPlus className="w-3.5 h-3.5 text-sky-600" />
-                    Capture Lab State
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!currentNote.trim()}
-                    onClick={() => {
-                      const md = `# ${topic.title}\n\n${currentNote}\n`;
-                      const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
-                      const url = URL.createObjectURL(blob);
-                      const a = document.createElement("a");
-                      a.href = url;
-                      a.download = `${topic.slug}-notes.md`;
-                      a.click();
-                      URL.revokeObjectURL(url);
-                    }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 whitespace-nowrap"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    .md
-                  </button>
-                </div>
-              )}
-            </div>
+                    <Loader2
+                      className="h-4 w-4 animate-spin motion-reduce:animate-none"
+                      aria-hidden="true"
+                    />
+                    Loading lab...
+                  </div>
+                }
+              >
+                {renderLab()}
+              </Suspense>
+            </section>
 
-            {rightCardTab === "notes" ? (
-              <div className="space-y-2.5">
-                <textarea
-                  value={currentNote}
-                  onChange={(e) => setTopicNote(topic.id, e.target.value)}
-                  rows={6}
-                  placeholder={
-                    user
-                      ? "Jot down your mental model, equations, or capture live lab snapshots here (synced to your account)..."
-                      : "Jot down your mental model, equations, or capture live lab snapshots here (saved locally; sign in to sync across devices)..."
-                  }
-                  className="w-full text-xs leading-relaxed px-3 py-2.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 resize-y"
+            {/* Right zone: Sketch Stage + playback, then tutor/check/notes */}
+            <div className="min-w-0 space-y-4 lg:col-span-5">
+              <div
+                id="workspace-panel-sketch"
+                role="tabpanel"
+                aria-labelledby="workspace-mobile-tab-sketch"
+                className={mobileTab !== "sketch" ? "hidden lg:block" : ""}
+              >
+                <InkCanvas
+                  elements={elements}
+                  activeSpeech={activeBeat?.speech}
+                  lessonTitle={snapshot.context.timeline?.lessonTitle}
+                  isPlaying={machineState === "playing_beat"}
+                  emptyHeadline="Ink Stage Ready"
+                  emptySubtitle='Use "Preview Guided Sketch" or ask the tutor below to draw a walkthrough on this stage.'
+                  attachedFooter
                 />
-                <div className="pt-2 border-t border-slate-100 text-xs text-slate-600">
-                  <span className="font-semibold text-slate-800">Mastery Target: </span>
-                  {topic.assessmentPrompt}
-                </div>
-              </div>
-            ) : (
-              <>
-                <form onSubmit={(e) => void handleAskExplain(e)} className="space-y-2.5">
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={question}
-                      onChange={(e) => setQuestion(e.target.value)}
-                      placeholder={
-                        attachedImage
-                          ? "Ask about your uploaded image (diagram, map, cell)..."
-                          : "Ask why something happened in the lab..."
-                      }
-                      className="flex-1 min-w-0 text-xs px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
-                    />
-                    <button
-                      type="button"
-                      onClick={toggleVoiceInput}
-                      title={isRecording ? "Stop recording" : "Speak question"}
-                      aria-label={isRecording ? "Stop recording" : "Speak question"}
-                      className={`px-2.5 py-2 rounded-lg border text-xs transition-colors ${
-                        isRecording
-                          ? "border-red-300 bg-red-50 text-red-700"
-                          : "border-slate-200 bg-white text-slate-600 hover:text-slate-900"
-                      }`}
+
+                {/* Playback deck attached to the Sketch Stage */}
+                <div className="space-y-2.5 rounded-b-xl border border-t border-slate-200 bg-white px-3.5 py-2.5 shadow-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div
+                      role="group"
+                      aria-label="Sketch playback controls"
+                      className="flex flex-wrap items-center gap-1.5"
                     >
-                      {isRecording ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={machineState === "loading_explanation" || !question.trim()}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50 whitespace-nowrap"
+                      {machineState === "playing_beat" ? (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => send({ type: "PAUSE" })}
+                        >
+                          <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                          Pause
+                        </Button>
+                      ) : machineState === "paused" ? (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => send({ type: "RESUME" })}
+                        >
+                          <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                          Resume
+                        </Button>
+                      ) : null}
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={handleReplayBeat}
+                        disabled={!hasTimeline}
+                        aria-describedby={!hasTimeline ? playbackDisabledReason : undefined}
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        Replay
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => send({ type: "SKIP" })}
+                        disabled={machineState === "idle" || machineState === "completed"}
+                        aria-describedby={playbackDisabledReason}
+                      >
+                        <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
+                        Next beat
+                      </Button>
+                      <button
+                        type="button"
+                        onClick={() => send({ type: "TOGGLE_MUTE" })}
+                        aria-label={
+                          snapshot.context.isMuted
+                            ? "Unmute voice narration"
+                            : "Mute voice narration"
+                        }
+                        className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
+                      >
+                        {snapshot.context.isMuted ? (
+                          <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+                        ) : (
+                          <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                        {snapshot.context.isMuted ? "Unmute voice" : "Mute voice"}
+                      </button>
+                    </div>
+                    <span
+                      role="status"
+                      aria-live="polite"
+                      className="text-xs font-medium tabular-nums text-slate-600"
                     >
-                      {machineState === "loading_explanation" ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <Send className="w-3.5 h-3.5" />
-                      )}
-                      {machineState === "loading_explanation"
-                        ? "Sketching..."
-                        : attachedImage
-                          ? "Annotate"
-                          : "Explain"}
-                    </button>
+                      {machineState === "completed"
+                        ? "Completed"
+                        : timeline && timeline.beats.length > 0
+                          ? `Beat ${nextBeatNumber} of ${timeline.beats.length}`
+                          : "No sketch loaded"}
+                    </span>
                   </div>
 
-                  {/* Image Annotation Mode: learner-owned image as InkCanvas backdrop */}
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <input
-                      ref={imageInputRef}
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp,image/gif"
-                      className="hidden"
-                      onChange={(e) => {
-                        void handleImageFileChange(e.target.files?.[0]);
-                        e.currentTarget.value = "";
-                      }}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => imageInputRef.current?.click()}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-left"
-                    >
-                      <ImagePlus className="w-3.5 h-3.5 text-sky-600" />
-                      {attachedImage ? "Replace Image" : "Annotate Image"}
-                    </button>
-                    {attachedImage ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 text-[11px] text-sky-900 max-w-[220px]">
-                        <span className="truncate">{attachedImage.name}</span>
-                        <button
-                          type="button"
-                          onClick={clearAttachedImage}
-                          aria-label="Remove attached image"
-                          className="text-sky-700 hover:text-sky-950 shrink-0"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </span>
-                    ) : null}
-                  </div>
-                  {attachedImage ? (
-                    <p className="text-[11px] text-slate-500 leading-relaxed">
-                      Image stays in your browser (never uploaded to a server or included in public share links). The AI draws arrows and highlights in normalized 1000×600 canvas coordinates directly over it.
+                  {playbackHint ? (
+                    <p id="playback-disabled-reason" className="text-xs text-slate-600">
+                      {playbackHint}
                     </p>
                   ) : null}
 
-                  {(topic.sampleQuestion || topic.misconceptions.length > 0) ? (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {topic.sampleQuestion ? (
-                        <button
-                          type="button"
-                          onClick={() => setQuestion(topic.sampleQuestion!)}
-                          className="px-2.5 py-1 text-[11px] font-medium rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-left"
-                        >
-                          Sample: {topic.sampleQuestion}
-                        </button>
-                      ) : null}
-                      {topic.misconceptions[0] ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setQuestion(`Why is "${topic.misconceptions[0]}" a misconception here?`)
-                          }
-                          className="px-2.5 py-1 text-[11px] font-medium rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-left"
-                        >
-                          Test misconception
-                        </button>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </form>
-
-                {tutorError ? (
-                  <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-800 flex items-center justify-between gap-2">
-                    <span>{tutorError}</span>
-                    {!user ? (
-                      <button
-                        type="button"
-                        onClick={onSignIn}
-                        className="px-2.5 py-1 rounded bg-slate-900 text-white font-semibold whitespace-nowrap shrink-0"
-                      >
-                        Sign in
-                      </button>
-                    ) : null}
-                  </div>
-                ) : null}
-
-                {hintResult ? (
-                  <div className="rounded-lg border border-amber-200 bg-amber-50/80 p-3 space-y-1.5 text-xs text-slate-800">
-                    <div className="flex items-center gap-1.5 font-semibold text-amber-900">
-                      <HelpCircle className="w-3.5 h-3.5" />
-                      Socratic Hint
-                    </div>
-                    <p className="leading-relaxed">{hintResult.hint}</p>
-                    {hintResult.suggestedAction ? (
-                      <p className="text-amber-900 font-medium">
-                        Try next: {hintResult.suggestedAction}
-                      </p>
-                    ) : null}
-                  </div>
-                ) : null}
-
-                {/* Stage 2 Conceptual Micro-Check */}
-                <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-emerald-900">
-                      Stage 2 · Conceptual Micro-Check
-                    </span>
-                    <span className="text-[11px] text-emerald-800/80">
-                      Both lab state + concept must pass
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-800 leading-relaxed">{conceptualCheck.question}</p>
-
-                  {checkIsMultipleChoice && conceptualCheck.type === "multiple-choice" ? (
-                    <div className="space-y-1.5">
-                      {conceptualCheck.options.map((option, idx) => {
-                        const selected = conceptualMcIndex === idx;
-                        const showResult = conceptualFeedback !== null;
-                        const isCorrect = idx === conceptualCheck.correctIndex;
+                  {timeline && timeline.beats.length > 0 ? (
+                    <div
+                      role="group"
+                      aria-label="Jump to beat"
+                      className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5"
+                    >
+                      <span className="mr-1 text-xs font-medium text-slate-600">Beats</span>
+                      {timeline.beats.map((beat, idx) => {
+                        const isCurrent =
+                          idx === snapshot.context.currentIndex &&
+                          machineState !== "idle" &&
+                          machineState !== "completed";
+                        const isCompletedBeat =
+                          machineState === "completed" ||
+                          idx < snapshot.context.currentIndex;
                         return (
                           <button
-                            key={`${idx}-${option}`}
+                            key={beat.beatId}
                             type="button"
-                            onClick={() => setConceptualMcIndex(idx)}
-                            className={`w-full text-left text-xs px-2.5 py-2 rounded-lg border transition-colors ${
-                              showResult && isCorrect
-                                ? "border-emerald-400 bg-emerald-100 text-emerald-950"
-                                : showResult && selected && !isCorrect
-                                  ? "border-rose-300 bg-rose-50 text-rose-900"
-                                  : selected
-                                    ? "border-sky-400 bg-white text-slate-900"
-                                    : "border-emerald-200 bg-white text-slate-700 hover:border-emerald-300"
+                            onClick={() => handleJumpToBeat(idx)}
+                            aria-current={isCurrent ? "step" : undefined}
+                            aria-label={`Beat ${idx + 1}${
+                              isCurrent ? " (current)" : isCompletedBeat ? " (completed)" : ""
+                            }`}
+                            className={`min-h-8 min-w-8 rounded-lg border px-2.5 py-1 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none ${
+                              isCurrent
+                                ? "border-slate-900 bg-slate-900 font-semibold text-white"
+                                : isCompletedBeat
+                                  ? "border-success-200 bg-success-50 text-success-800 hover:bg-success-100"
+                                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
                             }`}
                           >
-                            {option}
+                            {idx + 1}
                           </button>
                         );
                       })}
                     </div>
-                  ) : (
-                    <textarea
-                      value={conceptualAnswer}
-                      onChange={(e) => setConceptualAnswer(e.target.value)}
-                      rows={3}
-                      maxLength={800}
-                      placeholder="Explain why in your own words (one or two sentences)..."
-                      aria-label="Explain the concept in your own words"
-                      className="w-full text-xs leading-relaxed px-3 py-2 rounded-lg border border-emerald-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-y"
-                    />
-                  )}
-
-                  {conceptualFeedback ? (
-                    <p
-                      className={`text-xs leading-relaxed ${
-                        conceptualFeedback.passed ? "text-emerald-800" : "text-amber-900"
-                      }`}
-                    >
-                      {conceptualFeedback.passed ? "✓ " : "△ "}
-                      {conceptualFeedback.message}
-                    </p>
                   ) : null}
-                </div>
 
-                {/* Mastery Goal */}
-                <div className="pt-2 border-t border-slate-100 text-xs text-slate-600">
-                  <span className="font-semibold text-slate-800">Mastery Target (Stage 1): </span>
-                  {topic.assessmentPrompt}
-                </div>
-
-                {/* Saved Replays */}
-                {savedLessons.length > 0 ? (
-                  <div className="pt-2 border-t border-slate-100 space-y-1.5">
-                    <div className="text-xs font-semibold text-slate-700">Saved Replays</div>
-                    <div className="space-y-1">
-                      {savedLessons.slice(0, 3).map((lesson) => (
-                        <button
-                          key={lesson.id}
-                          type="button"
-                          onClick={() => replaySavedLesson(lesson)}
-                          title={
-                            lesson.initialLabSnapshot
-                              ? "Restores the saved lab state, then replays from Beat 1"
-                              : "Replay saved lesson"
-                          }
-                          className="w-full text-left px-2.5 py-1.5 rounded-lg border border-slate-100 hover:border-slate-200 bg-slate-50 text-xs text-slate-700 truncate"
+                  <details className="group border-t border-slate-100 pt-2.5">
+                    <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm text-xs font-semibold text-slate-700 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
+                      <ChevronDown
+                        className="h-3.5 w-3.5 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                        aria-hidden="true"
+                      />
+                      More sketch options
+                    </summary>
+                    <div className="mt-2.5 space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => void toggleLiveVoice()}
+                          disabled={!user && liveVoiceStatus !== "live"}
+                          aria-describedby="more-sketch-help"
                         >
-                          {lesson.lessonTitle} — {lesson.question}
-                        </button>
-                      ))}
+                          {liveVoiceStatus === "connecting" ? (
+                            <Loader2
+                              className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
+                              aria-hidden="true"
+                            />
+                          ) : liveVoiceStatus === "live" ? (
+                            <PhoneOff className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <Radio className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          {liveVoiceStatus === "connecting"
+                            ? "Connecting..."
+                            : liveVoiceStatus === "live"
+                              ? "End Live Mic"
+                              : "Live Mic"}
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => void handleSaveReplay()}
+                          disabled={!user || !hasTimeline || savingReplay}
+                          aria-describedby="more-sketch-help"
+                        >
+                          {savingReplay ? (
+                            <Loader2
+                              className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          {savingReplay ? "Saving..." : "Save Replay"}
+                        </Button>
+                      </div>
+                      <p id="more-sketch-help" className="text-xs leading-relaxed text-slate-600">
+                        {!user
+                          ? "Live Mic and saving replays require sign-in."
+                          : !hasTimeline
+                            ? "Preview a guided sketch first to enable saving replays."
+                            : "Live Mic opens a hands-free voice conversation. Save Replay stores this sketch to your account."}
+                      </p>
                     </div>
+                  </details>
+                </div>
+
+                {liveVoiceStatus === "live" ? (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="mt-2 space-y-1 rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs text-violet-950"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-semibold leading-relaxed">
+                        Live voice active — interrupt anytime, e.g. &ldquo;Wait, why does b change
+                        too?&rdquo;
+                      </span>
+                      <Button variant="danger" size="sm" onClick={stopLiveVoice}>
+                        Stop
+                      </Button>
+                    </div>
+                    {liveTranscript ? (
+                      <p className="break-words text-violet-900">Tutor: {liveTranscript}</p>
+                    ) : (
+                      <p className="text-violet-800">
+                        Listening… speak naturally to question the current lesson.
+                      </p>
+                    )}
+                  </div>
+                ) : liveVoiceStatus === "connecting" ? (
+                  <p
+                    role="status"
+                    className="mt-2 rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs text-violet-950"
+                  >
+                    Requesting a short-lived live voice token from the server…
+                  </p>
+                ) : null}
+
+                {explainCached ? (
+                  <p
+                    role="status"
+                    className="mt-2 flex items-center gap-1.5 text-xs font-medium text-success-700"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    Instant replay from the server explanation cache (0 credits).
+                  </p>
+                ) : null}
+
+                {machineState === "loading_explanation" ? (
+                  <p
+                    role="status"
+                    aria-live="polite"
+                    className="mt-2 flex items-center gap-1.5 text-xs font-medium text-primary-800"
+                  >
+                    <Loader2
+                      className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
+                      aria-hidden="true"
+                    />
+                    Sketching a step-by-step explanation on the stage…
+                  </p>
+                ) : null}
+
+                {machineState === "waiting_for_learner" && activeBeat?.pauseForLearner ? (
+                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning-300 bg-warning-50 p-3.5">
+                    <span className="text-xs font-medium leading-relaxed text-warning-950">
+                      {activeBeat.pauseForLearner.prompt}
+                    </span>
+                    <Button variant="primary" size="sm" onClick={() => send({ type: "SKIP" })}>
+                      Continue
+                    </Button>
                   </div>
                 ) : null}
-              </>
-            )}
+              </div>
+
+              {/* Tutor, mastery check and notes card */}
+              <section
+                id="workspace-panel-tutor"
+                role="tabpanel"
+                aria-labelledby="workspace-mobile-tab-tutor"
+                className={`min-w-0 rounded-xl border border-slate-200 bg-white p-4 ${
+                  mobileTab !== "tutor" ? "hidden lg:block" : ""
+                }`}
+              >
+                <div className="max-w-full min-w-0 overflow-x-auto p-0.5 -m-0.5">
+                  <TabStrip
+                    idBase="workspace-rail"
+                    label="Tutor and study tools"
+                    value={rightCardTab}
+                    onChange={setRightCardTab}
+                    getPanelId={() => "workspace-rail-panel"}
+                    items={[
+                      { id: "ask", label: "Ask Tutor" },
+                      { id: "check", label: "Mastery Check" },
+                      { id: "notes", label: "Study Notes" },
+                    ]}
+                  />
+                </div>
+
+                <div
+                  id="workspace-rail-panel"
+                  role="tabpanel"
+                  aria-labelledby={`workspace-rail-tab-${rightCardTab}`}
+                  className="mt-3.5"
+                >
+                  {rightCardTab === "ask" ? (
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h2 className="font-display text-base font-semibold text-slate-900">
+                            Ask the sketch tutor
+                          </h2>
+                          <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+                            Ask why something happened in the lab, or annotate a diagram. Sketched
+                            explanations appear on the Sketch Stage.
+                          </p>
+                        </div>
+                        <Button
+                          variant="warning"
+                          size="sm"
+                          onClick={handleAskHint}
+                          disabled={hintLoading}
+                        >
+                          {hintLoading ? (
+                            <Loader2
+                              className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          {hintLoading ? "Thinking..." : "Ask for a Hint"}
+                        </Button>
+                      </div>
+
+                      <form onSubmit={handleAskExplain} className="space-y-2.5">
+                        <div className="space-y-1.5">
+                          <label
+                            htmlFor="tutor-question"
+                            className="block text-xs font-medium text-slate-700"
+                          >
+                            Your question
+                          </label>
+                          <input
+                            id="tutor-question"
+                            type="text"
+                            value={question}
+                            onChange={(e) => setQuestion(e.target.value)}
+                            placeholder={
+                              attachedImage
+                                ? "Ask about your uploaded image (diagram, map, cell)..."
+                                : "Ask why something happened in the lab..."
+                            }
+                            className="min-h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          />
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={toggleVoiceInput}
+                            title={isRecording ? "Stop recording" : "Speak question"}
+                            aria-label={isRecording ? "Stop recording" : "Speak question"}
+                            aria-pressed={isRecording}
+                            className={`inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border px-2.5 py-2 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none ${
+                              isRecording
+                                ? "border-danger-300 bg-danger-50 text-danger-700"
+                                : "border-slate-200 bg-white text-slate-600 hover:text-slate-900"
+                            }`}
+                          >
+                            {isRecording ? (
+                              <MicOff className="h-4 w-4" aria-hidden="true" />
+                            ) : (
+                              <Mic className="h-4 w-4" aria-hidden="true" />
+                            )}
+                          </button>
+                          <Button
+                            type="submit"
+                            variant="tonal"
+                            size="md"
+                            disabled={
+                              machineState === "loading_explanation" || !question.trim()
+                            }
+                            aria-describedby={
+                              !question.trim() && machineState !== "loading_explanation"
+                                ? "question-required-hint"
+                                : undefined
+                            }
+                          >
+                            {machineState === "loading_explanation" ? (
+                              <Loader2
+                                className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                            )}
+                            {machineState === "loading_explanation"
+                              ? "Sketching..."
+                              : attachedImage
+                                ? "Annotate"
+                                : "Explain"}
+                          </Button>
+                          <span className="text-xs text-slate-600">
+                            Speech &amp; image annotation optional
+                          </span>
+                        </div>
+                        {!question.trim() && machineState !== "loading_explanation" ? (
+                          <p id="question-required-hint" className="text-xs text-slate-600">
+                            Enter a question to enable the explanation.
+                          </p>
+                        ) : null}
+
+                        {/* Image annotation mode */}
+                        <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5">
+                          <input
+                            ref={imageInputRef}
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp,image/gif"
+                            className="hidden"
+                            onChange={(e) => {
+                              void handleImageFileChange(e.target.files?.[0]);
+                              e.currentTarget.value = "";
+                            }}
+                          />
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => imageInputRef.current?.click()}
+                          >
+                            <ImagePlus
+                              className="h-3.5 w-3.5 text-primary-700"
+                              aria-hidden="true"
+                            />
+                            {attachedImage ? "Replace Image" : "Annotate Image"}
+                          </Button>
+                          {attachedImage ? (
+                            <span className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-lg border border-primary-200 bg-primary-50 px-2.5 py-1.5 text-xs text-primary-900">
+                              <span className="truncate">{attachedImage.name}</span>
+                              <button
+                                type="button"
+                                onClick={clearAttachedImage}
+                                aria-label="Remove attached image"
+                                className="inline-flex min-h-6 min-w-6 shrink-0 items-center justify-center rounded hover:bg-primary-100 focus-visible:outline-2 focus-visible:outline-focus"
+                              >
+                                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+                            </span>
+                          ) : null}
+                        </div>
+                        {attachedImage ? (
+                          <p className="text-xs leading-relaxed text-slate-600">
+                            Image stays in your browser (never uploaded to a server or included in
+                            public share links). The AI draws arrows and highlights in normalized
+                            1000×600 canvas coordinates directly over it.
+                          </p>
+                        ) : null}
+
+                        {topic.sampleQuestion || topic.misconceptions.length > 0 ? (
+                          <div className="flex flex-wrap gap-1.5">
+                            {topic.sampleQuestion ? (
+                              <button
+                                type="button"
+                                onClick={() => setQuestion(topic.sampleQuestion!)}
+                                className="inline-flex min-h-9 max-w-full items-center whitespace-normal break-words rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                              >
+                                Sample: {topic.sampleQuestion}
+                              </button>
+                            ) : null}
+                            {topic.misconceptions[0] ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setQuestion(
+                                    `Why is "${topic.misconceptions[0]}" a misconception here?`,
+                                  )
+                                }
+                                className="inline-flex min-h-9 max-w-full items-center whitespace-normal break-words rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                              >
+                                Test misconception
+                              </button>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </form>
+
+                      {tutorError ? (
+                        <div
+                          role="alert"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-danger-200 bg-danger-50 px-3 py-2.5 text-xs text-danger-800"
+                        >
+                          <span className="min-w-0 break-words">{tutorError}</span>
+                          {!user ? (
+                            <Button variant="primary" size="sm" onClick={onSignIn}>
+                              Sign in
+                            </Button>
+                          ) : null}
+                        </div>
+                      ) : null}
+
+                      {hintResult ? (
+                        <section
+                          aria-label="Socratic Hint"
+                          className="space-y-1.5 rounded-lg border border-warning-200 bg-warning-50/80 p-3 text-xs text-slate-800"
+                        >
+                          <h3 className="flex items-center gap-1.5 font-semibold text-warning-900">
+                            <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                            Socratic Hint
+                          </h3>
+                          <p className="leading-relaxed">{hintResult.hint}</p>
+                          {hintResult.suggestedAction ? (
+                            <p className="font-medium text-warning-900">
+                              Try next: {hintResult.suggestedAction}
+                            </p>
+                          ) : null}
+                        </section>
+                      ) : null}
+                    </div>
+                  ) : rightCardTab === "check" ? (
+                    <div className="space-y-3">
+                      <div>
+                        <h2 className="font-display text-base font-semibold text-slate-900">
+                          Mastery check
+                        </h2>
+                        <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+                          Complete the conceptual check, make sure the lab meets its goal, then
+                          select <span className="font-semibold text-slate-800">Check Mastery</span>{" "}
+                          in the header. Both stages must pass.
+                        </p>
+                      </div>
+
+                      <div className="space-y-2.5 rounded-lg border border-success-200 bg-success-50/50 p-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="text-xs font-semibold text-success-900">
+                            Stage 2 · Conceptual check
+                          </h3>
+                          <span className="text-xs text-success-800">
+                            Both lab state + concept must pass
+                          </span>
+                        </div>
+                        <p
+                          id="conceptual-question"
+                          className="text-xs leading-relaxed text-slate-800"
+                        >
+                          {conceptualCheck.question}
+                        </p>
+
+                        {checkIsMultipleChoice && conceptualCheck.type === "multiple-choice" ? (
+                          <fieldset
+                            className="space-y-1.5"
+                            disabled={gradingConceptual}
+                            aria-describedby={
+                              conceptualFeedback ? "conceptual-feedback" : undefined
+                            }
+                          >
+                            <legend className="sr-only">{conceptualCheck.question}</legend>
+                            {conceptualCheck.options.map((option, idx) => {
+                              const selected = conceptualMcIndex === idx;
+                              const showResult = conceptualFeedback !== null;
+                              const isCorrect = idx === conceptualCheck.correctIndex;
+                              return (
+                                <label
+                                  key={`${idx}-${option}`}
+                                  className={`flex cursor-pointer items-start gap-2 rounded-lg border px-2.5 py-2 text-xs leading-relaxed transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus motion-reduce:transition-none ${
+                                    showResult && isCorrect
+                                      ? "border-success-400 bg-success-100 text-success-950"
+                                      : showResult && selected
+                                        ? "border-danger-300 bg-danger-50 text-danger-900"
+                                        : selected
+                                          ? "border-primary-400 bg-white text-slate-900"
+                                          : "border-success-200 bg-white text-slate-700 hover:border-success-300"
+                                  }`}
+                                >
+                                  <input
+                                    type="radio"
+                                    name="conceptual-check"
+                                    value={idx}
+                                    checked={selected}
+                                    onChange={() => setConceptualMcIndex(idx)}
+                                    className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-success-700"
+                                  />
+                                  <span className="min-w-0 break-words">
+                                    {option}
+                                    {showResult && isCorrect ? (
+                                      <span className="sr-only"> (correct answer)</span>
+                                    ) : null}
+                                    {showResult && selected && !isCorrect ? (
+                                      <span className="sr-only"> (your answer)</span>
+                                    ) : null}
+                                  </span>
+                                </label>
+                              );
+                            })}
+                          </fieldset>
+                        ) : (
+                          <div className="space-y-1.5">
+                            <label
+                              htmlFor="conceptual-response"
+                              className="block text-xs font-medium text-slate-700"
+                            >
+                              Your explanation
+                            </label>
+                            <textarea
+                              id="conceptual-response"
+                              value={conceptualAnswer}
+                              onChange={(e) => setConceptualAnswer(e.target.value)}
+                              rows={3}
+                              maxLength={800}
+                              placeholder="Explain why in your own words (one or two sentences)..."
+                              className="w-full resize-y rounded-lg border border-success-200 bg-white px-3 py-2 text-xs leading-relaxed text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-success-600"
+                            />
+                          </div>
+                        )}
+
+                        {conceptualFeedback ? (
+                          <p
+                            id="conceptual-feedback"
+                            role="status"
+                            aria-live="polite"
+                            className={`text-xs leading-relaxed ${
+                              conceptualFeedback.passed
+                                ? "text-success-800"
+                                : "text-warning-900"
+                            }`}
+                          >
+                            {conceptualFeedback.passed ? "Passed: " : "Needs another look: "}
+                            {conceptualFeedback.message}
+                          </p>
+                        ) : null}
+                      </div>
+
+                      <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">
+                        <span className="font-semibold text-slate-800">Lab mastery target: </span>
+                        {topic.assessmentPrompt}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h2 className="font-display text-base font-semibold text-slate-900">
+                            Study notes
+                          </h2>
+                          <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+                            {user
+                              ? "Synced to your account."
+                              : "Saved locally in this browser. Sign in to sync across devices."}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => {
+                              const snap = labRef.current?.getSnapshot() ?? labSnapshot;
+                              if (!snap) return;
+                              const stamp = new Date().toLocaleTimeString([], {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              });
+                              const entry = `[${stamp}] ${snap.summaryText}`;
+                              setTopicNote(
+                                topic.id,
+                                currentNote.trim()
+                                  ? `${currentNote.trim()}\n${entry}`
+                                  : entry,
+                              );
+                            }}
+                          >
+                            <BookmarkPlus
+                              className="h-3.5 w-3.5 text-primary-700"
+                              aria-hidden="true"
+                            />
+                            Capture Lab State
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            disabled={!currentNote.trim()}
+                            aria-describedby={!currentNote.trim() ? "notes-export-hint" : undefined}
+                            onClick={() => {
+                              const md = `# ${topic.title}\n\n${currentNote}\n`;
+                              const blob = new Blob([md], {
+                                type: "text/markdown;charset=utf-8",
+                              });
+                              const url = URL.createObjectURL(blob);
+                              const a = document.createElement("a");
+                              a.href = url;
+                              a.download = `${topic.slug}-notes.md`;
+                              a.click();
+                              URL.revokeObjectURL(url);
+                            }}
+                          >
+                            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                            Export .md
+                          </Button>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="study-notes"
+                          className="block text-xs font-medium text-slate-700"
+                        >
+                          Notes for {topic.title}
+                        </label>
+                        <textarea
+                          id="study-notes"
+                          value={currentNote}
+                          onChange={(e) => setTopicNote(topic.id, e.target.value)}
+                          rows={6}
+                          placeholder={
+                            user
+                              ? "Jot down your mental model, equations, or capture live lab snapshots here (synced to your account)..."
+                              : "Jot down your mental model, equations, or capture live lab snapshots here (saved locally; sign in to sync across devices)..."
+                          }
+                          className="min-h-28 w-full resize-y rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs leading-relaxed text-slate-900 placeholder:text-slate-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                        />
+                      </div>
+                      {!currentNote.trim() ? (
+                        <p id="notes-export-hint" className="text-xs text-slate-600">
+                          Write or capture a note to enable Markdown export.
+                        </p>
+                      ) : null}
+
+                      {savedLessons.length > 0 ? (
+                        <section
+                          aria-labelledby="saved-replays-heading"
+                          className="space-y-1.5 border-t border-slate-100 pt-3"
+                        >
+                          <h3
+                            id="saved-replays-heading"
+                            className="text-xs font-semibold text-slate-700"
+                          >
+                            Saved Replays
+                          </h3>
+                          <div className="space-y-1">
+                            {savedLessons.slice(0, 3).map((lesson) => (
+                              <button
+                                key={lesson.id}
+                                type="button"
+                                onClick={() => replaySavedLesson(lesson)}
+                                title={
+                                  lesson.initialLabSnapshot
+                                    ? "Restores the saved lab state, then replays from Beat 1"
+                                    : "Replay saved lesson"
+                                }
+                                className="block w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-left text-xs leading-relaxed text-slate-700 hover:border-slate-300 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                              >
+                                <span className="font-medium text-slate-800">
+                                  {lesson.lessonTitle}
+                                </span>{" "}
+                                — {lesson.question}
+                              </button>
+                            ))}
+                          </div>
+                        </section>
+                      ) : null}
+                    </div>
+                  )}
+                </div>
+              </section>
+            </div>
           </div>
-        </section>
-      </div>
+        </>
+      )}
     </main>
   );
 }

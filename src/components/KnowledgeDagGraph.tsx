@@ -38,25 +38,34 @@ export function KnowledgeDagGraph({
   const maxColsInRow = Math.max(1, ...Array.from(rows.values()).map((r) => r.length));
   const cardW = 240;
   const cardH = 104;
-  const svgWidth = Math.max(960, maxColsInRow * (cardW + 44) + 60);
+  const cardGap = 44;
+  const sidePad = 32;
+  const svgWidth = Math.max(
+    960,
+    sidePad * 2 + maxColsInRow * cardW + (maxColsInRow - 1) * cardGap,
+  );
   const rowHeight = 185;
   const svgHeight = Math.max(380, (maxRow + 1) * rowHeight + 40);
 
   const positions = new Map<string, { x: number; y: number }>();
   for (const [rowIdx, rowNodes] of rows.entries()) {
     const count = rowNodes.length;
-    const spacing = svgWidth / (count + 1);
+    // Justify each depth row across the full canvas so its first nodes are
+    // visible at the initial scroll position instead of stranded off-screen.
+    const rowWidth = Math.max(0, svgWidth - sidePad * 2);
+    const gap = count > 1 ? (rowWidth - count * cardW) / (count - 1) : 0;
+    const startX = count === 1 ? (svgWidth - cardW) / 2 : sidePad;
     rowNodes.forEach((node, idx) => {
       positions.set(node.topic.id, {
-        x: spacing * (idx + 1) - cardW / 2,
+        x: startX + idx * (cardW + gap),
         y: 36 + rowIdx * rowHeight,
       });
     });
   }
 
   return (
-    <div className="border border-slate-200 rounded-xl bg-white p-4 overflow-x-auto">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 text-xs text-slate-500">
+    <div className="border border-slate-200 rounded-xl bg-white p-4 overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3 text-xs text-slate-600">
         <span>Click any unlocked or mastered node to open its interactive lab.</span>
         <div className="flex items-center gap-4">
           <span className="inline-flex items-center gap-1.5">
@@ -70,12 +79,15 @@ export function KnowledgeDagGraph({
         </div>
       </div>
 
-      <svg
-        viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-        className="w-full min-w-[740px] h-auto"
-        role="img"
-        aria-label="Knowledge Tree prerequisite dependency graph"
-      >
+      <div className="overflow-x-auto pb-1">
+        <svg
+          width={svgWidth}
+          height={svgHeight}
+          viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+          className="block max-w-none h-auto"
+          role="img"
+          aria-label="Knowledge Tree prerequisite dependency graph"
+        >
         <defs>
           <marker
             id="dag-arrow-hard"
@@ -158,16 +170,16 @@ export function KnowledgeDagGraph({
                     }
                   }
                 }}
-                className={`w-full h-full text-left rounded-xl border p-3 flex flex-col justify-between transition-colors ${
+                className={`w-full h-full text-left rounded-xl border p-3 flex flex-col justify-between transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
                   isMastered
-                    ? "border-emerald-300 bg-emerald-50/70 hover:border-emerald-400"
+                    ? "border-success-300 bg-success-50/70 hover:border-success-400"
                     : isLocked
-                      ? "border-slate-200 bg-slate-50 text-slate-500 cursor-pointer hover:border-slate-300"
-                      : "border-sky-200 bg-white hover:border-sky-400 shadow-xs"
+                      ? "border-slate-200 bg-slate-50 text-slate-700 cursor-pointer hover:border-slate-300"
+                      : "border-primary-200 bg-white hover:border-primary-400 shadow-xs"
                 }`}
               >
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-medium capitalize text-slate-500">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-medium capitalize text-slate-600">
                     {node.topic.subject} ·{" "}
                     {node.topic.labId === "python-trace"
                       ? "Python"
@@ -176,18 +188,18 @@ export function KnowledgeDagGraph({
                         : "Physics"}
                   </span>
                   {isMastered ? (
-                    <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
-                      <CheckCircle2 className="w-3 h-3" />
+                    <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-success-700">
+                      <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                       Mastered
                     </span>
                   ) : isLocked ? (
-                    <span className="inline-flex items-center gap-1 font-medium text-slate-500">
-                      <Lock className="w-3 h-3" />
+                    <span className="inline-flex shrink-0 items-center gap-1 font-medium text-slate-600">
+                      <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                       Locked
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 font-semibold text-sky-700">
-                      <Unlock className="w-3 h-3" />
+                    <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-primary-700">
+                      <Unlock className="w-3.5 h-3.5" aria-hidden="true" />
                       Unlocked
                     </span>
                   )}
@@ -199,7 +211,8 @@ export function KnowledgeDagGraph({
             </foreignObject>
           );
         })}
-      </svg>
+        </svg>
+      </div>
     </div>
   );
 }

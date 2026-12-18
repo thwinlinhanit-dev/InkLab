@@ -415,7 +415,7 @@ export function PhysicsMotionLab({ topic, ref, onStateChange }: PhysicsMotionLab
                   setState((s) => ({ ...s, angleDeg: Number(e.target.value) }));
                   setLastAction("drag_angle");
                 }}
-                className="w-full accent-sky-600"
+                className="w-full min-h-9 cursor-pointer accent-sky-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               />
             </div>
 
@@ -439,7 +439,7 @@ export function PhysicsMotionLab({ topic, ref, onStateChange }: PhysicsMotionLab
                   setState((s) => ({ ...s, speed: Number(e.target.value) }));
                   setLastAction("drag_speed");
                 }}
-                className="w-full accent-emerald-600"
+                className="w-full min-h-9 cursor-pointer accent-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               />
             </div>
 
@@ -463,7 +463,7 @@ export function PhysicsMotionLab({ topic, ref, onStateChange }: PhysicsMotionLab
                   setState((s) => ({ ...s, gravity: Number(e.target.value) }));
                   setLastAction("drag_gravity");
                 }}
-                className="w-full accent-amber-600"
+                className="w-full min-h-9 cursor-pointer accent-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               />
             </div>
           </>
@@ -489,7 +489,7 @@ export function PhysicsMotionLab({ topic, ref, onStateChange }: PhysicsMotionLab
                   setState((s) => ({ ...s, lengthM: Number(e.target.value) }));
                   setLastAction("drag_length");
                 }}
-                className="w-full accent-sky-600"
+                className="w-full min-h-9 cursor-pointer accent-sky-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               />
             </div>
 
@@ -513,7 +513,7 @@ export function PhysicsMotionLab({ topic, ref, onStateChange }: PhysicsMotionLab
                   setState((s) => ({ ...s, releaseDeg: Number(e.target.value) }));
                   setLastAction("drag_release");
                 }}
-                className="w-full accent-emerald-600"
+                className="w-full min-h-9 cursor-pointer accent-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               />
             </div>
 
@@ -564,7 +564,7 @@ export function PhysicsMotionLab({ topic, ref, onStateChange }: PhysicsMotionLab
                   setState((s) => ({ ...s, phaseDeg: Number(e.target.value) }));
                   setLastAction("drag_phase");
                 }}
-                className="w-full accent-sky-600"
+                className="w-full min-h-9 cursor-pointer accent-sky-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               />
             </div>
 
@@ -588,7 +588,7 @@ export function PhysicsMotionLab({ topic, ref, onStateChange }: PhysicsMotionLab
                   setState((s) => ({ ...s, freq2: Number(e.target.value) }));
                   setLastAction("drag_freq2");
                 }}
-                className="w-full accent-emerald-600"
+                className="w-full min-h-9 cursor-pointer accent-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               />
             </div>
           </>
@@ -648,7 +648,7 @@ export function PhysicsMotionLab({ topic, ref, onStateChange }: PhysicsMotionLab
                     setState((s) => ({ ...s, [slider.key]: next }));
                     setLastAction(`drag_${slider.key}`);
                   }}
-                  className="w-full accent-sky-600"
+                  className="w-full min-h-9 cursor-pointer accent-sky-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 />
               </div>
             ))}
@@ -674,7 +674,7 @@ export function PhysicsMotionLab({ topic, ref, onStateChange }: PhysicsMotionLab
                 >
                   <CheckCircle2
                     className={`w-4 h-4 shrink-0 mt-0.5 ${
-                      passed ? "text-emerald-600" : "text-slate-300"
+                      passed ? "text-success-700" : "text-slate-500"
                     }`}
                   />
                   <div>
